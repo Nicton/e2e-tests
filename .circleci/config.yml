@@ -61,43 +61,46 @@ jobs:
       - run:
           name: Generate .env for docker-compose
           command: |
-            cat > .env <<'EOF'
-            BROWSERS=${BROWSERS:-chromium}
-
-            ENVIRONMENT=${ENVIRONMENT:-delta}
-
-            CONTENT_MAKER_E2E_EMAIL=${CONTENT_MAKER_E2E_EMAIL}
-            VIEWER_E2E_EMAIL=${VIEWER_E2E_EMAIL}
-            TEST_PASSWORD=${TEST_PASSWORD}
-            TEST_PASSWORD_HASH=${TEST_PASSWORD_HASH}
-
-            SSH_USERNAME=${SSH_USERNAME}
-            SSH_HOST=${SSH_HOST}
-            SSH_PRIVATE_KEY_PATH=${SSH_PRIVATE_KEY_PATH}
-
-            DB_MYSQL_PASSWORD=${DB_MYSQL_PASSWORD}
-            DB_CONTAINER_ID=${DB_CONTAINER_ID:-shared-app_db-1}
-            DB_MYSQL_USER=${DB_MYSQL_USER:-root}
-            DB_NAME=${DB_NAME}
-            EOF
-
-      # Если используешь SSH ключ, удобнее хранить его как env var SSH_PRIVATE_KEY
-      # и писать в файл, а путь прокидывать через SSH_PRIVATE_KEY_PATH.
-      - run:
-          name: Prepare SSH key (optional)
-          command: |
-            if [ -n "${SSH_PRIVATE_KEY}" ]; then
-              mkdir -p .secrets
-              echo "$SSH_PRIVATE_KEY" | tr -d '\r' > .secrets/id_rsa
-              chmod 600 .secrets/id_rsa
-              # Перезапишем переменную пути в .env на локальный путь (внутри репо)
-              # (Твой код читает SSH_PRIVATE_KEY_PATH, поэтому так надежнее.)
-              sed -i 's|^SSH_PRIVATE_KEY_PATH=.*$|SSH_PRIVATE_KEY_PATH=.secrets/id_rsa|' .env
-            fi
-
-      - setup_remote_docker:
-          version: docker24
-          docker_layer_caching: true
+            rm -f .env
+            touch .env
+      
+            printf "BROWSERS=%s\n" "${BROWSERS:-chromium}" >> .env
+            printf "ENVIRONMENT=%s\n" "${ENVIRONMENT:-delta}" >> .env
+            printf "\n" >> .env
+      
+            printf "CONTENT_MAKER_E2E_EMAIL=%s\n" "${CONTENT_MAKER_E2E_EMAIL}" >> .env
+            printf "VIEWER_E2E_EMAIL=%s\n" "${VIEWER_E2E_EMAIL}" >> .env
+            printf "TEST_PASSWORD=%s\n" "${TEST_PASSWORD}" >> .env
+            printf "TEST_PASSWORD_HASH=%s\n" "${TEST_PASSWORD_HASH}" >> .env
+            printf "\n" >> .env
+      
+            printf "SSH_USERNAME=%s\n" "${SSH_USERNAME}" >> .env
+            printf "SSH_HOST=%s\n" "${SSH_HOST}" >> .env
+            printf "SSH_PRIVATE_KEY_PATH=%s\n" "${SSH_PRIVATE_KEY_PATH}" >> .env
+            printf "\n" >> .env
+      
+            printf "DB_MYSQL_PASSWORD=%s\n" "${DB_MYSQL_PASSWORD}" >> .env
+            printf "DB_CONTAINER_ID=%s\n" "${DB_CONTAINER_ID:-shared-app_db-1}" >> .env
+            printf "DB_MYSQL_USER=%s\n" "${DB_MYSQL_USER:-root}" >> .env
+            printf "DB_NAME=%s\n" "${DB_NAME}" >> .env
+      
+            # Если используешь SSH ключ, удобнее хранить его как env var SSH_PRIVATE_KEY
+            # и писать в файл, а путь прокидывать через SSH_PRIVATE_KEY_PATH.
+            - run:
+                name: Prepare SSH key (optional)
+                command: |
+                  if [ -n "${SSH_PRIVATE_KEY}" ]; then
+                    mkdir -p .secrets
+                    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > .secrets/id_rsa
+                    chmod 600 .secrets/id_rsa
+                    # Перезапишем переменную пути в .env на локальный путь (внутри репо)
+                    # (Твой код читает SSH_PRIVATE_KEY_PATH, поэтому так надежнее.)
+                    sed -i 's|^SSH_PRIVATE_KEY_PATH=.*$|SSH_PRIVATE_KEY_PATH=.secrets/id_rsa|' .env
+                  fi
+      
+            - setup_remote_docker:
+                version: docker24
+                docker_layer_caching: true
 
       - run:
           name: Docker compose build
