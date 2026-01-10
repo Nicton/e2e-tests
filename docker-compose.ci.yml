@@ -1,0 +1,12 @@
+# docker-compose.ci.yml
+# (добавь в репозиторий)
+version: "3.8"
+services:
+  e2e-tests:
+    build: .
+    # env_file оставляем: он попадёт внутрь контейнера на этапе build/run.
+    # ВАЖНО: без volumes, иначе в remote-docker /app будет "пустой".
+    env_file:
+      - ./.env
+    environment:
+      - CI=true

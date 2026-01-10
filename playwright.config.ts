@@ -25,7 +25,11 @@ if (!envFile) {
 dotenv.config({ path: envFile });
 
 export default defineConfig({
-    reporter: [["html", { open: "never" }], ["list"]],
+    reporter: [
+        ["html", { open: "never" }],
+        ["list"],
+        ["junit", { outputFile: "test-results/junit.xml" }]
+    ],
     use: {
         permissions: ['clipboard-read', 'clipboard-write'],
         screenshot: "only-on-failure",
