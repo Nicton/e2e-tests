@@ -11,7 +11,7 @@ workflows:
               ignore:
                 - gh-pages
 
-  nightly_e2e:
+  hourly_e2e:
     triggers:
       - schedule:
           cron: "0 * * * *"
@@ -21,7 +21,7 @@ workflows:
                 - main
     jobs:
       - e2e:
-          name: e2e_nightly
+          name: e2e_hourly
 
 jobs:
   e2e:
@@ -31,16 +31,13 @@ jobs:
     resource_class: medium
 
     environment:
-      # если у тебя есть npm script, можно использовать его; иначе используем npx.
       CI: "true"
-      # Playwright JUnit output (чтобы CircleCI забрал результаты)
       PLAYWRIGHT_JUNIT_OUTPUT_DIR: test-results
       PLAYWRIGHT_JUNIT_OUTPUT_NAME: junit.xml
 
     steps:
       - checkout
 
-      # Кеш npm (ускоряет)
       - restore_cache:
           keys:
             - v1-npm-deps-{{ checksum "package-lock.json" }}
@@ -56,51 +53,45 @@ jobs:
           paths:
             - node_modules
 
-      # Сформируем .env из переменных окружения CircleCI.
-      # ВАЖНО: значения в Project Settings -> Environment Variables
       - run:
           name: Generate .env for docker-compose
           command: |
             rm -f .env
             touch .env
-      
+
             printf "BROWSERS=%s\n" "${BROWSERS:-chromium}" >> .env
             printf "ENVIRONMENT=%s\n" "${ENVIRONMENT:-delta}" >> .env
             printf "\n" >> .env
-      
+
             printf "CONTENT_MAKER_E2E_EMAIL=%s\n" "${CONTENT_MAKER_E2E_EMAIL}" >> .env
             printf "VIEWER_E2E_EMAIL=%s\n" "${VIEWER_E2E_EMAIL}" >> .env
             printf "TEST_PASSWORD=%s\n" "${TEST_PASSWORD}" >> .env
             printf "TEST_PASSWORD_HASH=%s\n" "${TEST_PASSWORD_HASH}" >> .env
             printf "\n" >> .env
-      
+
             printf "SSH_USERNAME=%s\n" "${SSH_USERNAME}" >> .env
             printf "SSH_HOST=%s\n" "${SSH_HOST}" >> .env
             printf "SSH_PRIVATE_KEY_PATH=%s\n" "${SSH_PRIVATE_KEY_PATH}" >> .env
             printf "\n" >> .env
-      
+
             printf "DB_MYSQL_PASSWORD=%s\n" "${DB_MYSQL_PASSWORD}" >> .env
             printf "DB_CONTAINER_ID=%s\n" "${DB_CONTAINER_ID:-shared-app_db-1}" >> .env
             printf "DB_MYSQL_USER=%s\n" "${DB_MYSQL_USER:-root}" >> .env
             printf "DB_NAME=%s\n" "${DB_NAME}" >> .env
-      
-            # Если используешь SSH ключ, удобнее хранить его как env var SSH_PRIVATE_KEY
-            # и писать в файл, а путь прокидывать через SSH_PRIVATE_KEY_PATH.
-            - run:
-                name: Prepare SSH key (optional)
-                command: |
-                  if [ -n "${SSH_PRIVATE_KEY}" ]; then
-                    mkdir -p .secrets
-                    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > .secrets/id_rsa
-                    chmod 600 .secrets/id_rsa
-                    # Перезапишем переменную пути в .env на локальный путь (внутри репо)
-                    # (Твой код читает SSH_PRIVATE_KEY_PATH, поэтому так надежнее.)
-                    sed -i 's|^SSH_PRIVATE_KEY_PATH=.*$|SSH_PRIVATE_KEY_PATH=.secrets/id_rsa|' .env
-                  fi
-      
-            - setup_remote_docker:
-                version: docker24
-                docker_layer_caching: true
+
+      - run:
+          name: Prepare SSH key (optional)
+          command: |
+            if [ -n "${SSH_PRIVATE_KEY}" ]; then
+              mkdir -p .secrets
+              echo "$SSH_PRIVATE_KEY" | tr -d '\r' > .secrets/id_rsa
+              chmod 600 .secrets/id_rsa
+              sed -i 's|^SSH_PRIVATE_KEY_PATH=.*$|SSH_PRIVATE_KEY_PATH=.secrets/id_rsa|' .env
+            fi
+
+      - setup_remote_docker:
+          version: docker24
+          docker_layer_caching: true
 
       - run:
           name: Docker compose build
@@ -111,12 +102,6 @@ jobs:
       - run:
           name: Run Playwright tests in docker
           command: |
-            # ВАЖНО:
-            # - docker compose up по умолчанию НЕ возвращает код контейнера корректно.
-            # - поэтому используем --exit-code-from и --abort-on-container-exit
-            #
-            # Также принудительно включим junit+html репортер:
-            # (если у тебя это уже в playwright.config.ts — можно убрать --reporter)
             docker compose run --rm \
               -e CI=true \
               -e PLAYWRIGHT_JUNIT_OUTPUT_DIR=test-results \
@@ -124,11 +109,9 @@ jobs:
               e2e-tests \
               npx playwright test --reporter=line,junit,html
 
-      # CircleCI "Tests" tab
       - store_test_results:
           path: test-results
 
-      # Артефакты (html-report, traces, screenshots, etc.)
       - store_artifacts:
           path: playwright-report
           destination: playwright-report
@@ -141,7 +124,6 @@ jobs:
           path: report
           destination: report
 
-      # На всякий случай сохраним сырой вывод test-results (если Playwright положил там traces)
       - store_artifacts:
           path: test-results
           destination: test-results-raw
