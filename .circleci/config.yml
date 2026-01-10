@@ -1,9 +1,4 @@
 # .circleci/config.yml
-# Переписано с учетом твоего playwright.config.ts:
-# - у тебя репортеры: html + list (JUnit не включен в конфиг)
-# - ты грузишь env через dotenv и ищешь .env ИЛИ env
-# - у тебя есть setup project (*.setup.ts) и e2e (*.spec.ts) с dependency
-
 version: 2.1
 
 workflows:
@@ -20,7 +15,7 @@ workflows:
   hourly_e2e:
     triggers:
       - schedule:
-          cron: "0 * * * *" # каждый час (UTC)
+          cron: "0 * * * *"
           filters:
             branches:
               only:
@@ -39,18 +34,13 @@ jobs:
     steps:
       - checkout
 
-      # ВАЖНО: твой конфиг ищет ".env" или "env".
-      # Мы создаем оба файла, чтобы точно нашлось.
       - run:
-          name: Generate env files (.env and env) for Playwright
+          name: Generate env files (.env and env)
           command: |
             rm -f .env env
             touch .env env
 
-            write_kv () {
-              # $1=key, $2=value
-              printf "%s=%s\n" "$1" "$2" | tee -a .env env >/dev/null
-            }
+            write_kv () { printf "%s=%s\n" "$1" "$2" | tee -a .env env >/dev/null; }
 
             write_kv "BROWSERS" "${BROWSERS:-chromium}"
             write_kv "ENVIRONMENT" "${ENVIRONMENT:-delta}"
@@ -62,7 +52,6 @@ jobs:
 
             write_kv "SSH_USERNAME" "${SSH_USERNAME}"
             write_kv "SSH_HOST" "${SSH_HOST}"
-            # путь будет заменен на .secrets/id_rsa если SSH_PRIVATE_KEY задан
             write_kv "SSH_PRIVATE_KEY_PATH" "${SSH_PRIVATE_KEY_PATH}"
 
             write_kv "DB_MYSQL_PASSWORD" "${DB_MYSQL_PASSWORD}"
@@ -77,7 +66,6 @@ jobs:
               mkdir -p .secrets
               echo "$SSH_PRIVATE_KEY" | tr -d '\r' > .secrets/id_rsa
               chmod 600 .secrets/id_rsa
-              # Подменяем путь в ОБОИХ env-файлах
               sed -i 's|^SSH_PRIVATE_KEY_PATH=.*$|SSH_PRIVATE_KEY_PATH=.secrets/id_rsa|' .env
               sed -i 's|^SSH_PRIVATE_KEY_PATH=.*$|SSH_PRIVATE_KEY_PATH=.secrets/id_rsa|' env
             fi
@@ -86,20 +74,16 @@ jobs:
           version: docker24
           docker_layer_caching: true
 
-      # CI-версия compose без volumes (обязательно для remote docker)
       - run:
-          name: Build E2E image (docker-compose.ci.yml)
+          name: Build E2E image
           command: |
             docker compose -f docker-compose.ci.yml build --no-cache e2e-tests
 
       - run:
-          name: Run Playwright tests (setup + e2e as in config)
+          name: Run Playwright tests
           command: |
-            # Ничего не переопределяем: твой playwright.config.ts сам запустит setup, затем e2e.
-            # Репортеры останутся html + list как у тебя.
             docker compose -f docker-compose.ci.yml run --rm e2e-tests
 
-      # Артефакты: HTML-репорт, результаты, трейс/видео/скрины (Playwright складывает их в test-results)
       - store_artifacts:
           path: playwright-report
           destination: playwright-report
