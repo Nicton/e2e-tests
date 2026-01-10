@@ -1,0 +1,10 @@
+version: '3'
+services:
+  e2e-tests:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT}
+    env_file:
+      - ./.env

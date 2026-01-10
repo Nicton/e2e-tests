@@ -1,0 +1,84 @@
+import type { Locator, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+export class LoginPage {
+  readonly title: Locator;
+
+  readonly emailInput: Locator;
+  readonly passwordInput: Locator;
+
+  readonly rememberMeCheckbox: Locator;
+  readonly rememberMeLabel: Locator;
+
+  readonly forgotPasswordLink: Locator;
+  readonly submitButton: Locator;
+
+  readonly googleOauthLink: Locator;
+  readonly signUpLink: Locator;
+
+  readonly errorMessage: Locator;
+  readonly page: Page
+
+  constructor(page: Page) {
+    this.page = page;
+    this.title = page.locator('.auth-form__title').filter({ hasText: 'Log In' });
+
+    this.emailInput = page.locator('#login_email');
+    this.passwordInput = page.locator('#login_password');
+
+    this.rememberMeCheckbox = page.locator('#remember_me');
+    this.rememberMeLabel = page.locator('label[for="remember_me"]');
+
+    this.forgotPasswordLink = page.getByRole('link', { name: /forgot password/i });
+    this.submitButton = page.getByRole('button', { name: /^Next$/ });
+
+    this.googleOauthLink = page.locator('a[href^="/auth/login/google"]').first();
+    this.signUpLink = page.locator('a[href="/auth/register"]').first();
+
+    this.errorMessage = page.locator('#error-message');
+  }
+
+  async open(): Promise<void> {
+    // Если baseURL настроен, лучше так:
+    await this.page.goto(`https://${process.env.ENVIRONMENT}.sociala.online/auth/login`);
+    await this.expectOpened();
+  }
+
+  async expectOpened(): Promise<void> {
+    await this.title.waitFor({ state: 'visible', timeout: 5_000 });
+    await expect(this.title).toBeVisible();
+    await expect(this.emailInput).toBeVisible();
+    await expect(this.passwordInput).toBeVisible();
+    await expect(this.submitButton).toBeVisible();
+  }
+
+  async fillCredentials(email: string, password: string): Promise<void> {
+    await this.emailInput.fill(email);
+    await this.passwordInput.fill(password);
+  }
+
+  async setRememberMe(checked: boolean): Promise<void> {
+    await expect(this.rememberMeCheckbox).toBeVisible();
+    if (checked) {
+      await this.rememberMeCheckbox.check();
+    } else {
+      await this.rememberMeCheckbox.uncheck();
+    }
+  }
+
+  async submit(): Promise<void> {
+    await expect(this.submitButton).toBeEnabled();
+    await this.submitButton.click();
+  }
+
+  async login(email: string, password: string, rememberMe = true): Promise<void> {
+    await this.expectOpened();
+    await this.setRememberMe(rememberMe);
+    await this.fillCredentials(email, password);
+    await this.submit();
+  }
+
+  async expectErrorVisible(timeoutMs = 10_000): Promise<void> {
+    await expect(this.errorMessage).toBeVisible({ timeout: timeoutMs });
+  }
+}

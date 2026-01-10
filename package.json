@@ -1,0 +1,30 @@
+{
+  "name": "e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pw:install": "playwright install --with-deps",
+    "test": "playwright test",
+    "test:chromium": "cross-env BROWSERS=chromium playwright test",
+    "test:all": "cross-env BROWSERS=chromium,firefox,webkit playwright test",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report e2e/report",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:shard:1of2": "playwright test --shard=1/2",
+    "test:shard:2of2": "playwright test --shard=2/2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^25.0.3",
+    "@types/ssh2": "^1.15.5",
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.2.3",
+    "typescript": "^5.9.3",
+    "zod": "^4.3.5"
+  },
+  "dependencies": {
+    "ssh2": "^1.17.0"
+  }
+}

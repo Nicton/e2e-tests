@@ -1,0 +1,408 @@
+import type { Locator, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+export type SubscriptionPlan = 'Week' | 'Month' | '3 months' | '6 months' | 'Year';
+export type FreeTrialPlan = 'Week' | 'Month';
+
+export type ChannelCategory =
+  | 'Personal Blog'
+  | 'Business'
+  | 'Entrepreneurship'
+  | 'Beauty'
+  | 'Travel'
+  | 'Public Figure'
+  | 'Community'
+  | 'Model'
+  | 'Media'
+  | 'Coaching'
+  | 'Creator'
+  | 'Sports'
+  | 'Technology'
+  | 'Health & Fitness'
+  | 'Food & Cooking'
+  | 'Home & Garden'
+  | 'Education & Learning'
+  | 'AI & Machine Learning'
+  | 'Gaming'
+  | 'Parenting'
+  | 'Mental Health'
+  | 'Investing'
+  | 'Digital Marketing'
+  | 'Self-Improvement'
+  | 'Fashion'
+  | 'Music'
+  | 'Photography'
+  | 'Acting & Theatre'
+  | 'Art & Design'
+  | 'DIY'
+  | 'Animals'
+  | 'Nature'
+  | 'Spirituality'
+  | 'Personal Finance'
+  | 'Trainer'
+  | 'Literature'
+  | 'Lifestyle';
+
+export class CreateChannelPage {
+  readonly root: Locator;
+
+  // Header
+  readonly title: Locator;
+  readonly backButton: Locator;
+
+  // Channel info
+  readonly nameInput: Locator;
+  readonly nicknameInput: Locator;
+
+  // Categories (react-select multiselect)
+  readonly categoriesHidden: Locator;    // input[name="categories"]
+  readonly categoriesCombobox: Locator;  // preceding combobox before hidden categories
+
+  // Description
+  readonly descriptionTextarea: Locator;
+
+  // Options
+  readonly freeToggleLabel: Locator; // label[for="free"]
+  readonly paidToggleLabel: Locator; // label[for="paid"]
+  readonly oneTimeRadio: Locator; // "One-time payment"
+  readonly subscriptionRadio: Locator; // "Subscription"
+
+  // Subscription plans
+  readonly subscriptionPlansHeading: Locator;
+  readonly subscriptionPlansBlock: Locator;
+
+  // Free trial
+  readonly freeTrialHeading: Locator;
+
+  // Footer
+  readonly cancelButton: Locator;
+  readonly createButton: Locator;
+
+  // One-time payment plans block
+  readonly oneTimePlansHeading: Locator;
+
+  // Fees calculator (one-time)
+  readonly feesCalculatorButton: Locator; // "Fees calculator"
+  readonly feesCalculatorAmountInput: Locator; // name="one-time-calculator"
+  readonly feesCalculatorCalculateButton: Locator; // "Calculate"
+
+  readonly loader: Locator;
+
+  constructor(page: Page) {
+    this.title = page.getByRole('heading', { name: /^Create channel$/i }).first();
+    this.root = this.title.locator(
+      'xpath=ancestor::div[contains(@class,"bg-white")][1]'
+    );
+
+    this.loader = page.getByTestId('loaderTag').or(page.getByTestId('global-loader'));
+    const headerRow = this.title.locator('xpath=..');
+    this.backButton = headerRow.getByRole('button').first();
+
+    this.nameInput = this.root.locator('input[name="name"]');
+    this.nicknameInput = this.root.locator('input[name="nickname"]');
+    this.descriptionTextarea = this.root.locator('textarea[name="description"]');
+
+    // Categories: самый стабильный якорь — hidden input name="categories"
+    this.categoriesHidden = this.root.locator('input[type="hidden"][name="categories"]').first();
+    this.categoriesCombobox = this.categoriesHidden.locator(
+      'xpath=preceding::input[@role="combobox"][1]'
+    );
+
+    this.freeToggleLabel = this.root.locator('label[for="free"]').first();
+    this.paidToggleLabel = this.root.locator('label[for="paid"]').first();
+
+    this.oneTimeRadio = this.root.getByRole('radio', { name: /^One-time payment$/i }).first();
+    this.subscriptionRadio = this.root.getByRole('radio', { name: /^Subscription$/i }).first();
+
+    this.cancelButton = this.root.getByRole('button', { name: /^Cancel$/i }).first();
+    this.createButton = this.root.getByRole('button', { name: /^Create$/i }).first();
+
+    this.oneTimePlansHeading = this.root.getByRole('heading', { name: /^One-time payment plans$/i }).first();
+
+    this.feesCalculatorButton = this.root.getByRole('button', { name: /^Fees calculator$/i }).first();
+    this.feesCalculatorAmountInput = this.root.locator('input[name="one-time-calculator"]').first();
+    this.feesCalculatorCalculateButton = this.root.getByRole('button', { name: /^Calculate$/i }).first();
+
+    // Subscription plans anchor
+    this.subscriptionPlansHeading = this.root
+      .getByRole('heading', { name: /^Subscription’s plans$/i })
+      .first();
+
+    // Контейнер сразу после заголовка (там лежат строки Week/Month/...)
+    this.subscriptionPlansBlock = this.subscriptionPlansHeading.locator(
+      'xpath=following-sibling::div[contains(@class,"space-y-2")][1]'
+    );
+
+    // Free trial anchor
+    this.freeTrialHeading = this.root.getByRole('heading', { name: /^Free trial$/i }).first();
+
+  }
+
+  async expectOpened(timeoutMs = 10_000): Promise<void> {
+    await expect(this.title).toBeVisible({ timeout: timeoutMs });
+    await expect(this.root).toBeVisible({ timeout: timeoutMs });
+    await expect(this.nameInput).toBeVisible({ timeout: timeoutMs });
+    await expect(this.nicknameInput).toBeVisible({ timeout: timeoutMs });
+  }
+
+  async fillChannelName(value: string): Promise<void> {
+    await expect(this.nameInput).toBeVisible();
+    await this.nameInput.fill(value);
+  }
+
+  async fillNickname(value: string): Promise<void> {
+    await expect(this.nicknameInput).toBeVisible();
+    await this.nicknameInput.fill(value);
+  }
+
+  async fillDescription(value: string): Promise<void> {
+    await expect(this.descriptionTextarea).toBeVisible();
+    await this.descriptionTextarea.fill(value);
+  }
+
+  /**
+   * Универсальный селект для react-select:
+   * - поддерживает и editable combobox (categories), и readonly dummyInput (access period)
+   * - привязывается к listbox через aria-controls (самый надежный способ)
+   */
+  private async pickReactSelectOption(combobox: Locator, optionText: string): Promise<void> {
+    await expect(combobox).toBeVisible();
+    await combobox.click();
+
+    const ariaReadonly = (await combobox.getAttribute('aria-readonly')) ?? 'false';
+    if (ariaReadonly !== 'true') {
+      // categories combobox: можно печатать
+      await combobox.fill(optionText);
+    }
+
+    const listboxId = await combobox.getAttribute('aria-controls');
+    const listbox = listboxId
+      ? this.root.locator(`#${cssEscape(listboxId)}`)
+      : this.root.getByRole('listbox').last();
+
+    // Сначала пробуем role=option (часто работает лучше), потом — текст
+    const rx = new RegExp(`^${escapeRegExp(optionText)}$`, 'i');
+    const optionByRole = listbox.getByRole('option', { name: rx }).first();
+
+    if (await optionByRole.count()) {
+      await optionByRole.click();
+      return;
+    }
+
+    const optionByText = listbox.getByText(optionText, { exact: true }).first();
+    await expect(optionByText).toBeVisible();
+    await optionByText.click();
+  }
+
+  private subscriptionPlanToggle(plan: SubscriptionPlan): Locator {
+    return this.subscriptionPlanRow(plan).locator('input[type="checkbox"]').first();
+  }
+
+  private subscriptionPlanAmountInput(plan: SubscriptionPlan): Locator {
+    // В строке есть checkbox и text input с одинаковым name — поэтому фильтруем по type="text"
+    return this.subscriptionPlanRow(plan).locator('input[type="text"]').first();
+  }
+
+  private subscriptionPlanMinMaxText(plan: SubscriptionPlan): Locator {
+    return this.subscriptionPlanRow(plan).getByText(/Min:\s*\$/i).first();
+  }
+
+  private async assertSubscriptionPlanInteractive(plan: SubscriptionPlan): Promise<void> {
+    const row = this.subscriptionPlanRow(plan);
+    await expect(row).toBeVisible();
+
+    const cls = (await row.getAttribute('class')) ?? '';
+    if (cls.includes('opacity-50')) {
+      throw new Error(`Subscription plan "${plan}" is disabled in UI (opacity-50).`);
+    }
+  }
+
+async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month'>, enabled: boolean): Promise<void> {
+    await this.assertSubscriptionPlanInteractive(plan);
+
+    const checkbox = this.subscriptionPlanToggle(plan);
+    // sr-only, поэтому force
+    await checkbox.setChecked(enabled, { force: true });
+  }
+
+  async fillSubscriptionAmount(plan: Extract<SubscriptionPlan, 'Week' | 'Month'>, amount: string | number): Promise<void> {
+    await this.assertSubscriptionPlanInteractive(plan);
+
+    const input = this.subscriptionPlanAmountInput(plan);
+    await expect(input).toBeVisible();
+    await input.fill(String(amount));
+  }
+
+  async setSubscriptionPlan(plan: Extract<SubscriptionPlan, 'Week' | 'Month'>, params: {
+    enabled?: boolean;
+    amount?: string | number;
+  }): Promise<void> {
+    if (typeof params.enabled === 'boolean') {
+      await this.setSubscriptionPlanEnabled(plan, params.enabled);
+    }
+    if (params.amount !== undefined) {
+      await this.fillSubscriptionAmount(plan, params.amount);
+    }
+  }
+
+  async expectSubscriptionMinMax(plan: Extract<SubscriptionPlan, 'Week' | 'Month'>, expectedRegex: RegExp): Promise<void> {
+    // полезно для asserts в тестах (опционально)
+    await this.assertSubscriptionPlanInteractive(plan);
+    await expect(this.subscriptionPlanMinMaxText(plan)).toHaveText(expectedRegex);
+  }
+
+  async expectSubscriptionPlanDisabled(plan: Extract<SubscriptionPlan, '3 months' | '6 months' | 'Year'>): Promise<void> {
+    const row = this.subscriptionPlanRow(plan);
+    await expect(row).toBeVisible();
+    await expect(row).toHaveClass(/opacity-50/);
+  }
+
+  // =========================================================
+  // ✅ Free trial: locators (private helpers)
+  // =========================================================
+
+  private freeTrialDaysHiddenInput(i: number): Locator {
+    return this.root.locator(`input[type="hidden"][name="trialPeriod.${i}.trial_days"]`).first();
+  }
+
+  private freeTrialDaysCombobox(i: number): Locator {
+    // combobox стоит прямо перед hidden input внутри react-select
+    const hidden = this.freeTrialDaysHiddenInput(i);
+    return hidden.locator('xpath=preceding::input[@role="combobox"][1]');
+  }
+
+  // =========================================================
+  // ✅ Free trial: methods ввода
+  // =========================================================
+
+  async setFreeTrialDays(plan: FreeTrialPlan, days: number | string): Promise<void> {
+    await expect(this.freeTrialHeading).toBeVisible();
+
+    const idx = plan === 'Week' ? 0 : 1;
+    const combobox = this.freeTrialDaysCombobox(idx);
+
+    await this.pickReactSelectOption(combobox, String(days));
+
+    // sanity check: значение записалось в hidden input
+    await expect(this.freeTrialDaysHiddenInput(idx)).toHaveValue(String(days));
+  }
+
+  async setFreeTrial(params: { weekDays?: number | string; monthDays?: number | string }): Promise<void> {
+    if (params.weekDays !== undefined) await this.setFreeTrialDays('Week', params.weekDays);
+    if (params.monthDays !== undefined) await this.setFreeTrialDays('Month', params.monthDays);
+  }
+
+  private subscriptionPlanRow(plan: SubscriptionPlan): Locator {
+    // Важно: "Week" встречается ещё и в Free trial, поэтому строго внутри subscriptionPlansBlock
+    return this.subscriptionPlansBlock.locator(
+      `xpath=./div[contains(@class,"flex") and .//label[normalize-space()="${plan}"]]`
+    ).first();
+  }
+
+  /**
+   * Categories: мультиселект. Можно вызывать несколько раз.
+   */
+  async addCategory(category: ChannelCategory): Promise<void> {
+    await this.pickReactSelectOption(this.categoriesCombobox, category);
+  }
+
+  async addCategories(...categories: readonly ChannelCategory[]): Promise<void> {
+    for (const c of categories) await this.addCategory(c);
+  }
+
+  /**
+   * Toggle выбора типа (free/paid).
+   * Checkbox sr-only, поэтому кликаем label.
+   */
+  async setPaid(isPaid: boolean): Promise<void> {
+    const label = isPaid ? this.paidToggleLabel : this.freeToggleLabel;
+    await expect(label).toBeVisible();
+    await label.click();
+  }
+
+  async choosePaidOneTime(): Promise<void> {
+    await this.setPaid(true);
+    await expect(this.oneTimeRadio).toBeVisible();
+    await this.oneTimeRadio.check();
+    // после выбора one-time появляется блок планов
+    await expect(this.oneTimePlansHeading).toBeVisible();
+  }
+
+  async choosePaidSubscription(): Promise<void> {
+    await this.setPaid(true);
+    await expect(this.subscriptionRadio).toBeVisible();
+    await this.subscriptionRadio.check();
+  }
+
+  /**
+   * Блок конкретного one-time плана по индексу (0-based):
+   * - period combobox ищем через hidden input oneTimeRules.{i}.rule
+   * - price input по name oneTimeRules.{i}.price
+   */
+  private oneTimePlanPeriodCombobox(i: number): Locator {
+    const hiddenRule = this.root.locator(`input[type="hidden"][name="oneTimeRules.${i}.rule"]`).first();
+    return hiddenRule.locator('xpath=preceding::input[@role="combobox"][1]');
+  }
+
+  oneTimePlanPriceInput(i: number): Locator {
+    return this.root.locator(`input[name="oneTimeRules.${i}.price"]`).first();
+  }
+
+  async setOneTimePlan(i: number, params: {
+    period: '3 months' | '4 months' | '5 months' | '6 months' | '7 months' | '8 months' | '9 months' | '10 months' | '11 months' | '12 months';
+    price: string | number
+  }): Promise<void> {
+    // period (например "6 months")
+    const periodCombobox = this.oneTimePlanPeriodCombobox(i);
+    await this.pickReactSelectOption(periodCombobox, params.period);
+
+    // price
+    const priceInput = this.oneTimePlanPriceInput(i);
+    await expect(priceInput).toBeVisible();
+    await priceInput.fill(String(params.price));
+  }
+
+  async openFeesCalculator(): Promise<void> {
+    await expect(this.feesCalculatorButton).toBeVisible();
+    await this.feesCalculatorButton.click();
+  }
+
+  async calculateFees(amount: string | number): Promise<void> {
+    await this.openFeesCalculator();
+    await expect(this.feesCalculatorAmountInput).toBeVisible();
+    await this.feesCalculatorAmountInput.fill(String(amount));
+    await expect(this.feesCalculatorCalculateButton).toBeEnabled();
+    await this.feesCalculatorCalculateButton.click();
+  }
+
+  async expectCreateEnabled(timeoutMs = 10_000): Promise<void> {
+    await expect(this.createButton).toBeEnabled({ timeout: timeoutMs });
+  }
+
+  async submit(): Promise<void> {
+    await this.expectCreateEnabled();
+    await this.createButton.click();
+    await this.waitForLoaderToDisappear().catch(() => { });
+  }
+
+  async cancel(): Promise<void> {
+    await expect(this.cancelButton).toBeEnabled();
+    await this.cancelButton.click();
+    await this.waitForLoaderToDisappear().catch(() => { });
+  }
+
+  async waitForLoaderToDisappear(timeoutMs = 15_000): Promise<void> {
+    await this.loader.first().waitFor({ state: 'hidden', timeout: timeoutMs });
+  }
+}
+
+// helpers
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// CSS escape для id с двоеточиями/прочими символами (на всякий случай)
+function cssEscape(id: string): string {
+  // минимальный safe-escape для CSS id selector
+  return id.replace(/([ !"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~])/g, '\\$1');
+}
