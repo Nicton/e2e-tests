@@ -45,6 +45,9 @@ jobs:
             write_kv "BROWSERS" "${BROWSERS:-chromium}"
             write_kv "ENVIRONMENT" "${ENVIRONMENT:-delta}"
 
+            write_kv "FRONT_BRANCH" "${FRONT_BRANCH:-unknown}"
+            write_kv "BACK_BRANCH" "${BACK_BRANCH:-unknown}"
+
             write_kv "CONTENT_MAKER_E2E_EMAIL" "${CONTENT_MAKER_E2E_EMAIL}"
             write_kv "VIEWER_E2E_EMAIL" "${VIEWER_E2E_EMAIL}"
             write_kv "TEST_PASSWORD" "${TEST_PASSWORD}"
@@ -58,6 +61,8 @@ jobs:
             write_kv "DB_CONTAINER_ID" "${DB_CONTAINER_ID:-shared-app_db-1}"
             write_kv "DB_MYSQL_USER" "${DB_MYSQL_USER:-root}"
             write_kv "DB_NAME" "${DB_NAME}"
+
+            write_kv "TELEGRAM_CHAT_ID" "${TELEGRAM_CHAT_ID}"
 
       - run:
           name: Prepare SSH key (optional)
@@ -83,6 +88,141 @@ jobs:
           name: Run Playwright tests
           command: |
             docker compose -f docker-compose.ci.yml run --rm e2e-tests
+
+      - run:
+          name: Collect failed tests + context
+          when: on_fail
+          command: |
+            {
+              echo "ENVIRONMENT=${ENVIRONMENT:-unknown}"
+              echo "FRONT_BRANCH=${FRONT_BRANCH:-unknown}"
+              echo "BACK_BRANCH=${BACK_BRANCH:-unknown}"
+              echo "E2E_BRANCH=${CIRCLE_BRANCH}"
+            } > context.txt
+
+            if [ ! -f test-results/junit.xml ]; then
+              echo "(JUnit not found: test-results/junit.xml)" > failed-tests.txt
+              exit 0
+            fi
+
+            awk '
+              /<testcase / {
+                name=""; file=""; line=""; cls=""
+                if (match($0, /name="([^"]+)"/, n)) name=n[1]
+                if (match($0, /file="([^"]+)"/, f)) file=f[1]
+                if (match($0, /line="([^"]+)"/, l)) line=l[1]
+                if (match($0, /classname="([^"]+)"/, c)) cls=c[1]
+              }
+              /<failure/ {
+                if (file == "") file="(no-file)"
+                if (line == "") line="(no-line)"
+                if (cls == "") cls="(no-suite)"
+                printf "• [%s] %s\n  %s:%s\n\n", cls, name, file, line
+              }
+            ' test-results/junit.xml > failed-tests.txt
+
+            if [ ! -s failed-tests.txt ]; then
+              echo "(Failed tests not parsed from junit.xml)" > failed-tests.txt
+            fi
+
+      - run:
+          name: Telegram notify (SUCCESS)
+          when: on_success
+          command: |
+            python3 - <<'PY'
+import os, urllib.request, urllib.parse
+token=os.environ["TELEGRAM_BOT_TOKEN"]
+chat=os.environ["TELEGRAM_CHAT_ID"]
+text=f"""✅ Playwright E2E SUCCESS
+
+ENVIRONMENT={os.getenv("ENVIRONMENT","unknown")}
+FRONT_BRANCH={os.getenv("FRONT_BRANCH","unknown")}
+BACK_BRANCH={os.getenv("BACK_BRANCH","unknown")}
+E2E_BRANCH={os.getenv("CIRCLE_BRANCH","unknown")}
+
+Repo: {os.getenv("CIRCLE_PROJECT_REPONAME","")}
+Build: {os.getenv("CIRCLE_BUILD_NUM","")}
+Commit: {os.getenv("CIRCLE_SHA1","")}
+
+{os.getenv("CIRCLE_BUILD_URL","")}
+"""
+text=text[:3900]
+data=urllib.parse.urlencode({
+  "chat_id": chat,
+  "text": text,
+  "disable_web_page_preview": "true"
+}).encode()
+urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data).read()
+PY
+
+      - run:
+          name: Telegram notify (FAIL with failed tests)
+          when: on_fail
+          command: |
+            python3 - <<'PY'
+import os, urllib.request, urllib.parse
+
+token=os.environ["TELEGRAM_BOT_TOKEN"]
+chat=os.environ["TELEGRAM_CHAT_ID"]
+
+context=""
+fails=""
+
+try:
+  with open("context.txt","r",encoding="utf-8") as f:
+    context=f.read().strip()
+except Exception:
+  context="(no context)"
+
+try:
+  with open("failed-tests.txt","r",encoding="utf-8") as f:
+    fails=f.read().strip()
+except Exception:
+  fails="(no failed tests parsed)"
+
+text=f"""❌ Playwright E2E FAILED
+
+{context}
+
+Repo: {os.getenv("CIRCLE_PROJECT_REPONAME","")}
+Build: {os.getenv("CIRCLE_BUILD_NUM","")}
+Commit: {os.getenv("CIRCLE_SHA1","")}
+
+Failed tests:
+{fails}
+
+{os.getenv("CIRCLE_BUILD_URL","")}
+"""
+text=text[:3900]
+data=urllib.parse.urlencode({
+  "chat_id": chat,
+  "text": text,
+  "disable_web_page_preview": "true"
+}).encode()
+urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data).read()
+PY
+
+      - run:
+          name: Telegram upload screenshots (MAX plan)
+          when: on_fail
+          command: |
+            if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+              exit 0
+            fi
+
+            mapfile -t PNGS < <(find test-results -type f -name "*.png" | head -n 10)
+            if [ ${#PNGS[@]} -eq 0 ]; then
+              exit 0
+            fi
+
+            CAPTION="Playwright screenshots | ${CIRCLE_PROJECT_REPONAME} | ${CIRCLE_BRANCH} | build ${CIRCLE_BUILD_NUM}"
+
+            for f in "${PNGS[@]}"; do
+              curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
+                -F chat_id="${TELEGRAM_CHAT_ID}" \
+                -F caption="${CAPTION}" \
+                -F photo=@"${f}" >/dev/null || true
+            done
 
       - store_artifacts:
           path: playwright-report
