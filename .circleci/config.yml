@@ -127,12 +127,15 @@ jobs:
           name: Telegram notify (SUCCESS)
           when: on_success
           command: |
-            if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+            set -euo pipefail
+
+            if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+              echo "Skip Telegram: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty"
               exit 0
             fi
 
             TEXT="$(printf "%s\n\n%s\n%s\n%s\n%s\n\n%s\n%s\n%s\n\n%s\n" \
-              "✅ Playwright E2E SUCCESS" \
+              "Playwright E2E SUCCESS" \
               "ENVIRONMENT=${ENVIRONMENT:-unknown}" \
               "FRONT_BRANCH=${FRONT_BRANCH:-unknown}" \
               "BACK_BRANCH=${BACK_BRANCH:-unknown}" \
@@ -142,10 +145,17 @@ jobs:
               "Commit: ${CIRCLE_SHA1}" \
               "${CIRCLE_BUILD_URL}")"
 
-            curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            TEXT="$(printf "%s" "$TEXT" | head -c 3800)"
+
+            RESP="$(curl -sS -f -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=${TEXT}" \
-              --data-urlencode "disable_web_page_preview=true" >/dev/null
+              --data-urlencode "disable_web_page_preview=true" \
+              || true)"
+
+            echo "Telegram response: ${RESP}"
+            echo "${RESP}" | grep -q '"ok":true' || (echo "Telegram sendMessage failed" && exit 1)
+
 
       - run:
           name: Telegram notify (FAIL with failed tests)
