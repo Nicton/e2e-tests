@@ -151,30 +151,40 @@ jobs:
           name: Telegram notify (FAIL with failed tests)
           when: on_fail
           command: |
-            if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+            set -euo pipefail
+
+            if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+              echo "Skip Telegram: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty"
               exit 0
             fi
 
             CONTEXT="$(cat context.txt 2>/dev/null || echo "(no context)")"
             FAILS="$(cat failed-tests.txt 2>/dev/null || echo "(no failed tests parsed)")"
 
-            TEXT="$(printf "%s\n\n%s\n\n%s\n%s\n%s\n\n%s\n%s\n%s\n\n%s\n%s\n\n%s\n" \
-              "❌ Playwright E2E FAILED" \
+            TEXT="$(printf "%s\n\n%s\n\n%s\n%s\n%s\n\n%s\n%s\n\n%s\n" \
+              "Playwright E2E FAILED" \
               "${CONTEXT}" \
               "Repo: ${CIRCLE_PROJECT_REPONAME}" \
               "Build: ${CIRCLE_BUILD_NUM}" \
               "Commit: ${CIRCLE_SHA1}" \
               "Failed tests:" \
               "${FAILS}" \
-              "" \
-              "" \
-              "" \
               "${CIRCLE_BUILD_URL}")"
 
-            curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            # Telegram limit ~4096 chars. Обрезаем безопасно.
+            TEXT="$(printf "%s" "$TEXT" | head -c 3800)"
+
+            echo "Sending Telegram message to chat_id=${TELEGRAM_CHAT_ID} ..."
+            RESP="$(curl -sS -f -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=${TEXT}" \
-              --data-urlencode "disable_web_page_preview=true" >/dev/null
+              --data-urlencode "disable_web_page_preview=true" \
+              || true)"
+
+            echo "Telegram response: ${RESP}"
+
+            # Если Telegram вернул ok:false — упадём явно (чтобы ты увидел причину)
+            echo "${RESP}" | grep -q '"ok":true' || (echo "Telegram sendMessage failed" && exit 1)
 
       - run:
           name: Telegram upload screenshots (MAX plan)
