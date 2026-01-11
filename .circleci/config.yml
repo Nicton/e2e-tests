@@ -158,6 +158,20 @@ jobs:
 
 
       - run:
+          name: Telegram sanity check (getChat)
+          when: on_fail
+          command: |
+            set -euo pipefail
+            if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+              exit 0
+            fi
+
+            URL="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getChat"
+            curl -sS -X POST "$URL" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              -w "\nHTTP_STATUS:%{http_code}\n"
+
+      - run:
           name: Telegram notify (FAIL with failed tests)
           when: on_fail
           command: |
@@ -181,20 +195,28 @@ jobs:
               "${FAILS}" \
               "${CIRCLE_BUILD_URL}")"
 
-            # Telegram limit ~4096 chars. Обрезаем безопасно.
             TEXT="$(printf "%s" "$TEXT" | head -c 3800)"
 
+            URL="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
+
             echo "Sending Telegram message to chat_id=${TELEGRAM_CHAT_ID} ..."
-            RESP="$(curl -sS -f -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            RESP="$(curl -sS -X POST "$URL" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=${TEXT}" \
               --data-urlencode "disable_web_page_preview=true" \
-              || true)"
+              -w "\nHTTP_STATUS:%{http_code}\n")"
 
-            echo "Telegram response: ${RESP}"
+            echo "$RESP"
 
-            # Если Telegram вернул ok:false — упадём явно (чтобы ты увидел причину)
-            echo "${RESP}" | grep -q '"ok":true' || (echo "Telegram sendMessage failed" && exit 1)
+            HTTP_CODE="$(echo "$RESP" | sed -n 's/^HTTP_STATUS:\([0-9]\+\)$/\1/p')"
+            BODY="$(echo "$RESP" | sed '/^HTTP_STATUS:/d')"
+
+            if [ "$HTTP_CODE" != "200" ]; then
+              echo "Telegram HTTP error: $HTTP_CODE"
+              exit 1
+            fi
+
+            echo "$BODY" | grep -q '"ok":true' || (echo "Telegram API ok=false" && exit 1)
 
       - run:
           name: Telegram upload screenshots (MAX plan)
