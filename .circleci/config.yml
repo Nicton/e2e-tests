@@ -62,8 +62,6 @@ jobs:
             write_kv "DB_MYSQL_USER" "${DB_MYSQL_USER:-root}"
             write_kv "DB_NAME" "${DB_NAME}"
 
-            write_kv "TELEGRAM_CHAT_ID" "${TELEGRAM_CHAT_ID}"
-
       - run:
           name: Prepare SSH key (optional)
           command: |
@@ -130,77 +128,84 @@ jobs:
           when: on_success
           command: |
             python3 - <<'PY'
-import os, urllib.request, urllib.parse
-token=os.environ["TELEGRAM_BOT_TOKEN"]
-chat=os.environ["TELEGRAM_CHAT_ID"]
-text=f"""✅ Playwright E2E SUCCESS
+            import os
+            import urllib.request
+            import urllib.parse
 
-ENVIRONMENT={os.getenv("ENVIRONMENT","unknown")}
-FRONT_BRANCH={os.getenv("FRONT_BRANCH","unknown")}
-BACK_BRANCH={os.getenv("BACK_BRANCH","unknown")}
-E2E_BRANCH={os.getenv("CIRCLE_BRANCH","unknown")}
+            token = os.environ["TELEGRAM_BOT_TOKEN"]
+            chat = os.environ["TELEGRAM_CHAT_ID"]
 
-Repo: {os.getenv("CIRCLE_PROJECT_REPONAME","")}
-Build: {os.getenv("CIRCLE_BUILD_NUM","")}
-Commit: {os.getenv("CIRCLE_SHA1","")}
+            text = f"""✅ Playwright E2E SUCCESS
 
-{os.getenv("CIRCLE_BUILD_URL","")}
-"""
-text=text[:3900]
-data=urllib.parse.urlencode({
-  "chat_id": chat,
-  "text": text,
-  "disable_web_page_preview": "true"
-}).encode()
-urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data).read()
-PY
+            ENVIRONMENT={os.getenv("ENVIRONMENT","unknown")}
+            FRONT_BRANCH={os.getenv("FRONT_BRANCH","unknown")}
+            BACK_BRANCH={os.getenv("BACK_BRANCH","unknown")}
+            E2E_BRANCH={os.getenv("CIRCLE_BRANCH","unknown")}
+
+            Repo: {os.getenv("CIRCLE_PROJECT_REPONAME","")}
+            Build: {os.getenv("CIRCLE_BUILD_NUM","")}
+            Commit: {os.getenv("CIRCLE_SHA1","")}
+
+            {os.getenv("CIRCLE_BUILD_URL","")}
+            """
+
+            text = text[:3900]
+            data = urllib.parse.urlencode({
+              "chat_id": chat,
+              "text": text,
+              "disable_web_page_preview": "true"
+            }).encode()
+
+            urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data).read()
+            PY
 
       - run:
           name: Telegram notify (FAIL with failed tests)
           when: on_fail
           command: |
             python3 - <<'PY'
-import os, urllib.request, urllib.parse
+            import os
+            import urllib.request
+            import urllib.parse
 
-token=os.environ["TELEGRAM_BOT_TOKEN"]
-chat=os.environ["TELEGRAM_CHAT_ID"]
+            token = os.environ["TELEGRAM_BOT_TOKEN"]
+            chat = os.environ["TELEGRAM_CHAT_ID"]
 
-context=""
-fails=""
+            try:
+              with open("context.txt", "r", encoding="utf-8") as f:
+                context = f.read().strip()
+            except Exception:
+              context = "(no context)"
 
-try:
-  with open("context.txt","r",encoding="utf-8") as f:
-    context=f.read().strip()
-except Exception:
-  context="(no context)"
+            try:
+              with open("failed-tests.txt", "r", encoding="utf-8") as f:
+                fails = f.read().strip()
+            except Exception:
+              fails = "(no failed tests parsed)"
 
-try:
-  with open("failed-tests.txt","r",encoding="utf-8") as f:
-    fails=f.read().strip()
-except Exception:
-  fails="(no failed tests parsed)"
+            text = f"""❌ Playwright E2E FAILED
 
-text=f"""❌ Playwright E2E FAILED
+            {context}
 
-{context}
+            Repo: {os.getenv("CIRCLE_PROJECT_REPONAME","")}
+            Build: {os.getenv("CIRCLE_BUILD_NUM","")}
+            Commit: {os.getenv("CIRCLE_SHA1","")}
 
-Repo: {os.getenv("CIRCLE_PROJECT_REPONAME","")}
-Build: {os.getenv("CIRCLE_BUILD_NUM","")}
-Commit: {os.getenv("CIRCLE_SHA1","")}
+            Failed tests:
+            {fails}
 
-Failed tests:
-{fails}
+            {os.getenv("CIRCLE_BUILD_URL","")}
+            """
 
-{os.getenv("CIRCLE_BUILD_URL","")}
-"""
-text=text[:3900]
-data=urllib.parse.urlencode({
-  "chat_id": chat,
-  "text": text,
-  "disable_web_page_preview": "true"
-}).encode()
-urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data).read()
-PY
+            text = text[:3900]
+            data = urllib.parse.urlencode({
+              "chat_id": chat,
+              "text": text,
+              "disable_web_page_preview": "true"
+            }).encode()
+
+            urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data).read()
+            PY
 
       - run:
           name: Telegram upload screenshots (MAX plan)
