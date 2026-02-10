@@ -74,13 +74,10 @@ temp/
 .cache/
 .eslintcache
 
-# -----------------------------
-# Secrets / keys (SSH, etc.)
-# (env file intentionally NOT ignored per request)
-# -----------------------------
 *.pem
 *.key
 *.ppk
 id_rsa
 id_ed25519
 **/known_hosts
+.env

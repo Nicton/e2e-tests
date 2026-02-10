@@ -45,8 +45,8 @@ export class NewChannelModal {
     this.publicRadio = this.root.locator('//span[normalize-space(.)="Public"]');
     this.privateRadio = this.root.locator('//span[normalize-space(.)="Private"]');
 
-    this.oneTimePaymentRadio = this.root.getByRole('radio', { name: /^One-time payment$/i }).first();
-    this.subscriptionRadio = this.root.getByRole('radio', { name: /^Subscription$/i }).first();
+    this.oneTimePaymentRadio = this.root.getByText(/^One-time payment$/i).first();
+    this.subscriptionRadio = this.root.getByText(/^Subscription$/i).first();
 
     this.dontShowAgainCheckbox = this.root.locator('#show_again');
 
@@ -54,13 +54,13 @@ export class NewChannelModal {
   }
 
   async close(): Promise<void> {
-    await expect(this.closeButton).toBeVisible();
+    await expect.soft(this.closeButton).toBeVisible();
     await this.closeButton.click();
-    await expect(this.root).toBeHidden();
+    await expect.soft(this.root).toBeHidden();
   }
 
   async setDontShowAgain(checked: boolean): Promise<void> {
-    await expect(this.dontShowAgainCheckbox).toBeVisible();
+    await expect.soft(this.dontShowAgainCheckbox).toBeVisible();
     if (checked) await this.dontShowAgainCheckbox.check();
     else await this.dontShowAgainCheckbox.uncheck();
   }
@@ -69,15 +69,15 @@ export class NewChannelModal {
    * Включить "free" и выбрать Public/Private
    */
   async chooseFree(kind: 'public' | 'private'): Promise<void> {
-    await expect(this.freeToggle).toBeVisible();
+    await expect.soft(this.freeToggle).toBeVisible();
     await this.freeToggle.click();
 
     // В некоторых UI при переключении free/paid может быть анимация/перерисовка
     if (kind === 'public') {
-      await expect(this.publicRadio).toBeVisible();
+      await expect.soft(this.publicRadio).toBeVisible();
       await this.publicRadio.click();
     } else {
-      await expect(this.privateRadio).toBeVisible();
+      await expect.soft(this.privateRadio).toBeVisible();
       await this.privateRadio.click();
     }
   }
@@ -86,21 +86,20 @@ export class NewChannelModal {
    * Включить "paid" и выбрать One-time payment / Subscription
    */
   async choosePaid(kind: 'One-time payment' | 'Subscription'): Promise<void> {
-    await expect(this.paidToggle).toBeVisible();
-    await this.paidToggle.check(); // включает paid
+    await expect.soft(this.paidToggle).toBeVisible();
+    await this.paidToggle.click(); // включает paid
 
     if (kind === 'One-time payment') {
-      await expect(this.oneTimePaymentRadio).toBeVisible();
-      await this.oneTimePaymentRadio.check();
-      await new CreateChannelPage(this.page).setOneTimePlan(1, { period: '3 months', price: 12.34});
+      await expect.soft(this.oneTimePaymentRadio).toBeVisible();
+      await this.oneTimePaymentRadio.click();
     } else {
-      await expect(this.subscriptionRadio).toBeVisible();
-      await this.subscriptionRadio.check();
+      await expect.soft(this.subscriptionRadio).toBeVisible();
+      await this.subscriptionRadio.click();
     }
   }
 
   async submitCreate(): Promise<void> {
-    await expect(this.createButton).toBeEnabled();
+    await expect.soft(this.createButton).toBeEnabled();
     await this.createButton.click();
   }
 }

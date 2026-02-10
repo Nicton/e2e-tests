@@ -8,7 +8,7 @@ export class AcceptTermsModal {
 
   // Content
   readonly title: Locator;
-  readonly checkbox: Locator;
+  readonly acceptTermsAndPrivacyCheckbox: Locator;
 
   // Actions
   readonly acceptButton: Locator;
@@ -20,18 +20,18 @@ export class AcceptTermsModal {
     this.dialog = page.getByRole('dialog');
     this.title = this.dialog.locator('.font-open.text-darkGreen');
 
-    this.checkbox = this.dialog.locator('#accept_terms_and_privacy');
+    this.acceptTermsAndPrivacyCheckbox = this.dialog.locator('#accept_terms_and_privacy');
 
     this.acceptButton = this.dialog.getByRole('button', { name: 'Accept' });
     this.readMoreButton = this.dialog.getByRole('button', { name: 'Read more' });
   }
 
   async expectVisible(timeout = 10_000): Promise<void> {
-    await expect(this.dialog).toBeVisible({ timeout });
+    await expect.soft(this.dialog).toBeVisible({ timeout });
   }
 
   async expectHidden(timeout = 10_000): Promise<void> {
-    await expect(this.dialog).toBeHidden({ timeout });
+    await expect.soft(this.dialog).toBeHidden({ timeout });
   }
 
   async isVisible(timeout = 1_000): Promise<boolean> {
@@ -44,11 +44,11 @@ export class AcceptTermsModal {
   }
 
   async acceptTermsCheckbox(timeout = 10_000): Promise<void> {
-    if (await this.checkbox.isVisible()) {
+    if (await this.acceptTermsAndPrivacyCheckbox.isVisible({timeout: 2000})) {
       await this.expectVisible(timeout);
-      await this.checkbox.scrollIntoViewIfNeeded();
-      await this.checkbox.click({ timeout });
-      await expect(this.checkbox).toBeChecked({ timeout });
+      await this.acceptTermsAndPrivacyCheckbox.scrollIntoViewIfNeeded();
+      await this.acceptTermsAndPrivacyCheckbox.click({ timeout });
+      await expect.soft(this.acceptTermsAndPrivacyCheckbox).toBeChecked({ timeout });
     }
   }
 
@@ -59,11 +59,11 @@ export class AcceptTermsModal {
     await this.expectVisible(timeout);
 
     // На некоторых реализациях Accept disabled до checked
-    if (!(await this.checkbox.isChecked())) {
+    if (!(await this.acceptTermsAndPrivacyCheckbox.isChecked())) {
       await this.acceptTermsCheckbox(timeout);
     }
 
-    await expect(this.acceptButton).toBeEnabled({ timeout });
+    await expect.soft(this.acceptButton).toBeEnabled({ timeout });
     await this.acceptButton.click({ timeout });
 
     // Ожидаем закрытия
@@ -75,5 +75,6 @@ export class AcceptTermsModal {
    */
   async acceptAndContinue(timeout = 10_000): Promise<void> {
     await this.acceptTermsCheckbox(timeout);
+    await this.acceptButton.click({ timeout });
   }
 }

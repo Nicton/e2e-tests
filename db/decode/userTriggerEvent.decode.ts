@@ -6,7 +6,7 @@ export const userTriggerEventDecode = {
         id: SshMysqlDb.dec.int,
         commentId: SshMysqlDb.dec.int,
         channelId: SshMysqlDb.dec.int,
-        earningTxId: SshMysqlDb.dec.int,
+        earningTxId: SshMysqlDb.dec.json,
         wave: SshMysqlDb.dec.int,
         payload: SshMysqlDb.dec.json,
         nextWaveAt: SshMysqlDb.dec.mysqlDateLocal,

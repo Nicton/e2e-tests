@@ -36,7 +36,7 @@ export default defineConfig({
         video: "retain-on-failure",
         trace: "retain-on-failure",
     },
-    timeout: 120000,
+    timeout: 90000,
     projects: [
         {
             name: "setup",

@@ -1,4 +1,3 @@
-# .circleci/config.yml
 version: 2.1
 
 workflows:
@@ -45,10 +44,7 @@ jobs:
             write_kv "BROWSERS" "${BROWSERS:-chromium}"
             write_kv "ENVIRONMENT" "${ENVIRONMENT:-delta}"
 
-            write_kv "FRONT_BRANCH" "${FRONT_BRANCH:-unknown}"
-            write_kv "BACK_BRANCH" "${BACK_BRANCH:-unknown}"
-
-            write_kv "CONTENT_MAKER_E2E_EMAIL" "${CONTENT_MAKER_E2E_EMAIL}"
+            write_kv "CREATOR_E2E_EMAIL" "${CREATOR_E2E_EMAIL}"
             write_kv "VIEWER_E2E_EMAIL" "${VIEWER_E2E_EMAIL}"
             write_kv "TEST_PASSWORD" "${TEST_PASSWORD}"
             write_kv "TEST_PASSWORD_HASH" "${TEST_PASSWORD_HASH}"
@@ -86,159 +82,6 @@ jobs:
           name: Run Playwright tests
           command: |
             docker compose -f docker-compose.ci.yml run --rm e2e-tests
-
-      - run:
-          name: Collect failed tests + context
-          when: on_fail
-          command: |
-            {
-              echo "ENVIRONMENT=${ENVIRONMENT:-unknown}"
-              echo "FRONT_BRANCH=${FRONT_BRANCH:-unknown}"
-              echo "BACK_BRANCH=${BACK_BRANCH:-unknown}"
-              echo "E2E_BRANCH=${CIRCLE_BRANCH}"
-            } > context.txt
-
-            if [ ! -f test-results/junit.xml ]; then
-              echo "(JUnit not found: test-results/junit.xml)" > failed-tests.txt
-              exit 0
-            fi
-
-            awk '
-              /<testcase / {
-                name=""; file=""; line=""; cls=""
-                if (match($0, /name="([^"]+)"/, n)) name=n[1]
-                if (match($0, /file="([^"]+)"/, f)) file=f[1]
-                if (match($0, /line="([^"]+)"/, l)) line=l[1]
-                if (match($0, /classname="([^"]+)"/, c)) cls=c[1]
-              }
-              /<failure/ {
-                if (file == "") file="(no-file)"
-                if (line == "") line="(no-line)"
-                if (cls == "") cls="(no-suite)"
-                printf "• [%s] %s\n  %s:%s\n\n", cls, name, file, line
-              }
-            ' test-results/junit.xml > failed-tests.txt
-
-            if [ ! -s failed-tests.txt ]; then
-              echo "(Failed tests not parsed from junit.xml)" > failed-tests.txt
-            fi
-
-      - run:
-          name: Telegram notify (SUCCESS)
-          when: on_success
-          command: |
-            set -euo pipefail
-
-            if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
-              echo "Skip Telegram: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty"
-              exit 0
-            fi
-
-            TEXT="$(printf "%s\n\n%s\n%s\n%s\n%s\n\n%s\n%s\n%s\n\n%s\n" \
-              "Playwright E2E SUCCESS" \
-              "ENVIRONMENT=${ENVIRONMENT:-unknown}" \
-              "FRONT_BRANCH=${FRONT_BRANCH:-unknown}" \
-              "BACK_BRANCH=${BACK_BRANCH:-unknown}" \
-              "E2E_BRANCH=${CIRCLE_BRANCH}" \
-              "Repo: ${CIRCLE_PROJECT_REPONAME}" \
-              "Build: ${CIRCLE_BUILD_NUM}" \
-              "Commit: ${CIRCLE_SHA1}" \
-              "${CIRCLE_BUILD_URL}")"
-
-            TEXT="$(printf "%s" "$TEXT" | head -c 3800)"
-
-            RESP="$(curl -sS -f -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-              --data-urlencode "text=${TEXT}" \
-              --data-urlencode "disable_web_page_preview=true" \
-              || true)"
-
-            echo "Telegram response: ${RESP}"
-            echo "${RESP}" | grep -q '"ok":true' || (echo "Telegram sendMessage failed" && exit 1)
-
-
-      - run:
-          name: Telegram sanity check (getChat)
-          when: on_fail
-          command: |
-            set -euo pipefail
-            if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
-              exit 0
-            fi
-
-            URL="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getChat"
-            curl -sS -X POST "$URL" \
-              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-              -w "\nHTTP_STATUS:%{http_code}\n"
-
-      - run:
-          name: Telegram notify (FAIL with failed tests)
-          when: on_fail
-          command: |
-            set -euo pipefail
-
-            if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
-              echo "Skip Telegram: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty"
-              exit 0
-            fi
-
-            CONTEXT="$(cat context.txt 2>/dev/null || echo "(no context)")"
-            FAILS="$(cat failed-tests.txt 2>/dev/null || echo "(no failed tests parsed)")"
-
-            TEXT="$(printf "%s\n\n%s\n\n%s\n%s\n%s\n\n%s\n%s\n\n%s\n" \
-              "Playwright E2E FAILED" \
-              "${CONTEXT}" \
-              "Repo: ${CIRCLE_PROJECT_REPONAME}" \
-              "Build: ${CIRCLE_BUILD_NUM}" \
-              "Commit: ${CIRCLE_SHA1}" \
-              "Failed tests:" \
-              "${FAILS}" \
-              "${CIRCLE_BUILD_URL}")"
-
-            TEXT="$(printf "%s" "$TEXT" | head -c 3800)"
-
-            URL="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
-
-            echo "Sending Telegram message to chat_id=${TELEGRAM_CHAT_ID} ..."
-            RESP="$(curl -sS -X POST "$URL" \
-              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-              --data-urlencode "text=${TEXT}" \
-              --data-urlencode "disable_web_page_preview=true" \
-              -w "\nHTTP_STATUS:%{http_code}\n")"
-
-            echo "$RESP"
-
-            HTTP_CODE="$(echo "$RESP" | sed -n 's/^HTTP_STATUS:\([0-9]\+\)$/\1/p')"
-            BODY="$(echo "$RESP" | sed '/^HTTP_STATUS:/d')"
-
-            if [ "$HTTP_CODE" != "200" ]; then
-              echo "Telegram HTTP error: $HTTP_CODE"
-              exit 1
-            fi
-
-            echo "$BODY" | grep -q '"ok":true' || (echo "Telegram API ok=false" && exit 1)
-
-      - run:
-          name: Telegram upload screenshots (MAX plan)
-          when: on_fail
-          command: |
-            if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
-              exit 0
-            fi
-
-            mapfile -t PNGS < <(find test-results -type f -name "*.png" | head -n 10)
-            if [ ${#PNGS[@]} -eq 0 ]; then
-              exit 0
-            fi
-
-            CAPTION="Playwright screenshots | ${CIRCLE_PROJECT_REPONAME} | ${CIRCLE_BRANCH} | build ${CIRCLE_BUILD_NUM}"
-
-            for f in "${PNGS[@]}"; do
-              curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
-                -F "chat_id=${TELEGRAM_CHAT_ID}" \
-                -F "caption=${CAPTION}" \
-                -F "photo=@${f}" >/dev/null || true
-            done
 
       - store_artifacts:
           path: playwright-report

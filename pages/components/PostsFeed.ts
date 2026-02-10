@@ -37,7 +37,7 @@ export class PostsFeed {
   async ensureVisibleById(postId: string): Promise<PostCard> {
     const card = this.cardById(postId);
     await card.root.scrollIntoViewIfNeeded();
-    await expect(card.root).toBeVisible();
+    await expect.soft(card.root).toBeVisible();
     return card;
   }
 

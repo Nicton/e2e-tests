@@ -19,6 +19,7 @@ export class StripeEmbeddedCheckout {
     // Frame context for all Stripe interactions
     readonly frame: FrameLocator;
     readonly payButton: Locator;
+    readonly fullAddressButton: Locator;
 
     constructor(page: Page, rootSelector: string = '#checkout') {
         this.page = page;
@@ -33,6 +34,7 @@ export class StripeEmbeddedCheckout {
             `iframe[name="embedded-checkout"]`,
         );
         this.payButton = this.frame.locator('button:has(span.SubmitButton-Text--current)');
+        this.fullAddressButton = this.frame.locator('.Button-textCheckoutSecondary').or(this.frame.locator('.AddressAutocomplete-manual-entry--below-form button'));
     }
 
     // Convenient presets for test mode (never use real card data in tests)
@@ -43,21 +45,34 @@ export class StripeEmbeddedCheckout {
     };
 
     async waitForMounted(timeout: number = 30_000): Promise<void> {
-        await expect(this.root).toBeVisible({ timeout });
-        await expect(this.iframe).toBeVisible({ timeout });
+        await expect.soft(this.root).toBeVisible({ timeout });
+        await expect.soft(this.iframe).toBeVisible({ timeout });
 
         // Ensure Stripe iframe DOM is ready
         await this.frame.locator('body').waitFor({ state: 'visible', timeout });
     }
 
+    async fillPreFilledShippingAddress() {
+        await this.frame.locator('input#shippingName').isVisible({ timeout: 10000 });
+        // await this.frame.locator('input#shippingName').fill('Elon Musk');
+        await this.frame.locator('input#shippingAddressLine1').pressSequentially('Tab+Tab+Enter');
+        // await this.frame.locator('input#shippingAddressLine2').fill('Starbase');
+        // await this.frame.locator('input#shippingPostalCode').fill('78521');
+        // await this.frame.locator('input#shippingLocality').fill('Texas');
+    }
+
     async fillShippingAddress() {
-        await this.frame.locator('.AddressAutocomplete-manual-entry--below-form button').click();
+        await this.frame.locator('input#shippingName').isVisible({ timeout: 10000 });
+        // if(await this.fullAddressButton.isVisible({ timeout: 10000 })){
+        //     await this.fullAddressButton.click({ timeout: 5000 });
+        // }
+        await this.frame.locator('input#shippingAddressLine1').press('Enter');
+        await this.frame.locator('input#shippingLocality').press('Enter+Enter');
         await this.frame.locator('input#shippingName').fill('Elon Musk');
         await this.frame.locator('input#shippingAddressLine1').fill('1 Rocket Road');
         await this.frame.locator('input#shippingAddressLine2').fill('Starbase');
         await this.frame.locator('input#shippingPostalCode').fill('78521');
         await this.frame.locator('input#shippingLocality').fill('Texas');
-        await this.frame.locator('input#shippingLocality').press('Enter+Enter');
     }
 
     /**
@@ -110,7 +125,7 @@ export class StripeEmbeddedCheckout {
             const exp = expDirect.first();
             const cvc = cvcDirect.first();
 
-            await expect(number).toBeVisible({ timeout });
+            await expect.soft(number).toBeVisible({ timeout });
             await number.scrollIntoViewIfNeeded();
 
             // Для Stripe-инпутов с маской надежнее "набирать", а не просто set value.
@@ -145,7 +160,7 @@ export class StripeEmbeddedCheckout {
     async clickPrimaryAction(timeout: number = 30_000): Promise<void> {
         const button = this.frame.locator('span.SubmitButton-Text--current');
 
-        await expect(button.first()).toBeEnabled({ timeout });
+        await expect.soft(button.first()).toBeEnabled({ timeout });
         await button.first().click({ timeout });
     }
 
@@ -172,10 +187,10 @@ export class StripeEmbeddedCheckout {
         const successText = this.frame.getByText(/payment (successful|complete)|order (confirmed|complete)/i);
 
         if (await successHeading.count()) {
-            await expect(successHeading.first()).toBeVisible({ timeout });
+            await expect.soft(successHeading.first()).toBeVisible({ timeout });
             return;
         }
-        await expect(successText.first()).toBeVisible({ timeout });
+        await expect.soft(successText.first()).toBeVisible({ timeout });
     }
 
     // ---------- internals ----------

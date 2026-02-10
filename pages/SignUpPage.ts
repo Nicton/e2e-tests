@@ -14,7 +14,7 @@ export class SignUpPage {
   }
 
   async assertOpened(): Promise<void> {
-    await expect(this.submitButton).toBeVisible();
+    await expect.soft(this.submitButton).toBeVisible();
   }
 
   async fill(): Promise<void> {
@@ -24,7 +24,7 @@ export class SignUpPage {
       type: 'email',
       placeholder: /email/i
     });
-    await email.fill(process.env.CONTENT_MAKER_E2E_EMAIL!);
+    await email.fill(process.env.CREATOR_E2E_EMAIL!);
 
     // Password
     const password = await fieldByLabelOrName(this.page, {
@@ -68,7 +68,7 @@ export class SignUpPage {
   }
 
   async submit(): Promise<void> {
-    await expect(this.submitButton).toBeEnabled();
+    await expect.soft(this.submitButton).toBeEnabled();
     await this.submitButton.click();
     await this.page.waitForTimeout(10_000);
   }

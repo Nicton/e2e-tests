@@ -9,6 +9,7 @@ export class LoginPage {
 
   readonly rememberMeCheckbox: Locator;
   readonly rememberMeLabel: Locator;
+  readonly acceptTermsCheckbox: Locator;
 
   readonly forgotPasswordLink: Locator;
   readonly submitButton: Locator;
@@ -28,8 +29,9 @@ export class LoginPage {
 
     this.rememberMeCheckbox = page.locator('#remember_me');
     this.rememberMeLabel = page.locator('label[for="remember_me"]');
+    this.acceptTermsCheckbox = page.locator('name="accept_terms_and_privacy"');
 
-    this.forgotPasswordLink = page.getByRole('link', { name: /forgot password/i });
+    this.forgotPasswordLink = page.getByTestId('forgotPassword');
     this.submitButton = page.getByRole('button', { name: /^Next$/ });
 
     this.googleOauthLink = page.locator('a[href^="/auth/login/google"]').first();
@@ -40,16 +42,16 @@ export class LoginPage {
 
   async open(): Promise<void> {
     // Если baseURL настроен, лучше так:
-    await this.page.goto(`https://${process.env.ENVIRONMENT}.sociala.online/auth/login`);
+    await this.page.goto(`https://${process.env.ENVIRONMENT}.sociala.online/auth/login`, { waitUntil: 'domcontentloaded' });
     await this.expectOpened();
   }
 
   async expectOpened(): Promise<void> {
     await this.title.waitFor({ state: 'visible', timeout: 5_000 });
-    await expect(this.title).toBeVisible();
-    await expect(this.emailInput).toBeVisible();
-    await expect(this.passwordInput).toBeVisible();
-    await expect(this.submitButton).toBeVisible();
+    await expect.soft(this.title).toBeVisible();
+    await expect.soft(this.emailInput).toBeVisible();
+    await expect.soft(this.passwordInput).toBeVisible();
+    await expect.soft(this.submitButton).toBeVisible();
   }
 
   async fillCredentials(email: string, password: string): Promise<void> {
@@ -58,7 +60,7 @@ export class LoginPage {
   }
 
   async setRememberMe(checked: boolean): Promise<void> {
-    await expect(this.rememberMeCheckbox).toBeVisible();
+    await expect.soft(this.rememberMeCheckbox).toBeVisible();
     if (checked) {
       await this.rememberMeCheckbox.check();
     } else {
@@ -67,7 +69,7 @@ export class LoginPage {
   }
 
   async submit(): Promise<void> {
-    await expect(this.submitButton).toBeEnabled();
+    await expect.soft(this.submitButton).toBeEnabled();
     await this.submitButton.click();
   }
 
@@ -76,9 +78,16 @@ export class LoginPage {
     await this.setRememberMe(rememberMe);
     await this.fillCredentials(email, password);
     await this.submit();
+    await this.page.waitForLoadState('networkidle');
+  }
+
+  async signup(email: string): Promise<void> {
+    await this.acceptTermsCheckbox.click();
+    await this.emailInput.fill(email);
+    await this.submit();
   }
 
   async expectErrorVisible(timeoutMs = 10_000): Promise<void> {
-    await expect(this.errorMessage).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.errorMessage).toBeVisible({ timeout: timeoutMs });
   }
 }

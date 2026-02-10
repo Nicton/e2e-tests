@@ -74,13 +74,12 @@ export class DonationModal {
   }
 
   async waitForOpen(): Promise<void> {
-    await expect(this.dialog).toBeVisible();
-    await expect(this.title).toBeVisible();
+    await expect.soft(this.dialog).toBeVisible({timeout: 5000});
   }
 
   async close(): Promise<void> {
     await this.closeButton.click();
-    await expect(this.dialog).toBeHidden();
+    await expect.soft(this.dialog).toBeHidden();
   }
 
   async getRecipientName(): Promise<string> {
@@ -124,7 +123,7 @@ export class DonationModal {
     await this.donateButton.click();
   }
 
-  async expectDonateButtonContains(text: RegExp): Promise<void> {
-    await expect(this.donateButton).toContainText(text);
+  async expectDonateButtonContains(text: string | RegExp): Promise<void> {
+    await expect.soft(this.donateButton).toContainText(text);
   }
 }

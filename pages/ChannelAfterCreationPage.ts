@@ -37,9 +37,9 @@ export class ChannelAfterCreationPage {
   }
 
   async assertLoaded(): Promise<void> {
-    await expect(this.channelTitle).toBeVisible();
-    await expect(this.settingsLink).toBeVisible();
-    await expect(this.introPostButton).toBeVisible();
+    await expect.soft(this.channelTitle).toBeVisible();
+    await expect.soft(this.settingsLink).toBeVisible();
+    await expect.soft(this.introPostButton).toBeVisible();
   }
 
   async openSettings(): Promise<void> {

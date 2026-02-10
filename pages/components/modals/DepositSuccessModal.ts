@@ -21,7 +21,7 @@ export class DepositSuccessModal {
 
         this.root = page.locator(".success-content");
         this.closeLink = this.root.locator("a.link-back");
-        this.okButton = this.root.locator(".success-content__button-wrapper a.button, .success-content__button-wrapper a.button-form-action");
+        this.okButton = this.page.getByText('ok').or(this.root.locator(".success-content__button-wrapper a.button, .success-content__button-wrapper a.button-form-action").or(this.page.locator('.SubmitButton-TextContainer')));
 
         this.title = this.root.locator("h2.title");
         this.textContent = this.root.locator("p.text-content");
@@ -34,13 +34,13 @@ export class DepositSuccessModal {
     }
 
     async expectVisible(): Promise<void> {
-        await expect(this.root).toBeVisible();
+        await expect.soft(this.root).toBeVisible();
     }
 
     async expectDefaultContent(): Promise<void> {
-        await expect(this.title).toHaveText("Deposit successful");
-        await expect(this.textContent).toContainText("The funds are now available for use.");
-        await expect(this.amount).not.toHaveText("");
+        await expect.soft(this.title).toHaveText("Deposit successful");
+        await expect.soft(this.textContent).toContainText("The funds are now available for use.");
+        await expect.soft(this.amount).not.toHaveText("");
     }
 
     async getAmountText(): Promise<string> {
@@ -57,12 +57,12 @@ export class DepositSuccessModal {
     }
 
     async expectAmountText(expected: string): Promise<void> {
-        await expect(this.amount).toHaveText(expected);
+        await expect.soft(this.amount).toHaveText(expected);
     }
 
     async expectAmountNumber(expected: number): Promise<void> {
         const actual = await this.getAmountNumber();
-        expect(actual).toBe(expected);
+        expect.soft(actual).toBe(expected);
     }
 
     async clickOkAndWaitForWallet(): Promise<void> {

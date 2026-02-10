@@ -103,8 +103,9 @@ export class PostCard {
     }
 
     async openCommentEditor(): Promise<void> {
-        await this.addCommentStub.click();
         await this.page.waitForTimeout(500);
+        await this.addCommentStub.isVisible({ timeout: 5000 });
+        await this.addCommentStub.click({ timeout: 5000 });
     }
 
     // -------- Common navigation inside card --------
@@ -118,6 +119,6 @@ export class PostCard {
     }
 
     async assertVisible(): Promise<void> {
-        await expect(this.root).toBeVisible();
+        await expect.soft(this.root).toBeVisible();
     }
 }

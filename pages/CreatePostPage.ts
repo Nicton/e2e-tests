@@ -9,6 +9,8 @@ export class IntroPostPage {
   readonly title: Locator;        // "Free intro post"
   readonly subtitle: Locator;     // "Use this intro post to introduce..."
   readonly backButton: Locator;
+  readonly description: Locator;
+  readonly postPrice: Locator;
 
   // Step indicator labels
   readonly stepPost: Locator;
@@ -36,19 +38,20 @@ export class IntroPostPage {
 
     // Root container for this wizard
     this.title = page.getByText('Free intro post', { exact: true });
+    this.description = page.locator('textarea[placeholder*="Write post description"]');
     this.subtitle = page.getByText(/Use this intro post to/i);
-
+    this.postPrice = page.locator('[class*="Input-module_input__ne"][class*="Input-module_inputWithPrefix__"]');
     this.backButton = page.locator('div.Header-module_nav__NLW9M__form button').first();
 
     this.stepPost = page.getByText('Post', { exact: true });
     this.stepPreview = page.getByText('Preview', { exact: true });
     this.stepSettings = page.getByText('Settings', { exact: true });
-    this.stepPublish = page.locator('#postCreationForm').getByText('Publish', { exact: true }).last();
+    this.stepPublish = page.getByRole('button', { name: 'Publish' });
 
     this.postTitleTextarea = page.getByPlaceholder('Post title');
 
     this.cancelButton = page.getByRole('button', { name: 'Cancel' });
-    this.nextButton = page.getByRole('button', { name: 'Next' });
+    this.nextButton = page.getByText('Next');
     this.saveButton = page.getByRole('button', { name: 'Save' });
     this.confirmCheckbox = page.locator('div>input[type="checkbox"]');
 
@@ -59,10 +62,10 @@ export class IntroPostPage {
   }
 
   async assertLoaded(): Promise<void> {
-    await expect(this.title).toBeVisible();
-    await expect(this.postTitleTextarea).toBeVisible();
-    await expect(this.nextButton).toBeVisible();
-    await expect(this.blocksContainer).toBeVisible();
+    await expect.soft(this.title).toBeVisible();
+    await expect.soft(this.postTitleTextarea).toBeVisible();
+    await expect.soft(this.nextButton).toBeVisible();
+    await expect.soft(this.blocksContainer).toBeVisible();
   }
 
   async setPostTitle(title: string): Promise<void> {
@@ -76,14 +79,14 @@ export class IntroPostPage {
 
   async fillLastTextBlock(text: string): Promise<void> {
     const editor = this.lastTextEditorByIndex();
-    await expect(editor).toBeVisible();
+    await expect.soft(editor).toBeVisible();
     await editor.click();
     await editor.fill(text);
   }
 
   async addBlock(type: BlockType): Promise<void> {
     const action = this.addBlockSection.getByText(type, { exact: true });
-    await expect(action).toBeVisible();
+    await expect.soft(action).toBeVisible();
     await action.click();
   }
 
@@ -99,10 +102,10 @@ export class IntroPostPage {
 
   async uploadImages(paths: string[]): Promise<void> {
     const block = this.imageBlock();
-    await expect(block).toBeVisible();
+    await expect.soft(block).toBeVisible();
 
     const fileInput = block.locator('input[type="file"][accept*="image"]');
-    await expect(fileInput).toHaveCount(1);
+    await expect.soft(fileInput).toHaveCount(1);
 
     await fileInput.setInputFiles(paths);
   }
@@ -115,12 +118,12 @@ export class IntroPostPage {
   }
 
   async assertCtaBlockVisible(): Promise<void> {
-    await expect(this.ctaBlock()).toBeVisible();
-    await expect(this.ctaBlock().getByRole('button', { name: /Follow/i })).toBeVisible();
+    await expect.soft(this.ctaBlock()).toBeVisible();
+    await expect.soft(this.ctaBlock().getByRole('button', { name: /Follow/i })).toBeVisible();
   }
 
   async next(): Promise<void> {
-    await this.nextButton.click();
+    await this.nextButton.click({ timeout: 2000 });
   }
 
   async cancel(): Promise<void> {

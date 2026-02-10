@@ -10,46 +10,58 @@ export class ChannelPage {
   readonly lockIcon: Locator;
   readonly paidChannel: Locator;
   readonly editChannelButton: Locator;
-
+  readonly pendingRequests: Locator;
+  readonly countOfSubscribers: Locator;
   readonly startNewPostCard: Locator;
-  // ВАЖНО: "Подписаться" (Follow) именно в карточке канала (не в посте)
   readonly channelFollowButton: Locator;
+  readonly channelFollowingButton: Locator;
+  readonly acceptChannelFollowRequestButton: Locator;
 
   readonly subscribersButton: Locator;
+  readonly subscribeButton: Locator;
   readonly ownerLink: Locator;
   readonly donateButtonInCard: Locator;
+  readonly showMoreButton: Locator;
+  readonly payButton: Locator;
 
   // --- Feed (center) ---
   readonly feed: Locator;
   readonly posts: Locator;
+  readonly accessWillBeAvailableSoon: Locator;
 
   constructor(page: Page) {
     this.page = page;
 
     this.channelCard = page.locator("div.bg-white.rounded-3xl.overflow-hidden").first();
-    this.startNewPostCard = page.locator(".sticky");
+    this.startNewPostCard = page.locator(".sticky").or(page.getByRole("button", { name: /intro post/i }));
     this.channelName = this.channelCard.locator("h2").first();
     this.channelHandle = this.channelCard.locator("span").filter({ hasText: /^@/ }).first();
     this.lockIcon = this.channelCard.locator('span.w-5.h-5'); //TODO: Add test-id!
     this.paidChannel = this.channelCard.locator('span.w-5.h-5'); //TODO: Add test-id!
     this.editChannelButton = this.channelCard.locator('[aria-label="Edit channel"]');
+    this.pendingRequests = this.page.locator('[href*="/requests"]');
+    this.countOfSubscribers = this.channelCard.locator('button.group span').first();
 
-    this.channelFollowButton = this.channelCard.getByRole("button", {
-      name: /^(follow)$/i,
-    });
+    this.channelFollowButton = this.page.locator('[data-testid="followButtonAndSubscriberCount"] button').first();
+    this.channelFollowingButton = this.channelCard.getByRole("button", {name: /^(following)$/i });
+    this.acceptChannelFollowRequestButton = this.page.getByText('Ok').or(this.page.locator('button.inline-flex').or(this.page.locator('[data-modal-variant="group1"] button.text-sm'))).first();
 
-    // "subscribers" рядом с числами
+      // "subscribers" рядом с числами
     this.subscribersButton = this.channelCard.getByRole("button", { name: /subscribers/i });
+    this.subscribeButton = this.page.locator('.border-borderGray button');
 
     // Owner block: ссылка на владельца (внизу карточки)
     this.ownerLink = this.channelCard.getByRole("link").filter({ hasText: /owner/i }).first();
 
     // Donate в карточке (внизу)
-    this.donateButtonInCard = this.channelCard.getByRole("button", { name: /donate/i });
+    this.donateButtonInCard = this.page.locator('.mt-3.pt-3 button').or(this.channelCard.getByRole("button", { name: /donate/i })).first();
+    this.showMoreButton = this.page.getByTestId('show-more-button').last();
+    this.payButton = page.locator('button', { hasText: /^Pay\s+\$\d+(?:\.\d{1,2})?$/ });
 
     // Feed
     this.feed = page.locator(".feed-container").first();
     this.posts = this.feed.locator('article[data-post-id]');
+    this.accessWillBeAvailableSoon = this.page.locator('.text-brand-primary');
   }
 
   async goto(params: { url?: string; handle?: string; dk?: string }) {
@@ -63,10 +75,10 @@ export class ChannelPage {
   }
 
   async expectLoaded() {
-    await expect(this.channelCard).toBeVisible();
-    await expect(this.channelName).toBeVisible();
-    await expect(this.channelFollowButton).toBeVisible();
-    await expect(this.feed).toBeVisible();
+    await expect.soft(this.channelCard).toBeVisible();
+    await expect.soft(this.channelName).toBeVisible();
+    await expect.soft(this.channelFollowButton).toBeVisible();
+    await expect.soft(this.feed).toBeVisible();
   }
 
   /**
@@ -75,7 +87,7 @@ export class ChannelPage {
    */
   async clickFollowChannel() {
     await this.channelCard.scrollIntoViewIfNeeded();
-    await expect(this.channelFollowButton).toBeVisible();
+    await expect.soft(this.channelFollowButton).toBeVisible();
     await this.channelFollowButton.click();
   }
 
@@ -92,7 +104,7 @@ export class ChannelPage {
     if (isCurrentlyFollow) {
       await this.channelFollowButton.click();
       // Мягкое ожидание UI-реакции: обычно меняется текст/состояние
-      await expect(this.channelFollowButton).not.toHaveText(/^(follow)$/i);
+      await expect.soft(this.channelFollowButton).not.toHaveText(/^(follow)$/i);
     }
   }
 
@@ -108,7 +120,13 @@ export class ChannelPage {
 
   async clickFollowInPost(postId: string) {
     const btn = this.postFollowButton(postId);
-    await expect(btn).toBeVisible();
+    await expect.soft(btn).toBeVisible();
+    await btn.click();
+  }
+
+  async clickFollowInFirstPost() {
+    const btn = this.feed.getByRole("button", { name: /^(follow)$/i }).first();
+    await expect.soft(btn).toBeVisible();
     await btn.click();
   }
 }

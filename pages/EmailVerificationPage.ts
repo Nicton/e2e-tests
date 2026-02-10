@@ -28,7 +28,7 @@ export class EmailVerificationPage {
       throw new Error('Email verification page not detected: no title and no code input found.');
     }
 
-    if (hasTitle) await expect(this.title.first()).toBeVisible();
-    if (hasCode) await expect(this.codeInput.first()).toBeVisible();
+    if (hasTitle) await expect.soft(this.title.first()).toBeVisible();
+    if (hasCode) await expect.soft(this.codeInput.first()).toBeVisible();
   }
 }

@@ -9,8 +9,7 @@ export const UserTriggerEventSchema = z.object({
     postId: z.string().nullable(),
     commentId: z.number().nullable(),
     channelId: z.number().nullable(),
-    earningTxId: z.number().nullable(),
-
+    earningTxId: z.json().nullable(),
     payload: z.any().nullable(),
     wave: z.number().nullable(),
 

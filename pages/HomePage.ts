@@ -20,7 +20,7 @@ export class HomePage  {
   }
 
   async goToSignUp(): Promise<void> {
-    await expect(this.signUpButton).toBeVisible();
+    await expect.soft(this.signUpButton).toBeVisible();
     await this.signUpButton.click();
   }
 

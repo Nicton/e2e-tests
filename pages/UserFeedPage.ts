@@ -139,10 +139,10 @@ export class UserFeedPage {
   // =========================================================
 
   async expectOpened(timeoutMs = 10_000): Promise<void> {
-    await expect(this.startNewPostCard).toBeVisible({ timeout: timeoutMs });
-    await expect(this.profileCard).toBeVisible({ timeout: timeoutMs });
-    await expect(this.displayName).toBeVisible({ timeout: timeoutMs });
-    await expect(this.username).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.startNewPostCard).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.profileCard).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.displayName).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.username).toBeVisible({ timeout: timeoutMs });
   }
 
   async waitForLoaderToDisappear(timeoutMs = 15_000): Promise<void> {
@@ -154,41 +154,41 @@ export class UserFeedPage {
   // =========================================================
 
   async openEditProfile(): Promise<void> {
-    await expect(this.editProfileButton).toBeVisible();
+    await expect.soft(this.editProfileButton).toBeVisible();
     await this.editProfileButton.click();
     await this.waitForLoaderToDisappear().catch(() => {});
   }
 
   async openUpdateBanner(): Promise<void> {
-    await expect(this.updateBannerButton).toBeVisible();
+    await expect.soft(this.updateBannerButton).toBeVisible();
     await this.updateBannerButton.click();
   }
 
   async openMobileSettings(): Promise<void> {
-    await expect(this.mobileSettingsButton).toBeVisible();
+    await expect.soft(this.mobileSettingsButton).toBeVisible();
     await this.mobileSettingsButton.click();
     await this.waitForLoaderToDisappear().catch(() => {});
   }
 
   async openSidebarSettings(): Promise<void> {
-    await expect(this.sidebarSettingsButton).toBeVisible();
+    await expect.soft(this.sidebarSettingsButton).toBeVisible();
     await this.sidebarSettingsButton.click();
     await this.waitForLoaderToDisappear().catch(() => {});
   }
 
   async clickDonateFromProfile(): Promise<void> {
-    await expect(this.donateFromProfileButton).toBeVisible();
+    await expect.soft(this.donateFromProfileButton).toBeVisible();
     await this.donateFromProfileButton.click();
   }
 
   async clickCompleteInfo(): Promise<void> {
-    await expect(this.completeInfoButton).toBeVisible();
+    await expect.soft(this.completeInfoButton).toBeVisible();
     await this.completeInfoButton.click();
     await this.waitForLoaderToDisappear().catch(() => {});
   }
 
   async copyReferralLink(): Promise<void> {
-    await expect(this.copyReferralLinkButton).toBeVisible();
+    await expect.soft(this.copyReferralLinkButton).toBeVisible();
     await this.copyReferralLinkButton.click();
   }
 
@@ -199,12 +199,12 @@ export class UserFeedPage {
   async setNewPostAccess(access: NewPostAccess): Promise<void> {
     // toggle: checkbox sr-only, поэтому setChecked с force
     const shouldBePaid = access === 'Paid';
-    await expect(this.startNewPostToggle).toBeVisible();
+    await expect.soft(this.startNewPostToggle).toBeVisible();
     await this.startNewPostToggle.setChecked(shouldBePaid, { force: true });
   }
 
   async openNewPostComposer(): Promise<void> {
-    await expect(this.startNewPostCard).toBeVisible();
+    await expect.soft(this.startNewPostCard).toBeVisible();
     await this.startNewPostCard.click();
     await this.waitForLoaderToDisappear().catch(() => {});
   }
@@ -218,7 +218,7 @@ export class UserFeedPage {
   }
 
   async expectPostVisible(postId: string, timeoutMs = 10_000): Promise<void> {
-    await expect(this.postById(postId)).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.postById(postId)).toBeVisible({ timeout: timeoutMs });
   }
 
   async getPostsCount(): Promise<number> {
@@ -254,13 +254,13 @@ export class UserFeedPage {
 
   async openPostOptions(postId: string): Promise<void> {
     const btn = this.postOptionsButton(postId);
-    await expect(btn).toBeVisible();
+    await expect.soft(btn).toBeVisible();
     await btn.click();
   }
 
   async openPost(postId: string): Promise<void> {
     const link = this.postTitleLink(postId);
-    await expect(link).toBeVisible();
+    await expect.soft(link).toBeVisible();
     await link.click();
     await this.waitForLoaderToDisappear().catch(() => {});
   }
@@ -275,7 +275,7 @@ export class UserFeedPage {
 
   async showMoreExclusiveContent(postId: string): Promise<void> {
     const btn = this.showMoreButton(postId);
-    await expect(btn).toBeVisible();
+    await expect.soft(btn).toBeVisible();
     await btn.click();
     await this.waitForLoaderToDisappear().catch(() => {});
   }
@@ -307,13 +307,13 @@ export class UserFeedPage {
 
     if (action === 'Donate') {
       const donate = this.postDonateButton(postId);
-      await expect(donate).toBeVisible();
+      await expect.soft(donate).toBeVisible();
       await donate.click();
       return;
     }
 
     const clickable = this.postActionClickable(postId, action);
-    await expect(clickable).toBeVisible();
+    await expect.soft(clickable).toBeVisible();
     await clickable.click();
   }
 
@@ -329,7 +329,7 @@ export class UserFeedPage {
 
   async openCommentEditor(postId: string): Promise<void> {
     const ph = this.commentPlaceholder(postId);
-    await expect(ph).toBeVisible();
+    await expect.soft(ph).toBeVisible();
     await ph.click();
   }
 
@@ -347,7 +347,7 @@ export class UserFeedPage {
       );
     }
 
-    await expect(editor).toBeVisible();
+    await expect.soft(editor).toBeVisible();
     await editor.fill(text);
 
     // Если есть кнопка отправки — часто это "Send" / иконка самолётика.
@@ -356,7 +356,7 @@ export class UserFeedPage {
 
   async attachCommentImage(postId: string, filePath: string): Promise<void> {
     const input = this.commentFileInput(postId);
-    await expect(input).toBeVisible();
+    await expect.soft(input).toBeVisible();
     await input.setInputFiles(filePath);
   }
 }

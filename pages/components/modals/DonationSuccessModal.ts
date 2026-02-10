@@ -22,7 +22,7 @@ export class DonationSuccessModal {
 
     this.closeButton = this.dialog.getByRole("button", { name: "Close" });
 
-    this.title = this.dialog.getByText("Donation sent!", { exact: true });
+    this.title = this.dialog.getByText("Donation sent!");
     this.description = this.dialog.getByText(
       /Thanks for supporting this creator — you just made their day/i
     );
@@ -31,24 +31,24 @@ export class DonationSuccessModal {
   }
 
   async waitForOpen(): Promise<void> {
-    await expect(this.dialog).toBeVisible();
-    await expect(this.title).toBeVisible();
-    await expect(this.description).toBeVisible();
-    await expect(this.gotItButton).toBeVisible();
+    await expect.soft(this.dialog).toBeVisible();
+    await expect.soft(this.title).toBeVisible();
+    await expect.soft(this.description).toBeVisible();
+    await expect.soft(this.gotItButton).toBeVisible();
   }
 
   async confirm(): Promise<void> {
     await this.gotItButton.click();
-    await expect(this.dialog).toBeHidden();
+    await expect.soft(this.dialog).toBeHidden();
   }
 
   async close(): Promise<void> {
     await this.closeButton.click();
-    await expect(this.dialog).toBeHidden();
+    await expect.soft(this.dialog).toBeHidden();
   }
 
   async expectTexts(): Promise<void> {
-    await expect(this.title).toHaveText("Donation sent!");
-    await expect(this.description).toBeVisible();
+    await expect.soft(this.title).toHaveText("Donation sent!");
+    await expect.soft(this.description).toBeVisible();
   }
 }

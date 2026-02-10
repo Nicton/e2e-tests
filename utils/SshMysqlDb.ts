@@ -48,13 +48,14 @@ export class SshMysqlDb {
             const resToFindDb = await runSsh({ command: await this.getCommandForActualDbName() });
 
             process.env.DB_NAME = resToFindDb.stdout.trim();
-            console.log('[ActualDbName]: ' + process.env.DB_NAME);
+            console.log('\t[ActualDbName]: ' + process.env.DB_NAME);
         }
 
         const command = this.buildDockerMysqlCommand({ sql, skipColumnNames: skipColumnNames ?? false });
-        console.log('[sql before run]: ' + sql);
+        console.log('\t[SQL before run]: ' + sql);
 
         const res = await runSsh({ command });
+        console.log('\t[SQL result]: ' + res.stdout);
 
         return res.stdout;
     }
@@ -101,7 +102,6 @@ export class SshMysqlDb {
 
         if (!lines.length) return [];
 
-        console.log("delimiter: " + delimiter);
         const header = lines[0].split(delimiter);
         if (header.length <= 1) {
             throw new Error(

@@ -20,7 +20,7 @@ export class MyChannelPage {
   readonly freeLabel: Locator;               // "Free"
   readonly paidLabel: Locator;               // "Paid"
   readonly startNewPostLabel: Locator;       // "Start new post"
-  readonly copyLinkButton: Locator;       // "Start new post"
+  readonly copyLinkButton: Locator;       
 
   // --- Posts ---
   readonly posts: Locator;                   // article[data-post-id]
@@ -45,7 +45,8 @@ export class MyChannelPage {
     this.paidToggle = this.createNewPostCard.locator('input[type="checkbox"]');
     this.freeLabel = this.createNewPostCard.getByText("Free", { exact: true });
     this.paidLabel = this.createNewPostCard.getByText("Paid", { exact: true });
-    this.startNewPostLabel = this.createNewPostCard.getByText("Start new post", { exact: true });
+    // this.startNewPostLabel = this.createNewPostCard.getByText("Start new post", { exact: true });
+    this.startNewPostLabel = page.getByText("Start new post").first().or(page.locator(".sticky").first().or(page.getByRole("button", { name: /intro post/i }).first()));
 
     // Posts
     this.posts = page.locator('article[data-post-id]');
@@ -65,41 +66,41 @@ export class MyChannelPage {
 
   async expectLoaded() {
     // Минимальный набор “я на нужной странице”
-    await expect(this.createNewPostCard).toBeVisible();
-    await expect(this.channelName).toBeVisible();
+    await expect.soft(this.createNewPostCard).toBeVisible();
+    await expect.soft(this.channelName).toBeVisible();
   }
 
   async clickCreateNewPost() {
     await this.createNewPostCard.scrollIntoViewIfNeeded();
-    await expect(this.createNewPostCard).toBeVisible();
+    await expect.soft(this.createNewPostCard).toBeVisible();
     await this.createNewPostCard.click();
   }
 
   async setPaidPost(isPaid: boolean) {
     await this.createNewPostCard.scrollIntoViewIfNeeded();
-    await expect(this.paidToggle).toBeVisible();
+    await expect.soft(this.paidToggle).toBeVisible();
     await this.paidToggle.setChecked(isPaid);
   }
 
   async clickWriteYourText() {
     await this.createNewPostCard.scrollIntoViewIfNeeded();
-    await expect(this.writeYourTextCta).toBeVisible();
+    await expect.soft(this.writeYourTextCta).toBeVisible();
     await this.writeYourTextCta.click();
   }
 
   // --- Channel actions ---
   async openSettings() {
-    await expect(this.settingsLink).toBeVisible();
+    await expect.soft(this.settingsLink).toBeVisible();
     await this.settingsLink.click();
   }
 
   async clickEditChannel() {
-    await expect(this.editChannelButton).toBeVisible();
+    await expect.soft(this.editChannelButton).toBeVisible();
     await this.editChannelButton.click();
   }
 
   async clickUpdateBanner() {
-    await expect(this.updateBannerButton).toBeVisible();
+    await expect.soft(this.updateBannerButton).toBeVisible();
     await this.updateBannerButton.click();
   }
 
@@ -110,12 +111,12 @@ export class MyChannelPage {
 
   async openPostOptions(postId: string) {
     const post = this.postById(postId);
-    await expect(post).toBeVisible();
+    await expect.soft(post).toBeVisible();
     await post.locator('[aria-label="Post options"]').click();
   }
 
   async openFirstPost() {
-    await expect(this.posts.first()).toBeVisible();
+    await expect.soft(this.posts.first()).toBeVisible();
     await this.posts.first().locator("h2").first().click();
   }
 }

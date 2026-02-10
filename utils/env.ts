@@ -87,12 +87,13 @@ export function envBool(name: string, fallback?: boolean): boolean {
 /** Exported values */
 export const BROWSERS = env('BROWSERS', 'chromium');
 export const ENVIRONMENT = env('ENVIRONMENT');
-export const CONTENT_MAKER_E2E_EMAIL = env('CONTENT_MAKER_E2E_EMAIL');
+export const CREATOR_E2E_EMAIL = env('CREATOR_E2E_EMAIL');
 export const VIEWER_E2E_EMAIL = env('VIEWER_E2E_EMAIL');
 export const TEST_PASSWORD = env('TEST_PASSWORD');
 export const SSH_USERNAME = env('SSH_USERNAME');
 export const SSH_HOST = env('SSH_HOST');
 export const SSH_PRIVATE_KEY_PATH = env('SSH_PRIVATE_KEY_PATH');
+export const SSH_PRIVATE_KEY = env('SSH_PRIVATE_KEY');
 export const DB_MYSQL_PASSWORD = env('DB_MYSQL_PASSWORD');
 export const DB_CONTAINER_ID = env('DB_CONTAINER_ID');
 export const DB_MYSQL_USER = env('DB_MYSQL_USER');

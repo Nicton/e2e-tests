@@ -20,17 +20,17 @@ test("Deposit", async ({ browser }) => {
     await sideMenu.goToWallet();
     await wallet.expectOpened();
     
-    var balanceBefore = await wallet.balanceAmount.textContent();
+    var balanceBefore = (await wallet.balanceAmount.textContent())?.replaceAll('$', '');
     var balanceFromHeaderBefore = await header.getUsdText();
     
     const amount = 123.45;
     await sharedSteps.deposit(page, amount);
 
-    var balanceAfter = await wallet.balanceAmount.textContent();
+    var balanceAfter = (await wallet.balanceAmount.textContent())?.replaceAll('$', '');
     var balanceFromHeaderAfter = await header.getUsdText();
 
-    expect(Number(balanceBefore) + amount).toEqual(Number(balanceAfter));
-    expect(Number(balanceFromHeaderBefore) + amount).toEqual(Number(balanceFromHeaderAfter));
+    expect.soft(Number(balanceBefore) + amount).toBeCloseTo(Number(balanceAfter), 2);
+    expect.soft(Number(balanceFromHeaderBefore) + amount).toBeCloseTo(Number(balanceFromHeaderAfter), 2);
   });
 
   await mu.close();

@@ -45,6 +45,7 @@ export type ChannelCategory =
 
 export class CreateChannelPage {
   readonly root: Locator;
+  readonly page: Page;
 
   // Header
   readonly title: Locator;
@@ -89,6 +90,7 @@ export class CreateChannelPage {
   readonly loader: Locator;
 
   constructor(page: Page) {
+    this.page = page;
     this.title = page.getByRole('heading', { name: /^Create channel$/i }).first();
     this.root = this.title.locator(
       'xpath=ancestor::div[contains(@class,"bg-white")][1]'
@@ -114,8 +116,8 @@ export class CreateChannelPage {
     this.oneTimeRadio = this.root.getByRole('radio', { name: /^One-time payment$/i }).first();
     this.subscriptionRadio = this.root.getByRole('radio', { name: /^Subscription$/i }).first();
 
-    this.cancelButton = this.root.getByRole('button', { name: /^Cancel$/i }).first();
-    this.createButton = this.root.getByRole('button', { name: /^Create$/i }).first();
+    this.cancelButton = this.root.getByRole('button', { name: /^Cancel$/i }).last();
+    this.createButton = this.root.getByText(/^Create$/i).last();
 
     this.oneTimePlansHeading = this.root.getByRole('heading', { name: /^One-time payment plans$/i }).first();
 
@@ -139,24 +141,24 @@ export class CreateChannelPage {
   }
 
   async expectOpened(timeoutMs = 10_000): Promise<void> {
-    await expect(this.title).toBeVisible({ timeout: timeoutMs });
-    await expect(this.root).toBeVisible({ timeout: timeoutMs });
-    await expect(this.nameInput).toBeVisible({ timeout: timeoutMs });
-    await expect(this.nicknameInput).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.title).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.root).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.nameInput).toBeVisible({ timeout: timeoutMs });
+    await expect.soft(this.nicknameInput).toBeVisible({ timeout: timeoutMs });
   }
 
   async fillChannelName(value: string): Promise<void> {
-    await expect(this.nameInput).toBeVisible();
+    await expect.soft(this.nameInput).toBeVisible({ timeout: 5000 });
     await this.nameInput.fill(value);
   }
 
   async fillNickname(value: string): Promise<void> {
-    await expect(this.nicknameInput).toBeVisible();
+    await expect.soft(this.nicknameInput).toBeVisible();
     await this.nicknameInput.fill(value);
   }
 
   async fillDescription(value: string): Promise<void> {
-    await expect(this.descriptionTextarea).toBeVisible();
+    await expect.soft(this.descriptionTextarea).toBeVisible();
     await this.descriptionTextarea.fill(value);
   }
 
@@ -166,7 +168,7 @@ export class CreateChannelPage {
    * - привязывается к listbox через aria-controls (самый надежный способ)
    */
   private async pickReactSelectOption(combobox: Locator, optionText: string): Promise<void> {
-    await expect(combobox).toBeVisible();
+    await expect.soft(combobox).toBeVisible();
     await combobox.click();
 
     const ariaReadonly = (await combobox.getAttribute('aria-readonly')) ?? 'false';
@@ -190,7 +192,7 @@ export class CreateChannelPage {
     }
 
     const optionByText = listbox.getByText(optionText, { exact: true }).first();
-    await expect(optionByText).toBeVisible();
+    await expect.soft(optionByText).toBeVisible();
     await optionByText.click();
   }
 
@@ -209,7 +211,7 @@ export class CreateChannelPage {
 
   private async assertSubscriptionPlanInteractive(plan: SubscriptionPlan): Promise<void> {
     const row = this.subscriptionPlanRow(plan);
-    await expect(row).toBeVisible();
+    await expect.soft(row).toBeVisible();
 
     const cls = (await row.getAttribute('class')) ?? '';
     if (cls.includes('opacity-50')) {
@@ -217,19 +219,19 @@ export class CreateChannelPage {
     }
   }
 
-async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month'>, enabled: boolean): Promise<void> {
+  async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month'>, enabled: boolean): Promise<void> {
     await this.assertSubscriptionPlanInteractive(plan);
 
     const checkbox = this.subscriptionPlanToggle(plan);
-    // sr-only, поэтому force
-    await checkbox.setChecked(enabled, { force: true });
+    if (!checkbox.isChecked!)
+      await checkbox.setChecked(enabled, { force: true });
   }
 
   async fillSubscriptionAmount(plan: Extract<SubscriptionPlan, 'Week' | 'Month'>, amount: string | number): Promise<void> {
     await this.assertSubscriptionPlanInteractive(plan);
 
     const input = this.subscriptionPlanAmountInput(plan);
-    await expect(input).toBeVisible();
+    await expect.soft(input).toBeVisible();
     await input.fill(String(amount));
   }
 
@@ -248,13 +250,13 @@ async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month
   async expectSubscriptionMinMax(plan: Extract<SubscriptionPlan, 'Week' | 'Month'>, expectedRegex: RegExp): Promise<void> {
     // полезно для asserts в тестах (опционально)
     await this.assertSubscriptionPlanInteractive(plan);
-    await expect(this.subscriptionPlanMinMaxText(plan)).toHaveText(expectedRegex);
+    await expect.soft(this.subscriptionPlanMinMaxText(plan)).toHaveText(expectedRegex);
   }
 
   async expectSubscriptionPlanDisabled(plan: Extract<SubscriptionPlan, '3 months' | '6 months' | 'Year'>): Promise<void> {
     const row = this.subscriptionPlanRow(plan);
-    await expect(row).toBeVisible();
-    await expect(row).toHaveClass(/opacity-50/);
+    await expect.soft(row).toBeVisible();
+    await expect.soft(row).toHaveClass(/opacity-50/);
   }
 
   // =========================================================
@@ -276,7 +278,7 @@ async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month
   // =========================================================
 
   async setFreeTrialDays(plan: FreeTrialPlan, days: number | string): Promise<void> {
-    await expect(this.freeTrialHeading).toBeVisible();
+    await expect.soft(this.freeTrialHeading).toBeVisible();
 
     const idx = plan === 'Week' ? 0 : 1;
     const combobox = this.freeTrialDaysCombobox(idx);
@@ -284,7 +286,7 @@ async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month
     await this.pickReactSelectOption(combobox, String(days));
 
     // sanity check: значение записалось в hidden input
-    await expect(this.freeTrialDaysHiddenInput(idx)).toHaveValue(String(days));
+    await expect.soft(this.freeTrialDaysHiddenInput(idx)).toHaveValue(String(days));
   }
 
   async setFreeTrial(params: { weekDays?: number | string; monthDays?: number | string }): Promise<void> {
@@ -310,28 +312,32 @@ async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month
     for (const c of categories) await this.addCategory(c);
   }
 
+  async addMore(): Promise<void> {
+    await this.page.getByText('Add more').click();
+  }
+
   /**
    * Toggle выбора типа (free/paid).
    * Checkbox sr-only, поэтому кликаем label.
    */
   async setPaid(isPaid: boolean): Promise<void> {
     const label = isPaid ? this.paidToggleLabel : this.freeToggleLabel;
-    await expect(label).toBeVisible();
+    await expect.soft(label).toBeVisible();
     await label.click();
   }
 
   async choosePaidOneTime(): Promise<void> {
     await this.setPaid(true);
-    await expect(this.oneTimeRadio).toBeVisible();
+    await expect.soft(this.oneTimeRadio).toBeVisible();
     await this.oneTimeRadio.check();
     // после выбора one-time появляется блок планов
-    await expect(this.oneTimePlansHeading).toBeVisible();
+    await expect.soft(this.oneTimePlansHeading).toBeVisible();
   }
 
   async choosePaidSubscription(): Promise<void> {
     await this.setPaid(true);
-    await expect(this.subscriptionRadio).toBeVisible();
-    await this.subscriptionRadio.check();
+    await expect.soft(this.subscriptionRadio).toBeVisible();
+    await this.subscriptionRadio.click();
   }
 
   /**
@@ -339,44 +345,44 @@ async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month
    * - period combobox ищем через hidden input oneTimeRules.{i}.rule
    * - price input по name oneTimeRules.{i}.price
    */
-  private oneTimePlanPeriodCombobox(i: number): Locator {
-    const hiddenRule = this.root.locator(`input[type="hidden"][name="oneTimeRules.${i}.rule"]`).first();
+  private async oneTimePlanPeriodCombobox(i: number): Promise<Locator> {
+    const hiddenRule = this.page.locator(`input[type="hidden"][name="oneTimeRules.${i}.rule"]`).first();
     return hiddenRule.locator('xpath=preceding::input[@role="combobox"][1]');
   }
 
   oneTimePlanPriceInput(i: number): Locator {
-    return this.root.locator(`input[name="oneTimeRules.${i}.price"]`).first();
+    return this.page.locator(`input[name="oneTimeRules.${i}.price"]`).last();
   }
 
   async setOneTimePlan(i: number, params: {
     period: '3 months' | '4 months' | '5 months' | '6 months' | '7 months' | '8 months' | '9 months' | '10 months' | '11 months' | '12 months';
     price: string | number
   }): Promise<void> {
-    // period (например "6 months")
-    const periodCombobox = this.oneTimePlanPeriodCombobox(i);
-    await this.pickReactSelectOption(periodCombobox, params.period);
+    await this.page.locator('.css-fdbcdi-singleValue').last().click();
+    await this.page.getByText(params.period).last().click();
+    await this.page.getByText(params.period).last().click();
 
     // price
     const priceInput = this.oneTimePlanPriceInput(i);
-    await expect(priceInput).toBeVisible();
+    await expect.soft(priceInput).toBeVisible();
     await priceInput.fill(String(params.price));
   }
 
   async openFeesCalculator(): Promise<void> {
-    await expect(this.feesCalculatorButton).toBeVisible();
+    await expect.soft(this.feesCalculatorButton).toBeVisible();
     await this.feesCalculatorButton.click();
   }
 
   async calculateFees(amount: string | number): Promise<void> {
     await this.openFeesCalculator();
-    await expect(this.feesCalculatorAmountInput).toBeVisible();
+    await expect.soft(this.feesCalculatorAmountInput).toBeVisible();
     await this.feesCalculatorAmountInput.fill(String(amount));
-    await expect(this.feesCalculatorCalculateButton).toBeEnabled();
+    await expect.soft(this.feesCalculatorCalculateButton).toBeEnabled();
     await this.feesCalculatorCalculateButton.click();
   }
 
   async expectCreateEnabled(timeoutMs = 10_000): Promise<void> {
-    await expect(this.createButton).toBeEnabled({ timeout: timeoutMs });
+    await expect.soft(this.createButton).toBeEnabled({ timeout: timeoutMs });
   }
 
   async submit(): Promise<void> {
@@ -386,7 +392,7 @@ async setSubscriptionPlanEnabled(plan: Extract<SubscriptionPlan, 'Week' | 'Month
   }
 
   async cancel(): Promise<void> {
-    await expect(this.cancelButton).toBeEnabled();
+    await expect.soft(this.cancelButton).toBeEnabled();
     await this.cancelButton.click();
     await this.waitForLoaderToDisappear().catch(() => { });
   }

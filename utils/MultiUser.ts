@@ -1,7 +1,7 @@
 import test, { Browser, BrowserContext, Page } from "@playwright/test";
 import { promises as fs } from "fs";
 
-export type ActorName = "ContentMaker" | "Viewer" | "Anonim";
+export type ActorName = "Creator" | "Viewer" | "Anonim";
 
 export class MultiUser {
     private readonly contexts = new Map<ActorName, BrowserContext>();

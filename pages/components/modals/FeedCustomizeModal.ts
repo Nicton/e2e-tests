@@ -57,12 +57,12 @@ export class FeedCustomizeModal {
       hasText: 'Write here about your interests',
     });
 
-    this.nextButton = this.dialog.getByRole('button', { name: 'Next' });
+    this.nextButton = this.dialog.getByTestId('next');
   }
 
   async expectVisible(timeout = 10_000): Promise<void> {
-    await expect(this.dialog).toBeVisible({ timeout });
-    await expect(this.title).toBeVisible({ timeout });
+    await expect.soft(this.dialog).toBeVisible({ timeout });
+    await expect.soft(this.title).toBeVisible({ timeout });
   }
 
   async isVisible(timeout = 1_000): Promise<boolean> {
@@ -75,7 +75,7 @@ export class FeedCustomizeModal {
   }
 
   async expectHidden(timeout = 10_000): Promise<void> {
-    await expect(this.dialog).toBeHidden({ timeout });
+    await expect.soft(this.dialog).toBeHidden({ timeout });
   }
 
   /**
@@ -106,7 +106,7 @@ export class FeedCustomizeModal {
       const cb = this.interestCheckbox(id);
       await cb.scrollIntoViewIfNeeded();
       await cb.click({ timeout });
-      await expect(cb).toBeChecked({ timeout });
+      await expect.soft(cb).toBeChecked({ timeout });
     }
 
     // 2) Если выбран other — заполним contenteditable
@@ -127,7 +127,7 @@ export class FeedCustomizeModal {
    * Если у вас на Next не закрывается модалка, а меняется шаг внутри — замените ожидание.
    */
   async clickNextAndWaitClose(timeout = 10_000): Promise<void> {
-    await expect(this.nextButton).toBeEnabled({ timeout });
+    await expect.soft(this.nextButton).toBeEnabled({ timeout });
     await this.nextButton.click({ timeout });
 
     // Вариант 1: модалка закрывается
@@ -140,10 +140,10 @@ export class FeedCustomizeModal {
    */
   async clickNextAndWaitStep(marker: Locator, timeout = 10_000): Promise<void> {
     await this.expectVisible(timeout);
-    await expect(this.nextButton).toBeEnabled({ timeout });
+    await expect.soft(this.nextButton).toBeEnabled({ timeout });
 
     await this.nextButton.click({ timeout });
-    await expect(marker).toBeVisible({ timeout });
+    await expect.soft(marker).toBeVisible({ timeout });
   }
 
   /**

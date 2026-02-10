@@ -7,8 +7,8 @@ import { SharedSteps } from "./shared-steps";
 test.skip("Joined channels: search and open channel", async ({ browser }) => {
   test.skip(true, 'I have to think about pre- and post- steps');
     const mu = new MultiUser(browser);
-    await mu.add("ContentMaker", { storageState: "storage/ContentMaker.json" });
-    await mu.as("ContentMaker", "open feed and create post", async (page) => {
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
+    await mu.as("Creator", "open feed and create post", async (page) => {
 
         const channels = new ListOfChannelsPage(page);
         const sideMenu = new SideMenu(page);
@@ -21,11 +21,11 @@ test.skip("Joined channels: search and open channel", async ({ browser }) => {
         await channels.search("Sociala");
         const row = channels.channelRowByHandle("sociala.tech");
 
-        await expect(row.root).toBeVisible();
-        await expect(await row.getFollowersCount()).toBeGreaterThan(0);
+        await expect.soft(row.root).toBeVisible();
+        await expect.soft(await row.getFollowersCount()).toBeGreaterThan(0);
 
         await row.open();
-        await expect(page).toHaveURL(/\/@sociala\.tech/);
+        await expect.soft(page).toHaveURL(/\/@sociala\.tech/);
     });
 
     await mu.close();

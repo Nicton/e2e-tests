@@ -1,0 +1,183 @@
+name: Run e2e-tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage_env:
+        description: "Target environment"
+        required: true
+        default: "delta"
+        type: choice
+        options:
+          - alpha
+          - bravo
+          - charlie
+          - delta
+          - foxtrot
+          - golf
+          - hotel
+          - india
+          - kilo
+          - lima
+          - mike
+          - november
+          - sierra
+          - tango
+          - victor
+          - yankee
+
+jobs:
+  all-in-one:
+    name: Run e2e-tests
+    runs-on: ubuntu-latest
+    environment: stage
+
+    env:
+      STAGE_ENV: ${{ inputs.stage_env }}
+
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      TEST_PASSWORD_HASH: ${{ secrets.TEST_PASSWORD_HASH }}
+
+      SSH_KEY: ${{ secrets.SSH_KEY }}
+      DB_PASS: ${{ secrets.DB_PASS }}
+
+      CREATOR_E2E_EMAIL: ${{ vars.CREATOR_E2E_EMAIL }}
+      VIEWER_E2E_EMAIL: ${{ vars.VIEWER_E2E_EMAIL }}
+      SSH_HOST: ${{ vars.SSH_HOST }}
+      SSH_USERNAME: ${{ vars.SSH_USERNAME }}
+      DB_USER: ${{ vars.DB_USER }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare .env (for app dotenv)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > .env <<EOF
+          STAGE_ENV=${STAGE_ENV}
+          TEST_PASSWORD=${TEST_PASSWORD}
+          TEST_PASSWORD_HASH='${TEST_PASSWORD_HASH}'
+          DB_PASS=${DB_PASS}
+          DB_USER=${DB_USER}
+          CREATOR_E2E_EMAIL=${CREATOR_E2E_EMAIL}
+          VIEWER_E2E_EMAIL=${VIEWER_E2E_EMAIL}
+          SSH_HOST=${SSH_HOST}
+          SSH_USERNAME=${SSH_USERNAME}
+          EOF
+
+      - name: Write SSH key file for container mount
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .secrets
+          printf '%s\n' "${SSH_KEY}" | tr -d '\r' > .secrets/id_rsa
+          chmod 600 .secrets/id_rsa
+          ssh-keygen -l -f .secrets/id_rsa || true
+
+      - name: Start SSH SOCKS proxy + MySQL port forward (runner)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .ssh
+          chmod 700 .ssh
+
+          cat > .ssh/config <<EOF
+          Host *
+            StrictHostKeyChecking no
+            UserKnownHostsFile /dev/null
+            User ${SSH_USERNAME}
+            IdentityFile $(pwd)/.secrets/id_rsa
+          EOF
+          chmod 600 .ssh/config
+
+          IP="127.0.0.1"
+          ssh -o ExitOnForwardFailure=yes -N -D ${IP}:8080 ${SSH_HOST} >/dev/null 2>&1 &
+          ssh -o ExitOnForwardFailure=yes -N -L ${IP}:3309:localhost:3309 ${SSH_HOST} >/dev/null 2>&1 &
+          sleep 2
+
+      - name: Build e2e-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose -f docker-compose.ci.yml build --no-cache e2e-tests
+
+      - name: Run e2e-tests (mount key file into container)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose -f docker-compose.ci.yml run --rm \
+            -v "${PWD}/.secrets:/run/secrets:ro" \
+            -e SSH_PRIVATE_KEY_PATH="/run/secrets/id_rsa" \
+            -e SSH_USERNAME="${SSH_USERNAME}" \
+            -e SSH_HOST="${SSH_HOST}" \
+            -e STAGE_ENV="${STAGE_ENV}" \
+            -e DB_PASS="${DB_PASS}" \
+            -e DB_USER="${DB_USER}" \
+            e2e-tests
+
+      - name: Upload artifacts (playwright-report)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload artifacts (test-results)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Telegram notify (SUCCESS)
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+            exit 0
+          fi
+          URL="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          TEXT="$(printf "%s\n\n%s\n%s\n%s\n%s\n\n%s\n" \
+            "✅ Playwright E2E SUCCESS" \
+            "STAGE_ENV=${STAGE_ENV}" \
+            "Branch=${GITHUB_REF_NAME}" \
+            "Repo=${GITHUB_REPOSITORY}" \
+            "Run=${GITHUB_RUN_NUMBER}" \
+            "${URL}")"
+          TEXT="$(printf "%s" "$TEXT" | head -c 3800)"
+          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${TEXT}" \
+            --data-urlencode "disable_web_page_preview=true" >/dev/null
+
+      - name: Telegram notify (FAIL)
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+            exit 0
+          fi
+          URL="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          TEXT="$(printf "%s\n\n%s\n%s\n%s\n%s\n\n%s\n" \
+            "❌ Playwright E2E FAILED" \
+            "STAGE_ENV=${STAGE_ENV}" \
+            "Branch=${GITHUB_REF_NAME}" \
+            "Repo=${GITHUB_REPOSITORY}" \
+            "Run=${GITHUB_RUN_NUMBER}" \
+            "${URL}")"
+          TEXT="$(printf "%s" "$TEXT" | head -c 3800)"
+          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${TEXT}" \
+            --data-urlencode "disable_web_page_preview=true" >/dev/null
