@@ -44,8 +44,6 @@ jobs:
             write_kv "BROWSERS" "${BROWSERS:-chromium}"
             write_kv "ENVIRONMENT" "${ENVIRONMENT:-delta}"
 
-            write_kv "CREATOR_E2E_EMAIL" "${CREATOR_E2E_EMAIL}"
-            write_kv "VIEWER_E2E_EMAIL" "${VIEWER_E2E_EMAIL}"
             write_kv "TEST_PASSWORD" "${TEST_PASSWORD}"
             write_kv "TEST_PASSWORD_HASH" "${TEST_PASSWORD_HASH}"
 

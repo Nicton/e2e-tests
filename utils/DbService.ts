@@ -77,7 +77,7 @@ export class DbService {
         return await SshConnection.query<UserTriggerEvent>(sql, UserTriggerEventSchema, userTriggerEventDecode);
     }
 
-    async updateUserPassword(email: string, type: string): Promise<void> {
+    async updateUserPassword(type: string): Promise<void> {
         const sqlForChangeNormalizedEmail =
             "UPDATE users AS u " +
             `SET u.username = '${type}', ` +
