@@ -418,3 +418,88 @@ test("create intro post skeleton", async ({ browser }) => {
   await mu.close();
 });
 
+
+test("Create a new free public ", async ({ browser }) => {
+  const mu = new MultiUser(browser);
+
+  await mu.add("Creator", { storageState: "storage/Creator.json" });
+  await mu.add("Viewer", { storageState: "storage/Viewer.json" });
+  var url = '';
+  let subscribersBefore = 0;
+
+  await mu.as("Creator", "Create a new free public channel", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const newChannelModal = new NewChannelModal(page);
+    const createChannelPage = new CreateChannelPage(page);
+    const channelPage = new ChannelPage(page);
+    const sharedSteps = new SharedSteps();
+    const myChannelPage = new MyChannelPage(page);
+
+    await sideMenu.open();
+    await sideMenu.openCreateNew('New channel');
+
+    await newChannelModal.chooseFree('public');
+    await newChannelModal.setDontShowAgain(false);
+
+    await newChannelModal.submitCreate();
+
+    const channelName = "ChannelName" + randomInt(1, 1000);
+    await createChannelPage.fillChannelName(channelName);
+    await createChannelPage.fillDescription("Description" + randomInt(1, 1000));
+    await createChannelPage.fillNickname("Nick.name" + randomInt(1, 1000));
+    await createChannelPage.addCategories('Business', 'Coaching', 'Art & Design');
+    await createChannelPage.submit();
+
+    expect.soft(await channelPage.channelName.isVisible());
+    expect.soft(await channelPage.donateButtonInCard.isVisible());
+    expect.soft(await channelPage.lockIcon.isHidden());
+    expect.soft(await channelPage.startNewPostCard.isHidden());
+
+    subscribersBefore = Number(await channelPage.countOfSubscribers.innerText());
+    url = page.url();
+
+    for (let i = 0; i < 2; i++) {
+      await myChannelPage.startNewPostLabel.click();
+      await sharedSteps.createNewPost(page);
+    }
+
+    channelPage.editChannelButton.click();
+
+    const channelDetailsPage = new ChannelDetailsPage(page);
+    channelDetailsPage.channelDetailsTabLink.click();
+    expect.soft(channelDetailsPage.subscriptionFreeTrial.isVisible());
+    expect.soft(channelDetailsPage.deleteButton.isVisible());
+    expect.soft((await channelDetailsPage.getChannelName()) == channelName);
+    expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('paid'));
+    expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('public'));
+  });
+
+  await mu.as("Viewer", "Open created channel", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const channelPage = new ChannelPage(page);
+
+    await sideMenu.open();
+    await page.goto(url);
+    await sideMenu.closeSidebar();
+    await page.waitForLoadState();
+    await sideMenu.toggle();
+    await channelPage.clickFollowInFirstPost();
+    await page.waitForLoadState();
+    expect.soft(await channelPage.donateButtonInCard.isVisible({ timeout: 3_000 }));
+    expect.soft(await channelPage.channelFollowingButton.isVisible());
+    expect.soft(await channelPage.posts.first().isVisible());
+  });
+
+
+  await mu.as("Creator", "Check count of subscribers", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const channelPage = new ChannelPage(page);
+    await page.goto(url);
+    await sideMenu.closeSidebar();
+    await page.waitForLoadState();
+    const subscribersAfter = Number((await channelPage.countOfSubscribers.innerText({ timeout: 3_000 })).trim());
+    expect.soft(subscribersAfter).toEqual(subscribersBefore + 1);
+  });
+
+  await mu.close();
+});

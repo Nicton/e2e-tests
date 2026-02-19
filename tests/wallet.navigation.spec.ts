@@ -20,6 +20,7 @@ test("Deposit", async ({ browser }) => {
     await sideMenu.goToWallet();
     await wallet.expectOpened();
     
+    const isBalanceVisible = await wallet.balanceAmount.isVisible({ timeout: 10_000 });
     var balanceBefore = (await wallet.balanceAmount.textContent())?.replaceAll('$', '');
     var balanceFromHeaderBefore = await header.getUsdText();
     

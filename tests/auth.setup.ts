@@ -33,12 +33,12 @@ test("save storage state for Creator and Viewer", async ({ browser }) => {
     // test.skip(hasCreator && hasViewer && hasAnonim, "Storage states already exist");
 
     if (!hasCreator) {
-        await dbService.updateUserPassword(process.env.CREATOR_E2E_EMAIL!, "creator");
+        await dbService.updateUserPassword("creator");
         await loginAndSaveState(browser, "creator", CREATOR_STATE);
 
     }
     if (!hasViewer) {
-        await dbService.updateUserPassword(process.env.VIEWER_E2E_EMAIL!, "viewer");
+        await dbService.updateUserPassword("viewer");
         await loginAndSaveState(browser, "viewer", VIEWER_STATE);
 
     }
@@ -46,7 +46,7 @@ test("save storage state for Creator and Viewer", async ({ browser }) => {
         await loginAndSaveState(browser, '', ANONIM_STATE);
     }
 });
-//process.env.VIEWER_E2E_EMAIL!   process.env.CREATOR_E2E_EMAIL!
+
 async function loginAndSaveState(browser: Browser, type: 'creator' | 'viewer' | '', state: string): Promise<void> {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();

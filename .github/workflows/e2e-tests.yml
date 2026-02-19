@@ -44,8 +44,6 @@ jobs:
       SSH_KEY: ${{ secrets.SSH_KEY }}
       DB_PASS: ${{ secrets.DB_PASS }}
 
-      CREATOR_E2E_EMAIL: ${{ vars.CREATOR_E2E_EMAIL }}
-      VIEWER_E2E_EMAIL: ${{ vars.VIEWER_E2E_EMAIL }}
       SSH_HOST: ${{ vars.SSH_HOST }}
       SSH_USERNAME: ${{ vars.SSH_USERNAME }}
       DB_USER: ${{ vars.DB_USER }}
@@ -64,8 +62,6 @@ jobs:
           TEST_PASSWORD_HASH='${TEST_PASSWORD_HASH}'
           DB_PASS=${DB_PASS}
           DB_USER=${DB_USER}
-          CREATOR_E2E_EMAIL=${CREATOR_E2E_EMAIL}
-          VIEWER_E2E_EMAIL=${VIEWER_E2E_EMAIL}
           SSH_HOST=${SSH_HOST}
           SSH_USERNAME=${SSH_USERNAME}
           EOF

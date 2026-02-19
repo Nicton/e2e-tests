@@ -25,11 +25,11 @@ export class LoginPage {
     this.title = page.locator('.auth-form__title').filter({ hasText: 'Log In' });
 
     this.emailInput = page.locator('#login_email');
-    this.passwordInput = page.locator('#login_password');
+    this.passwordInput = page.locator('#login_password').getByTestId;
 
     this.rememberMeCheckbox = page.locator('#remember_me');
     this.rememberMeLabel = page.locator('label[for="remember_me"]');
-    this.acceptTermsCheckbox = page.locator('name="accept_terms_and_privacy"');
+    this.acceptTermsCheckbox = page.locator('[name="accept_terms_and_privacy"]');
 
     this.forgotPasswordLink = page.getByTestId('forgotPassword');
     this.submitButton = page.getByRole('button', { name: /^Next$/ });
