@@ -14,7 +14,7 @@ import { WalletPage } from "../pages/WalletPage";
 import { Header } from "../pages/components/Header";
 
 
-test("Earnings. Donate in profile.", async ({ browser }, testInfo) => {
+test("Trigger/Earnings: donation in profile", async ({ browser }, testInfo) => {
     const mu = new MultiUser(browser);
     let url = '';
     const dbService = new DbService();
@@ -130,7 +130,7 @@ test("Earnings. Donate in profile.", async ({ browser }, testInfo) => {
 });
 
 
-test("Earnings. Donate for paid post.", async ({ browser }, testInfo) => {
+test("Trigger/Earnings: paid post purchase in profile", async ({ browser }, testInfo) => {
     const mu = new MultiUser(browser);
     let url = '';
     const dbService = new DbService();

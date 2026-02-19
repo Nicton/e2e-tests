@@ -16,7 +16,7 @@ test.describe('Auth / Login', () => {
     await expect.soft(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 15_000 });
   });
 
-  test("Invalid password shows error", async ({ browser }) => {
+  test("User cannot log in with invalid password", async ({ browser }) => {
     const mu = new MultiUser(browser);
     await mu.add("Anonim", { storageState: "storage/Anonim.json" });
 

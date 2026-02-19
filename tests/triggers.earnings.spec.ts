@@ -14,7 +14,7 @@ import { WalletPage } from "../pages/WalletPage";
 import { Header } from "../pages/components/Header";
 
 
-test("Earnings. Donate in public chanel", async ({ browser }, testInfo) => {
+test("Trigger/Earnings: donation in public channel", async ({ browser }, testInfo) => {
     const mu = new MultiUser(browser);
     let url = '';
     let lastTriggerId = 10000;
@@ -82,7 +82,7 @@ test("Earnings. Donate in public chanel", async ({ browser }, testInfo) => {
 
 
 
-test("Earnings. Donate in public chanel. Waves.", { tag: ["@status-done"] }, async ({ browser }, testInfo) => {
+test("Trigger/Earnings: donation in public channel with waves", { tag: ["@status-done"] }, async ({ browser }, testInfo) => {
     const mu = new MultiUser(browser);
     let url = '';
     const dbService = new DbService();

@@ -13,7 +13,7 @@ import { MyChannelPage } from '../pages/MyChannelPage';
 import { ChannelRequestsPage } from '../pages/ChannelRequestsPage';
 import { SubscriptionPlansModal } from '../pages/SubscriptionPlansModal';
 
-test("Create a new free public ", async ({ browser }) => {
+test("Create a new paid public channel and verify follow flow", async ({ browser }) => {
   const mu = new MultiUser(browser);
 
   await mu.add("Creator", { storageState: "storage/Creator.json" });
@@ -98,7 +98,7 @@ test("Create a new free public ", async ({ browser }) => {
   await mu.close();
 });
 
-test("Create a new free public channel", async ({ browser }) => {
+test("Create a new free private channel and verify request approval flow", async ({ browser }) => {
   const mu = new MultiUser(browser);
 
   await mu.add("Creator", { storageState: "storage/Creator.json" });
@@ -196,7 +196,7 @@ test("Create a new free public channel", async ({ browser }) => {
 });
 
 
-test("Create a new paid One-time payment channel", async ({ browser }) => {
+test("Create a new paid one-time payment channel", async ({ browser }) => {
   const mu = new MultiUser(browser);
 
   await mu.add("Creator", { storageState: "storage/Creator.json" });
@@ -271,7 +271,7 @@ test("Create a new paid One-time payment channel", async ({ browser }) => {
 
 
 
-test("Create a new paid Subscription channel", async ({ browser }) => {
+test("Create a new paid subscription channel", async ({ browser }) => {
   const mu = new MultiUser(browser);
   var url = '';
 
@@ -388,7 +388,7 @@ test("Create a new paid Subscription channel", async ({ browser }) => {
   await mu.close();
 });
 
-test("create intro post skeleton", async ({ browser }) => {
+test("Create intro post skeleton", async ({ browser }) => {
   const mu = new MultiUser(browser);
 
   await mu.add("Creator", { storageState: "storage/Creator.json" });

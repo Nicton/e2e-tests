@@ -11,7 +11,7 @@ import { MultiUser } from "../utils/MultiUser";
 import { SshConnection, SshMysqlDb } from "../utils/SshMysqlDb";
 
 
-test("The New comments trigger", async ({ browser }, testInfo) => {
+test("Trigger/Comment: new comment notification is sent", async ({ browser }, testInfo) => {
     const mu = new MultiUser(browser);
     let url = '';
     let lastTriggerId = 10000;
@@ -111,7 +111,7 @@ test("The New comments trigger", async ({ browser }, testInfo) => {
 
 
 
-test("Earnings", async ({ browser }, testInfo) => {
+test("Trigger/Reply: reply notification is sent", async ({ browser }, testInfo) => {
     const mu = new MultiUser(browser);
     let url = '';
     let lastTriggerId = 10000;

@@ -11,7 +11,7 @@ import { MultiUser } from "../utils/MultiUser";
 import { SshConnection, SshMysqlDb } from "../utils/SshMysqlDb";
 import { DonationModal } from "../pages/components/modals/DonationModal";
 
-test("Earnings. Channel access", async ({ browser }, testInfo) => { 
+test("Trigger/Earnings: paid channel access purchase", async ({ browser }, testInfo) => { 
     const mu = new MultiUser(browser);
     let url = '';
     let lastTriggerId = 10000;

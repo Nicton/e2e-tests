@@ -10,5 +10,5 @@ import { PostsFeed } from "../pages/components/PostsFeed";
 import { MultiUser } from "../utils/MultiUser";
 import { SshConnection, SshMysqlDb } from "../utils/SshMysqlDb";
 
-test("Reply", async ({ browser }) => {
+test("Trigger/Reply: placeholder", async ({ browser }) => {
 });

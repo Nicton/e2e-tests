@@ -10,7 +10,7 @@ import { SharedSteps } from "./shared-steps";
 import { MultiUser } from "../utils/MultiUser";
 import { SshConnection } from "../utils/SshMysqlDb";
 
-test("Unpublished post is not sent.", async ({ browser }) => {
+test("Trigger/New Post: draft is not sent", async ({ browser }) => {
     const mu = new MultiUser(browser);
     let url = '';
 
@@ -77,7 +77,7 @@ test("Unpublished post is not sent.", async ({ browser }) => {
     await mu.close();
 });
 
-test("Triggres. Publication with no title is sent.", async ({ browser }) => {
+test("Trigger/New Post: publication without title is sent", async ({ browser }) => {
     const mu = new MultiUser(browser);
     let url = '';
 
@@ -163,7 +163,7 @@ test("Triggres. Publication with no title is sent.", async ({ browser }) => {
     await mu.close();
 });
 
-test("The New posts trigger in channels that the viewer follows", async ({ browser }) => {
+test("Trigger/New Post: sent for followed channels", async ({ browser }) => {
     const mu = new MultiUser(browser);
     let url = '';
 
@@ -233,7 +233,7 @@ test("The New posts trigger in channels that the viewer follows", async ({ brows
     await mu.close();
 });
 
-test("The New posts trigger. 3 waves", async ({ browser }) => {
+test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) => {
     //Precondition: Viewer follows Creator's channel
     const mu = new MultiUser(browser);
     let url = '';

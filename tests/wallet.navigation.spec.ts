@@ -5,7 +5,7 @@ import { SideMenu } from '../pages/components/SideMenu';
 import { MultiUser } from '../utils/MultiUser';
 import { Header } from '../pages/components/Header';
 
-test("Deposit", async ({ browser }) => {
+test("Wallet: deposit updates balance in wallet and header", async ({ browser }) => {
   const mu = new MultiUser(browser);
 
   await mu.add("Viewer", { storageState: "storage/Viewer.json" });
