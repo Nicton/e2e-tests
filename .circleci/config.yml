@@ -92,3 +92,35 @@ jobs:
       - store_artifacts:
           path: report
           destination: report
+
+      - run:
+          name: Telegram notify (SUCCESS)
+          when: on_success
+          command: |
+            if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+              echo "Telegram secrets are not set; skip notification"
+              exit 0
+            fi
+
+            URL="${CIRCLE_BUILD_URL:-}"
+            TEXT="✅ Playwright E2E SUCCESS%0A%0AENVIRONMENT=${ENVIRONMENT:-unknown}%0ABranch=${CIRCLE_BRANCH:-unknown}%0ARepo=${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}%0ABuild=${CIRCLE_BUILD_NUM:-}%0A%0A${URL}"
+            curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${TEXT}" \
+              --data-urlencode "disable_web_page_preview=true" >/dev/null
+
+      - run:
+          name: Telegram notify (FAIL)
+          when: on_fail
+          command: |
+            if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+              echo "Telegram secrets are not set; skip notification"
+              exit 0
+            fi
+
+            URL="${CIRCLE_BUILD_URL:-}"
+            TEXT="❌ Playwright E2E FAILED%0A%0AENVIRONMENT=${ENVIRONMENT:-unknown}%0ABranch=${CIRCLE_BRANCH:-unknown}%0ARepo=${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}%0ABuild=${CIRCLE_BUILD_NUM:-}%0A%0A${URL}"
+            curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${TEXT}" \
+              --data-urlencode "disable_web_page_preview=true" >/dev/null
