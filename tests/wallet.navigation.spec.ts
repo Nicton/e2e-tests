@@ -10,7 +10,7 @@ test("Wallet: deposit updates balance in wallet and header", async ({ browser })
 
   await mu.add("Viewer", { storageState: "storage/Viewer.json" });
 
-  await mu.as("Viewer", "Deposit", async (page) => {
+  await mu.as("Viewer", "Make wallet deposit", async (page) => {
     const wallet = new WalletPage(page);
     const sharedSteps = new SharedSteps();
     const sideMenu = new SideMenu(page);

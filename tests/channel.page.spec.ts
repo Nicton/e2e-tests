@@ -8,7 +8,7 @@ test.skip("Joined channels: search and open channel", async ({ browser }) => {
   test.skip(true, 'I have to think about pre- and post- steps');
     const mu = new MultiUser(browser);
     await mu.add("Creator", { storageState: "storage/Creator.json" });
-    await mu.as("Creator", "open feed and create post", async (page) => {
+    await mu.as("Creator", "Open feed and create post", async (page) => {
 
         const channels = new ListOfChannelsPage(page);
         const sideMenu = new SideMenu(page);

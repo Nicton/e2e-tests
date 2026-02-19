@@ -28,19 +28,19 @@ export class SideMenu {
     this.root = page.getByTestId('left-sidebar');
 
     // Toggle button has no accessible name; best we can do without adding testid/aria-label.
-    this.toggleButton = this.root.locator('button').first();
+    this.toggleButton = this.root.locator('[data-testid="sidebar-toggle"], button').first();
 
-    this.supportLink = this.root.locator('a[href^="https://support.sociala.com"]').first();
-    this.logoLink = this.root.locator('a[href="/"]').first();
+    this.supportLink = this.root.locator('[data-testid="support-link"], a[href^="https://support.sociala.com"]').first();
+    this.logoLink = this.root.locator('[data-testid="sidebar-logo"], a[href="/"]').first();
 
-    this.createButton = this.root.locator('nav button').first();
+    this.createButton = this.root.locator('[data-testid="create-button"], nav button').first();
 
-    // Links: do NOT bind to dk query params; bind to accessible text.
-    this.newsfeedLink = this.page.locator('a[href="/"]').first();
-    this.channelsLink = this.page.locator('a[href*="channel"]').first();
-    this.referralLink = this.page.locator('a[href*="referrals"]').first();
-    this.walletLink = this.page.locator('a[href*="wallet"]').first();
-    this.connectionsLink = this.page.locator('a[href*="connections"]').first();
+    // Links: prefer data-testid; keep href fallback.
+    this.newsfeedLink = this.page.locator('[data-testid="menu-newsfeed"], a[href="/"]').first();
+    this.channelsLink = this.page.locator('[data-testid="menu-channels"], a[href*="channel"]').first();
+    this.referralLink = this.page.locator('[data-testid="menu-referrals"], a[href*="referrals"]').first();
+    this.walletLink = this.page.locator('[data-testid="menu-wallet"], a[href*="wallet"]').first();
+    this.connectionsLink = this.page.locator('[data-testid="menu-connections"], a[href*="connections"]').first();
   }
 
   async expectVisible(): Promise<void> {

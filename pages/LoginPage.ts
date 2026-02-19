@@ -22,12 +22,12 @@ export class LoginPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.title = page.locator('.auth-form__title').filter({ hasText: 'Log In' });
+    this.title = page.locator('[data-testid="login-title"], .auth-form__title').filter({ hasText: 'Log In' });
 
-    this.emailInput = page.locator('#login_email');
-    this.passwordInput = page.locator('#login_password').getByTestId;
+    this.emailInput = page.locator('[data-testid="login-email"], #login_email');
+    this.passwordInput = page.locator('[data-testid="login-password"], #login_password');
 
-    this.rememberMeCheckbox = page.locator('#remember_me');
+    this.rememberMeCheckbox = page.locator('[data-testid="remember-me"], #remember_me');
     this.rememberMeLabel = page.locator('label[for="remember_me"]');
     this.acceptTermsCheckbox = page.locator('[name="accept_terms_and_privacy"]');
 

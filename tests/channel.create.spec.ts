@@ -68,7 +68,7 @@ test("Create a new paid public channel and verify follow flow", async ({ browser
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('public'));
   });
 
-  await mu.as("Viewer", "Open created channel", async (page) => {
+  await mu.as("Viewer", "Open created channel as viewer", async (page) => {
     const sideMenu = new SideMenu(page);
     const channelPage = new ChannelPage(page);
 
@@ -85,7 +85,7 @@ test("Create a new paid public channel and verify follow flow", async ({ browser
   });
 
 
-  await mu.as("Creator", "Check count of subscribers", async (page) => {
+  await mu.as("Creator", "Verify subscriber count increment", async (page) => {
     const sideMenu = new SideMenu(page);
     const channelPage = new ChannelPage(page);
     await page.goto(url);
@@ -151,7 +151,7 @@ test("Create a new free private channel and verify request approval flow", async
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('private'));
   });
 
-  await mu.as("Viewer", "Subscribe to channel", async (page) => {
+  await mu.as("Viewer", "Request or subscribe to channel", async (page) => {
     const sideMenu = new SideMenu(page);
     const channelPage = new ChannelPage(page);
 
@@ -170,7 +170,7 @@ test("Create a new free private channel and verify request approval flow", async
     expect.soft(await channelPage.posts.isHidden());
   });
 
-  await mu.as("Creator", "Accept a new subscriber", async (page) => {
+  await mu.as("Creator", "Approve pending subscriber request", async (page) => {
     const sideMenu = new SideMenu(page);
     await page.goto(url);
     await sideMenu.closeSidebar();
@@ -182,7 +182,7 @@ test("Create a new free private channel and verify request approval flow", async
     await channelRequestsPage.acceptAll();
   });
 
-  await mu.as("Viewer", "Check availability", async (page) => {
+  await mu.as("Viewer", "Verify private channel content availability", async (page) => {
     const sideMenu = new SideMenu(page);
     await page.goto(url);
     await sideMenu.closeSidebar();
@@ -203,7 +203,7 @@ test("Create a new paid one-time payment channel", async ({ browser }) => {
   await mu.add("Viewer", { storageState: "storage/Viewer.json" });
   var url = '';
 
-  await mu.as("Creator", "Create a channel", async (page) => {
+  await mu.as("Creator", "Create paid channel", async (page) => {
     const newChannelModal = new NewChannelModal(page);
     const createChannelPage = new CreateChannelPage(page);
     const channelPage = new ChannelPage(page);
@@ -248,7 +248,7 @@ test("Create a new paid one-time payment channel", async ({ browser }) => {
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('one-time payment'));
   });
 
-  await mu.as("Viewer", "Subscribe to channel", async (page) => {
+  await mu.as("Viewer", "Request or subscribe to channel", async (page) => {
     const channelPage = new ChannelPage(page);
     const sideMenu = new SideMenu(page);
     await sideMenu.open();
@@ -278,7 +278,7 @@ test("Create a new paid subscription channel", async ({ browser }) => {
   await mu.add("Creator", { storageState: "storage/Creator.json" });
   await mu.add("Viewer", { storageState: "storage/Viewer.json" });
 
-  await mu.as("Creator", "Create a channel", async (page) => {
+  await mu.as("Creator", "Create paid channel", async (page) => {
     const sideMenu = new SideMenu(page);
     const newChannelModal = new NewChannelModal(page);
     const createChannelPage = new CreateChannelPage(page);
@@ -324,7 +324,7 @@ test("Create a new paid subscription channel", async ({ browser }) => {
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('subscription'));
   });
 
-  await mu.as("Viewer", "Subscribe to channel", async (page) => {
+  await mu.as("Viewer", "Request or subscribe to channel", async (page) => {
     const sideMenu = new SideMenu(page);
     const channelPage = new ChannelPage(page);
 
@@ -345,7 +345,7 @@ test("Create a new paid subscription channel", async ({ browser }) => {
     expect.soft(await channelPage.posts.isHidden());
   });
 
-  await mu.as("Creator", "Create a channel", async (page) => {
+  await mu.as("Creator", "Create paid channel", async (page) => {
     const sharedSteps = new SharedSteps();
     const myChannelPage = new MyChannelPage(page);
     const sideMenu = new SideMenu(page);
@@ -364,7 +364,7 @@ test("Create a new paid subscription channel", async ({ browser }) => {
     }
   });
 
-  await mu.as("Viewer", "Subscribe to channel", async (page) => {
+  await mu.as("Viewer", "Request or subscribe to channel", async (page) => {
     const sideMenu = new SideMenu(page);
     const channelPage = new ChannelPage(page);
     const subscriptionPlansModal = new SubscriptionPlansModal(page);
@@ -393,7 +393,7 @@ test("Create intro post skeleton", async ({ browser }) => {
 
   await mu.add("Creator", { storageState: "storage/Creator.json" });
 
-  await mu.as("Creator", "open feed and create post", async (page) => {
+  await mu.as("Creator", "Open feed and create post", async (page) => {
 
     // Предполагаем, что ты уже на нужной странице после создания канала
     const channel = new ChannelAfterCreationPage(page);
@@ -417,10 +417,6 @@ test("Create intro post skeleton", async ({ browser }) => {
 
   await mu.close();
 });
-
-
-test("Create a new free public ", async ({ browser }) => {
-  const mu = new MultiUser(browser);
 
   await mu.add("Creator", { storageState: "storage/Creator.json" });
   await mu.add("Viewer", { storageState: "storage/Viewer.json" });
@@ -474,7 +470,7 @@ test("Create a new free public ", async ({ browser }) => {
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('public'));
   });
 
-  await mu.as("Viewer", "Open created channel", async (page) => {
+  await mu.as("Viewer", "Open created channel as viewer", async (page) => {
     const sideMenu = new SideMenu(page);
     const channelPage = new ChannelPage(page);
 
@@ -491,7 +487,7 @@ test("Create a new free public ", async ({ browser }) => {
   });
 
 
-  await mu.as("Creator", "Check count of subscribers", async (page) => {
+  await mu.as("Creator", "Verify subscriber count increment", async (page) => {
     const sideMenu = new SideMenu(page);
     const channelPage = new ChannelPage(page);
     await page.goto(url);

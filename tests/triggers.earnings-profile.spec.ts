@@ -25,7 +25,7 @@ test("Trigger/Earnings: donation in profile", async ({ browser }, testInfo) => {
     await dbService.updateTriggerEventStates(creatorId, 'earnings');
     var lastTriggerId = ((await dbService.getLastTrigger())[0]).id;
 
-    await mu.as("Creator", "Create a channel and posts", async (page) => {
+    await mu.as("Creator", "Create channel and seed posts", async (page) => {
         const sideMenu = new SideMenu(page);
         const header = new Header(page);
 
@@ -37,7 +37,7 @@ test("Trigger/Earnings: donation in profile", async ({ browser }, testInfo) => {
         url = page.url();
     });
 
-    await mu.as("Viewer", "First comment", async (page) => {
+    await mu.as("Viewer", "Donate from viewer account", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
 
@@ -81,7 +81,7 @@ test("Trigger/Earnings: donation in profile", async ({ browser }, testInfo) => {
         expect.soft(currentTrigger?.id == Number(lastTriggerId!));
     });
 
-    await mu.as("Creator", "Create a channel and posts", async (page) => {
+    await mu.as("Creator", "Create channel and seed posts", async (page) => {
         const sideMenu = new SideMenu(page);
         const header = new Header(page);
 
@@ -96,7 +96,7 @@ test("Trigger/Earnings: donation in profile", async ({ browser }, testInfo) => {
         await page.waitForLoadState();
     });
 
-    await mu.as("Viewer", "First comment", async (page) => {
+    await mu.as("Viewer", "Donate from viewer account", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
         const sharedSteps = new SharedSteps();
@@ -206,7 +206,7 @@ test("Trigger/Earnings: paid post purchase in profile", async ({ browser }, test
         expect.soft(currentTrigger?.id > Number(lastTriggerId!));
     });
 
-    await mu.as("Creator", "Reset waves", async (page) => {
+    await mu.as("Creator", "Reset trigger waves", async (page) => {
         const sideMenu = new SideMenu(page);
         const header = new Header(page);
 

@@ -23,19 +23,18 @@ export class Header {
   constructor(page: Page) {
     this.page = page;
 
-    this.root = page.getByRole('banner').or(page.locator('header')).first();
+    this.root = page.locator('[data-testid="header"], header, [role="banner"]').first();
 
-    // Balance widget has no stable testid/aria; best available: scope to header + "$" marker.
-    this.balanceWidget = this.root.locator('.user-balance');
+    this.balanceWidget = this.root.locator('[data-testid="user-balance"], .user-balance');
 
-    this.balanceUsd = this.page.locator('.user-balance__item--val').or(this.page.locator('.font-bold.text-base')).first();
-    this.balanceTokens = this.page.locator('.user-balance__item--val').or(this.page.locator('.font-bold.text-base')).last();
+    this.balanceUsd = this.page.locator('[data-testid="balance-usd"], .user-balance__item--val, .font-bold.text-base').first();
+    this.balanceTokens = this.page.locator('[data-testid="balance-tokens"], .user-balance__item--val, .font-bold.text-base').last();
 
-    this.notificationsButton = this.root.locator('[aria-controls="notification"]').first();
-    this.seeAllNotificationsButton = this.root.locator('[href*="/notification"]').first();    
-    this.messagesButton = this.root.getByRole('button', { name: 'Messages' }).first();
-    this.userMenuButton = this.root.locator('[aria-controls="user-menu"]').first();
-    this.myProfileButton = this.page.locator('.z-popover a').first();
+    this.notificationsButton = this.root.locator('[data-testid="notifications-button"], [aria-controls="notification"]').first();
+    this.seeAllNotificationsButton = this.root.locator('[data-testid="see-all-notifications"], [href*="/notification"]').first();
+    this.messagesButton = this.root.locator('[data-testid="messages-button"]').or(this.root.getByRole('button', { name: 'Messages' })).first();
+    this.userMenuButton = this.root.locator('[data-testid="user-menu-button"], [aria-controls="user-menu"]').first();
+    this.myProfileButton = this.page.locator('[data-testid="my-profile-link"], .z-popover a').first();
 
     this.statusIndicator = this.root.getByTestId('status-indicator').first();
   }

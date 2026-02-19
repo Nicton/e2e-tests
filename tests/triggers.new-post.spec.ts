@@ -22,7 +22,7 @@ test("Trigger/New Post: draft is not sent", async ({ browser }) => {
     const viewerId = mu.userId("Viewer");
     await dbService.updateTriggerEventStates(viewerId, 'new_post'); 
 
-    await mu.as("Creator", "open feed and create post", async (page) => {
+    await mu.as("Creator", "Open feed and create post", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelAfterCreationPage = new ChannelAfterCreationPage(page);
         const myChannelPage = new MyChannelPage(page);
@@ -45,7 +45,7 @@ test("Trigger/New Post: draft is not sent", async ({ browser }) => {
         }
     });
 
-    await mu.as("Viewer", "Follow", async (page) => {
+    await mu.as("Viewer", "Follow created channel", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
 
@@ -90,7 +90,7 @@ test("Trigger/New Post: publication without title is sent", async ({ browser }) 
     const viewerId = mu.userId("Viewer");
     await dbService.updateTriggerEventStates(viewerId, 'new_post'); 
 
-    await mu.as("Creator", "open feed and create post", async (page) => {
+    await mu.as("Creator", "Open feed and create post", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelAfterCreationPage = new ChannelAfterCreationPage(page);
         const myChannelPage = new MyChannelPage(page);
@@ -111,7 +111,7 @@ test("Trigger/New Post: publication without title is sent", async ({ browser }) 
         }
     });
 
-    await mu.as("Viewer", "Follow", async (page) => {
+    await mu.as("Viewer", "Follow created channel", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
 
@@ -138,7 +138,7 @@ test("Trigger/New Post: publication without title is sent", async ({ browser }) 
         await createPostPage.stepPublish.click({timeout: 5000});
     });
     
-    await mu.as("Creator", "verify B comment is visible", async (page) => {
+    await mu.as("Creator", "Create and publish post", async (page) => {
         const myChannelPage = new MyChannelPage(page);
 
         await myChannelPage.startNewPostLabel.click();
@@ -147,7 +147,7 @@ test("Trigger/New Post: publication without title is sent", async ({ browser }) 
         await sharedSteps.createNewPost(page);
     });
 
-    await mu.as("Viewer", "open feed and comment", async (page) => {
+    await mu.as("Viewer", "Validate trigger delivery", async (page) => {
         await page.waitForTimeout(1000);
         let trigger = (await dbService.getLastTriggerByUserAndType(viewerId, lastTriggerId, 'new_post'))[0];
         expect.soft(trigger?.triggerType).toEqual("new_post");
@@ -176,7 +176,7 @@ test("Trigger/New Post: sent for followed channels", async ({ browser }) => {
     const viewerId = mu.userId("Viewer");
     await dbService.updateTriggerEventStates(viewerId, 'new_post'); 
 
-    await mu.as("Creator", "open feed and create post", async (page) => {
+    await mu.as("Creator", "Open feed and create post", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelAfterCreationPage = new ChannelAfterCreationPage(page);
         const myChannelPage = new MyChannelPage(page);
@@ -199,7 +199,7 @@ test("Trigger/New Post: sent for followed channels", async ({ browser }) => {
         }
     });
 
-    await mu.as("Viewer", "Follow", async (page) => {
+    await mu.as("Viewer", "Follow created channel", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
 
@@ -208,7 +208,7 @@ test("Trigger/New Post: sent for followed channels", async ({ browser }) => {
         await channelPublicPage.channelFollowButton.click();
     });
 
-    await mu.as("Creator", "verify B comment is visible", async (page) => {
+    await mu.as("Creator", "Create and publish post", async (page) => {
         const myChannelPage = new MyChannelPage(page);
 
         await myChannelPage.startNewPostLabel.click();
@@ -217,7 +217,7 @@ test("Trigger/New Post: sent for followed channels", async ({ browser }) => {
         await sharedSteps.createNewPost(page);
     });
 
-    await mu.as("Viewer", "open feed and comment", async (page) => {
+    await mu.as("Viewer", "Validate trigger delivery", async (page) => {
         await page.waitForTimeout(1000);
         let trigger = (await dbService.getLastTriggerByUserAndType(viewerId, lastTriggerId, 'new_post'))[0];
         expect.soft(trigger?.triggerType).toEqual("new_post");
@@ -270,7 +270,7 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
         }
     });
 
-    await mu.as("Viewer", "Follow", async (page) => {
+    await mu.as("Viewer", "Follow created channel", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
 
@@ -279,7 +279,7 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
         await channelPublicPage.channelFollowButton.click();
     });
 
-    await mu.as("Creator", "Create 4 posts more", async (page) => {
+    await mu.as("Creator", "Create additional posts and validate waves", async (page) => {
         const myChannelPage = new MyChannelPage(page);
         for (let numberOfWave = 1; numberOfWave <= 3; numberOfWave++) {
             await myChannelPage.startNewPostLabel.click();
@@ -312,12 +312,12 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
         url = page.url();
     });
 
-    await mu.as("Viewer", "Reset waves", async (page) => {
+    await mu.as("Viewer", "Reset trigger waves", async (page) => {
         const sharedSteps = new SharedSteps();
         sharedSteps.ResetPostWaves(page);
     });
 
-    await mu.as("Creator", "Create 4 posts more", async (page) => {
+    await mu.as("Creator", "Create additional posts and validate waves", async (page) => {
         const myChannelPage = new MyChannelPage(page);
         await myChannelPage.startNewPostLabel.click();
 
@@ -337,7 +337,7 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
         await SshConnection.runProcessTriggerEvents();
     });
 
-    await mu.as("Viewer", "Reset waves", async (page) => {
+    await mu.as("Viewer", "Reset trigger waves", async (page) => {
         const sharedSteps = new SharedSteps();
         sharedSteps.ResetPostWaves(page);
     });

@@ -22,7 +22,7 @@ test("Trigger/Comment: new comment notification is sent", async ({ browser }, te
     let creatorId =  mu.userId('Creator');
     let viewerId =  mu.userId('Viewer');
 
-    await mu.as("Creator", "Create a channel and posts", async (page) => {
+    await mu.as("Creator", "Create channel and seed posts", async (page) => {
         lastTriggerId = await dbService.getIdOfLastTrigger();
 
         const sideMenu = new SideMenu(page);
@@ -48,7 +48,7 @@ test("Trigger/Comment: new comment notification is sent", async ({ browser }, te
         await sideMenu.goToWallet();
     });
 
-    await mu.as("Viewer", "First comment", async (page) => {
+    await mu.as("Viewer", "Donate from viewer account", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
         const postsFeed = new PostsFeed(page);
@@ -76,7 +76,7 @@ test("Trigger/Comment: new comment notification is sent", async ({ browser }, te
     });
 
 
-    await mu.as("Creator", "Reply", async (page) => {
+    await mu.as("Creator", "Reply to viewer comment", async (page) => {
         const postsFeed = new PostsFeed(page);
         const sideMenu = new SideMenu(page);
 
@@ -122,7 +122,7 @@ test("Trigger/Reply: reply notification is sent", async ({ browser }, testInfo) 
     await mu.add("Creator", { storageState: "storage/Creator.json" });
     await mu.add("Viewer", { storageState: "storage/Viewer.json" });
 
-    await mu.as("Creator", "Create a channel and posts", async (page) => {
+    await mu.as("Creator", "Create channel and seed posts", async (page) => {
         creatorId = mu.userId('Creator');
         lastTriggerId = await dbService.getIdOfLastTrigger();
 
@@ -150,7 +150,7 @@ test("Trigger/Reply: reply notification is sent", async ({ browser }, testInfo) 
         await sideMenu.goToWallet();
     });
 
-    await mu.as("Viewer", "First comment", async (page) => {
+    await mu.as("Viewer", "Donate from viewer account", async (page) => {
         viewerId = mu.userId('Viewer');
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
@@ -182,7 +182,7 @@ test("Trigger/Reply: reply notification is sent", async ({ browser }, testInfo) 
     });
 
 
-    await mu.as("Creator", "Reply", async (page) => {
+    await mu.as("Creator", "Reply to viewer comment", async (page) => {
         const postsFeed = new PostsFeed(page);
         const sideMenu = new SideMenu(page);
 
@@ -203,7 +203,7 @@ test("Trigger/Reply: reply notification is sent", async ({ browser }, testInfo) 
         await SshConnection.runProcessTriggerEvents();
     });
 
-    await mu.as("Viewer", "open feed and comment", async (page) => {
+    await mu.as("Viewer", "Validate trigger delivery", async (page) => {
         viewerId = mu.userId("Viewer");
         let trigger = (await dbService.getLastTriggerByUserAndType(viewerId, lastTriggerId, 'reply'))[0];
         expect.soft(trigger?.triggerType).toEqual("reply");

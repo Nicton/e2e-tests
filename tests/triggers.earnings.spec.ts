@@ -26,7 +26,7 @@ test("Trigger/Earnings: donation in public channel", async ({ browser }, testInf
     const creatorId = mu.userId("Creator");
     await dbService.updateTriggerEventStates(creatorId, 'earnings');
 
-    await mu.as("Creator", "Create a channel and posts", async (page) => {
+    await mu.as("Creator", "Create channel and seed posts", async (page) => {
         lastTriggerId = await dbService.getIdOfLastTrigger();
 
         const sideMenu = new SideMenu(page);
@@ -48,7 +48,7 @@ test("Trigger/Earnings: donation in public channel", async ({ browser }, testInf
         await sideMenu.goToWallet();
     });
 
-    await mu.as("Viewer", "First comment", async (page) => {
+    await mu.as("Viewer", "Donate from viewer account", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
         const sharedSteps = new SharedSteps();
@@ -95,7 +95,7 @@ test("Trigger/Earnings: donation in public channel with waves", { tag: ["@status
     await dbService.updateTriggerEventStates(viewerId, 'earnings');
     var lastTriggerId = ((await dbService.getLastTrigger())[0]).id;
 
-    await mu.as("Creator", "Create a channel and posts", async (page) => {
+    await mu.as("Creator", "Create channel and seed posts", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelAfterCreationPage = new ChannelAfterCreationPage(page);
         const myChannelPage = new MyChannelPage(page);
@@ -115,7 +115,7 @@ test("Trigger/Earnings: donation in public channel with waves", { tag: ["@status
         await sideMenu.goToWallet();
     });
 
-    await mu.as("Viewer", "First comment", async (page) => {
+    await mu.as("Viewer", "Donate from viewer account", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
 
@@ -163,7 +163,7 @@ test("Trigger/Earnings: donation in public channel with waves", { tag: ["@status
         expect.soft(currentTrigger?.id == Number(lastTriggerId!));
     });
 
-    await mu.as("Creator", "Create a channel and posts", async (page) => {
+    await mu.as("Creator", "Create channel and seed posts", async (page) => {
         const sideMenu = new SideMenu(page);
 
         await sideMenu.open();
@@ -172,7 +172,7 @@ test("Trigger/Earnings: donation in public channel with waves", { tag: ["@status
         await page.waitForLoadState();
     });
 
-    await mu.as("Viewer", "First comment", async (page) => {
+    await mu.as("Viewer", "Donate from viewer account", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
         const sharedSteps = new SharedSteps();

@@ -32,30 +32,30 @@ export class ChannelPage {
   constructor(page: Page) {
     this.page = page;
 
-    this.channelCard = page.locator("div.bg-white.rounded-3xl.overflow-hidden").first();
-    this.startNewPostCard = page.locator(".sticky").or(page.getByRole("button", { name: /intro post/i }));
+    this.channelCard = page.locator('[data-testid="channel-card"], div.bg-white.rounded-3xl.overflow-hidden').first();
+    this.startNewPostCard = page.locator('[data-testid="start-new-post"], .sticky').or(page.getByRole("button", { name: /intro post/i }));
     this.channelName = this.channelCard.locator("h2").first();
     this.channelHandle = this.channelCard.locator("span").filter({ hasText: /^@/ }).first();
-    this.lockIcon = this.channelCard.locator('span.w-5.h-5'); //TODO: Add test-id!
-    this.paidChannel = this.channelCard.locator('span.w-5.h-5'); //TODO: Add test-id!
-    this.editChannelButton = this.channelCard.locator('[aria-label="Edit channel"]');
-    this.pendingRequests = this.page.locator('[href*="/requests"]');
-    this.countOfSubscribers = this.channelCard.locator('button.group span').first();
+    this.lockIcon = this.channelCard.locator('[data-testid="channel-lock-icon"], span.w-5.h-5');
+    this.paidChannel = this.channelCard.locator('[data-testid="paid-channel-icon"], span.w-5.h-5');
+    this.editChannelButton = this.channelCard.locator('[data-testid="edit-channel"], [aria-label="Edit channel"]');
+    this.pendingRequests = this.page.locator('[data-testid="pending-requests"], [href*="/requests"]');
+    this.countOfSubscribers = this.channelCard.locator('[data-testid="subscribers-count"], button.group span').first();
 
-    this.channelFollowButton = this.page.locator('[data-testid="followButtonAndSubscriberCount"] button').first();
+    this.channelFollowButton = this.page.locator('[data-testid="channel-follow-button"], [data-testid="followButtonAndSubscriberCount"] button').first();
     this.channelFollowingButton = this.channelCard.getByRole("button", {name: /^(following)$/i });
     this.acceptChannelFollowRequestButton = this.page.getByText('Ok').or(this.page.locator('button.inline-flex').or(this.page.locator('[data-modal-variant="group1"] button.text-sm'))).first();
 
       // "subscribers" рядом с числами
     this.subscribersButton = this.channelCard.getByRole("button", { name: /subscribers/i });
-    this.subscribeButton = this.page.locator('.border-borderGray button');
+    this.subscribeButton = this.page.locator('[data-testid="subscribe-button"], .border-borderGray button');
 
     // Owner block: ссылка на владельца (внизу карточки)
     this.ownerLink = this.channelCard.getByRole("link").filter({ hasText: /owner/i }).first();
 
     // Donate в карточке (внизу)
-    this.donateButtonInCard = this.page.locator('.mt-3.pt-3 button').or(this.channelCard.getByRole("button", { name: /donate/i })).first();
-    this.showMoreButton = this.page.getByTestId('show-more-button').last();
+    this.donateButtonInCard = this.page.locator('[data-testid="donate-button"], .mt-3.pt-3 button').or(this.channelCard.getByRole("button", { name: /donate/i })).first();
+    this.showMoreButton = this.page.getByTestId('show-more-button').or(this.page.locator('[data-testid="post-show-more"]')).last();
     this.payButton = page.locator('button', { hasText: /^Pay\s+\$\d+(?:\.\d{1,2})?$/ });
 
     // Feed

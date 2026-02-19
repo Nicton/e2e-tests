@@ -23,7 +23,7 @@ test("Trigger/Earnings: paid channel access purchase", async ({ browser }, testI
     let viewerId = mu.userId('Viewer');
     await dbService.updateTriggerEventStates(creatorId, 'earnings'); 
 
-    await mu.as("Creator", "Create a channel and posts", async (page) => {
+    await mu.as("Creator", "Create channel and seed posts", async (page) => {
         lastTriggerId = await dbService.getIdOfLastTrigger();
 
         const sideMenu = new SideMenu(page);
@@ -51,7 +51,7 @@ test("Trigger/Earnings: paid channel access purchase", async ({ browser }, testI
         await sideMenu.goToWallet();
     });
 
-    await mu.as("Viewer", "First comment", async (page) => {
+    await mu.as("Viewer", "Donate from viewer account", async (page) => {
         const sideMenu = new SideMenu(page);
         const channelPublicPage = new ChannelPage(page);
         const sharedSteps = new SharedSteps();
