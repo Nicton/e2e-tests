@@ -12,6 +12,11 @@ const CREATOR_STATE = path.join(STORAGE_DIR, "Creator.json");
 const VIEWER_STATE = path.join(STORAGE_DIR, "Viewer.json");
 const ANONIM_STATE = path.join(STORAGE_DIR, "Anonim.json");
 
+function isUserHackDisabled(): boolean {
+    const raw = (process.env.DISABLE_USER_HACK ?? process.env.SKIP_USER_PASSWORD_HACK ?? '').trim().toLowerCase();
+    return ['1', 'true', 'yes', 'on'].includes(raw);
+}
+
 function storageStateExists(filePath: string): boolean {
     try {
         const stat = fs.statSync(filePath);
@@ -32,13 +37,19 @@ test("save storage state for Creator and Viewer", async ({ browser }) => {
     // Если все файлы уже есть — пропускаем setup
     // test.skip(hasCreator && hasViewer && hasAnonim, "Storage states already exist");
 
+    const disableUserHack = isUserHackDisabled();
+
     if (!hasCreator) {
-        await dbService.updateUserPassword("creator");
+        if (!disableUserHack) {
+            await dbService.updateUserPassword("creator");
+        }
         await loginAndSaveState(browser, "creator", CREATOR_STATE);
 
     }
     if (!hasViewer) {
-        await dbService.updateUserPassword("viewer");
+        if (!disableUserHack) {
+            await dbService.updateUserPassword("viewer");
+        }
         await loginAndSaveState(browser, "viewer", VIEWER_STATE);
 
     }
