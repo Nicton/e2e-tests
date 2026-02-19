@@ -22,17 +22,17 @@ export class LoginPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.title = page.locator('[data-testid="login-title"], .auth-form__title').filter({ hasText: 'Log In' });
+    this.title = page.locator('[data-testid="login-title"], .auth-form__title, h1').filter({ hasText: /log\s*in/i }).first();
 
-    this.emailInput = page.locator('[data-testid="login-email"], #login_email');
-    this.passwordInput = page.locator('[data-testid="login-password"], #login_password');
+    this.emailInput = page.locator('[data-testid="login-email"], #login_email, input[name="email"], input[type="email"]').first();
+    this.passwordInput = page.locator('[data-testid="login-password"], #login_password, input[name="password"], input[type="password"]').first();
 
-    this.rememberMeCheckbox = page.locator('[data-testid="remember-me"], #remember_me');
-    this.rememberMeLabel = page.locator('label[for="remember_me"]');
-    this.acceptTermsCheckbox = page.locator('[name="accept_terms_and_privacy"]');
+    this.rememberMeCheckbox = page.locator('[data-testid="remember-me"], #remember_me, input[name="remember_me"]').first();
+    this.rememberMeLabel = page.locator('label[for="remember_me"]').first();
+    this.acceptTermsCheckbox = page.locator('[name="accept_terms_and_privacy"]').first();
 
-    this.forgotPasswordLink = page.getByTestId('forgotPassword');
-    this.submitButton = page.getByRole('button', { name: /^Next$/ });
+    this.forgotPasswordLink = page.locator('[data-testid="forgotPassword"], a[href*="forgot"]').first();
+    this.submitButton = page.locator('[data-testid="login-submit"], button:has-text("Next"), button[type="submit"]').first();
 
     this.googleOauthLink = page.locator('a[href^="/auth/login/google"]').first();
     this.signUpLink = page.locator('a[href="/auth/register"]').first();

@@ -1,13 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { MultiUser } from '../utils/MultiUser';
-import { SideMenu } from '../pages/components/SideMenu';
 
 test.describe('Auth / Login', () => {
   test('User can log in with email + password', async ({ page }) => {
     const loginPage = new LoginPage(page);
 
-    const email = process.env.VIEWER_E2E_EMAIL!;
+    const email = process.env.VIEWER_E2E_EMAIL || 'viewer@sociala.com';
     const password = process.env.TEST_PASSWORD!;
 
     await loginPage.open();
@@ -23,7 +22,7 @@ test.describe('Auth / Login', () => {
     await mu.as("Anonim", "Invalid password shows error", async (page) => {
       const loginPage = new LoginPage(page);
 
-      const email = process.env.VIEWER_E2E_EMAIL!;
+      const email = process.env.VIEWER_E2E_EMAIL || 'viewer@sociala.com';
       const badPassword = 'wrong-password-123';
 
       await loginPage.open();
