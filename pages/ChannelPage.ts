@@ -16,7 +16,9 @@ export class ChannelPage {
   readonly channelFollowButton: Locator;
   readonly channelFollowingButton: Locator;
   readonly acceptChannelFollowRequestButton: Locator;
-
+  readonly getAccessButton: Locator;
+  readonly channelSubscribeButton: Locator;
+  
   readonly subscribersButton: Locator;
   readonly subscribeButton: Locator;
   readonly ownerLink: Locator;
@@ -45,6 +47,8 @@ export class ChannelPage {
     this.channelFollowButton = this.page.locator('[data-testid="channel-follow-button"], [data-testid="followButtonAndSubscriberCount"] button').first();
     this.channelFollowingButton = this.channelCard.getByRole("button", {name: /^(following)$/i });
     this.acceptChannelFollowRequestButton = this.page.getByText('Ok').or(this.page.locator('button.inline-flex').or(this.page.locator('[data-modal-variant="group1"] button.text-sm'))).first();
+    this.channelSubscribeButton = this.page.getByTestId('channel-subscribe-button');
+    this.getAccessButton = this.page.getByTestId('get-access-button');
 
       // "subscribers" рядом с числами
     this.subscribersButton = this.channelCard.getByRole("button", { name: /subscribers/i });

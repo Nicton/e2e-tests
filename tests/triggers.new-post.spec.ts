@@ -33,7 +33,7 @@ test("Trigger/New Post: draft is not sent", async ({ browser }) => {
 
         await sharedSteps.createNewFreeChannel(page, 'public');
         await channelAfterCreationPage.openIntroPost();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await myChannelPage.copyLinkButton.first().click();
         url = await page.evaluate(() => navigator.clipboard.readText());
@@ -41,7 +41,7 @@ test("Trigger/New Post: draft is not sent", async ({ browser }) => {
 
         for (let i = 0; i < 3; i++) {
             await myChannelPage.startNewPostLabel.click();
-            await sharedSteps.createNewPost(page);
+            await sharedSteps.createNewFreePost(page);
         }
     });
 
@@ -107,7 +107,7 @@ test("Trigger/New Post: publication without title is sent", async ({ browser }) 
 
         for (let i = 0; i < 4; i++) {
             await myChannelPage.startNewPostLabel.click();
-            await sharedSteps.createNewPost(page);
+            await sharedSteps.createNewFreePost(page);
         }
     });
 
@@ -144,7 +144,7 @@ test("Trigger/New Post: publication without title is sent", async ({ browser }) 
         await myChannelPage.startNewPostLabel.click();
 
         const sharedSteps = new SharedSteps();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
     });
 
     await mu.as("Viewer", "Validate trigger delivery", async (page) => {
@@ -187,7 +187,7 @@ test("Trigger/New Post: sent for followed channels", async ({ browser }) => {
 
         await sharedSteps.createNewFreeChannel(page, 'public');
         await channelAfterCreationPage.openIntroPost();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await myChannelPage.copyLinkButton.first().click();
         url = await page.evaluate(() => navigator.clipboard.readText());
@@ -195,7 +195,7 @@ test("Trigger/New Post: sent for followed channels", async ({ browser }) => {
 
         for (let i = 0; i < 3; i++) {
             await myChannelPage.startNewPostLabel.click();
-            await sharedSteps.createNewPost(page);
+            await sharedSteps.createNewFreePost(page);
         }
     });
 
@@ -214,7 +214,7 @@ test("Trigger/New Post: sent for followed channels", async ({ browser }) => {
         await myChannelPage.startNewPostLabel.click();
 
         const sharedSteps = new SharedSteps();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
     });
 
     await mu.as("Viewer", "Validate trigger delivery", async (page) => {
@@ -258,7 +258,7 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
 
         await sharedSteps.createNewFreeChannel(page, 'public');
         await channelAfterCreationPage.openIntroPost();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await myChannelPage.copyLinkButton.first().click();
         url = await page.evaluate(() => navigator.clipboard.readText());
@@ -266,7 +266,7 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
 
         for (let i = 0; i < 3; i++) {
             await myChannelPage.startNewPostLabel.click();
-            await sharedSteps.createNewPost(page);
+            await sharedSteps.createNewFreePost(page);
         }
     });
 
@@ -285,7 +285,7 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
             await myChannelPage.startNewPostLabel.click();
 
             const sharedSteps = new SharedSteps();
-            await sharedSteps.createNewPost(page);
+            await sharedSteps.createNewFreePost(page);
 
             await page.waitForTimeout(1000);
             let trigger = (await dbService.getLastTriggerByUserAndType(viewerId, lastTriggerId, 'new_post'))[0];
@@ -303,7 +303,7 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
         await myChannelPage.startNewPostLabel.click();
 
         const sharedSteps = new SharedSteps();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await page.waitForTimeout(1000);
         let triggerId = await dbService.getIdOfLastTrigger();
@@ -322,7 +322,7 @@ test("Trigger/New Post: respects 3-wave limit and resets", async ({ browser }) =
         await myChannelPage.startNewPostLabel.click();
 
         const sharedSteps = new SharedSteps();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await page.waitForTimeout(1000);
         let trigger = (await dbService.getLastTriggerByUserAndType(viewerId, lastTriggerId, 'new_post'))[0];

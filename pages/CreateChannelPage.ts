@@ -177,23 +177,7 @@ export class CreateChannelPage {
       await combobox.fill(optionText);
     }
 
-    const listboxId = await combobox.getAttribute('aria-controls');
-    const listbox = listboxId
-      ? this.root.locator(`#${cssEscape(listboxId)}`)
-      : this.root.getByRole('listbox').last();
-
-    // Сначала пробуем role=option (часто работает лучше), потом — текст
-    const rx = new RegExp(`^${escapeRegExp(optionText)}$`, 'i');
-    const optionByRole = listbox.getByRole('option', { name: rx }).first();
-
-    if (await optionByRole.count()) {
-      await optionByRole.click();
-      return;
-    }
-
-    const optionByText = listbox.getByText(optionText, { exact: true }).first();
-    await expect.soft(optionByText).toBeVisible();
-    await optionByText.click();
+    await this.page.getByText(optionText, { exact: true }).last().click();
   }
 
   private subscriptionPlanToggle(plan: SubscriptionPlan): Locator {

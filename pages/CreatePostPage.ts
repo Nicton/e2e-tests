@@ -38,9 +38,9 @@ export class IntroPostPage {
 
     // Root container for this wizard
     this.title = page.getByText('Free intro post', { exact: true });
-    this.description = page.locator('textarea[placeholder*="Write post description"]');
+    this.description = page.locator('textarea');
     this.subtitle = page.getByText(/Use this intro post to/i);
-    this.postPrice = page.locator('[class*="Input-module_input__ne"][class*="Input-module_inputWithPrefix__"]');
+    this.postPrice = page.locator('[name="price"]');
     this.backButton = page.locator('div.Header-module_nav__NLW9M__form button').first();
 
     this.stepPost = page.getByText('Post', { exact: true });
@@ -51,8 +51,10 @@ export class IntroPostPage {
     this.postTitleTextarea = page.getByPlaceholder('Post title');
 
     this.cancelButton = page.getByRole('button', { name: 'Cancel' });
-    this.nextButton = page.getByText('Next');
-    this.saveButton = page.getByRole('button', { name: 'Save' });
+    // this.nextButton = page.getByText('Next');
+    this.nextButton = page.locator('.bg-brand-primary');
+    this.saveButton = page.locator('.bg-brand-primary');
+    // this.saveButton = page.getByRole('button', { name: 'Save' });
     this.confirmCheckbox = page.locator('div>input[type="checkbox"]');
 
     this.blocksContainer = page.locator('[data-rfd-droppable-id="droppable"]');
@@ -78,9 +80,9 @@ export class IntroPostPage {
   }
 
   async fillLastTextBlock(text: string): Promise<void> {
-    const editor = this.lastTextEditorByIndex();
-    await expect.soft(editor).toBeVisible();
-    await editor.click();
+    const editor = this.page.locator('.ck-editor__editable[contenteditable="true"]').first();
+
+    await editor.click();   
     await editor.fill(text);
   }
 

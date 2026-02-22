@@ -34,7 +34,7 @@ test("Trigger/Comment: new comment notification is sent", async ({ browser }, te
 
         await sharedSteps.createNewFreeChannel(page, 'public');
         await channelAfterCreationPage.openIntroPost();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await myChannelPage.copyLinkButton.first().click();
         url = await page.evaluate(() => navigator.clipboard.readText());
@@ -42,7 +42,7 @@ test("Trigger/Comment: new comment notification is sent", async ({ browser }, te
 
         for (let i = 0; i < 2; i++) {
             await myChannelPage.startNewPostLabel.click();
-            await sharedSteps.createNewPost(page);
+            await sharedSteps.createNewFreePost(page);
         }
 
         await sideMenu.goToWallet();
@@ -136,7 +136,7 @@ test("Trigger/Reply: reply notification is sent", async ({ browser }, testInfo) 
 
         await sharedSteps.createNewFreeChannel(page, 'public');
         await channelAfterCreationPage.openIntroPost();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await myChannelPage.copyLinkButton.first().click();
         url = await page.evaluate(() => navigator.clipboard.readText());
@@ -144,7 +144,7 @@ test("Trigger/Reply: reply notification is sent", async ({ browser }, testInfo) 
 
         for (let i = 0; i < 2; i++) {
             await myChannelPage.startNewPostLabel.click();
-            await sharedSteps.createNewPost(page);
+            await sharedSteps.createNewFreePost(page);
         }
 
         await sideMenu.goToWallet();

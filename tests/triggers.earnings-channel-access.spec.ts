@@ -36,7 +36,7 @@ test("Trigger/Earnings: paid channel access purchase", async ({ browser }, testI
 
         await sharedSteps.createNewPaidChannel(page, 'One-time payment');
         await channelAfterCreationPage.openIntroPost();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         
         for (let i = 0; i < 3; i++) {

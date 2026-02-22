@@ -39,7 +39,7 @@ test("Trigger/Earnings: donation in public channel", async ({ browser }, testInf
 
         await sharedSteps.createNewFreeChannel(page, 'public');
         await channelAfterCreationPage.openIntroPost();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await myChannelPage.copyLinkButton.first().click();
         url = await page.evaluate(() => navigator.clipboard.readText());
@@ -106,7 +106,7 @@ test("Trigger/Earnings: donation in public channel with waves", { tag: ["@status
 
         await sharedSteps.createNewFreeChannel(page, 'public');
         await channelAfterCreationPage.openIntroPost();
-        await sharedSteps.createNewPost(page);
+        await sharedSteps.createNewFreePost(page);
 
         await myChannelPage.copyLinkButton.first().click();
         url = await page.evaluate(() => navigator.clipboard.readText());

@@ -60,7 +60,25 @@ export class SharedSteps {
         await createChannelPage.submit();
     }
 
-    async createNewPost(page: Page) {
+    async createNewFreePost(page: Page) {
+        const createPostPage = new CreatePostPage(page);
+
+        await createPostPage.postTitleTextarea.isVisible({ timeout: 5000 });
+        await createPostPage.postTitleTextarea.fill("Test free post #" + + randomInt(1, 100000));
+        await createPostPage.fillLastTextBlock(this.testTextLorem);
+        await createPostPage.nextButton.click();
+        await page.waitForLoadState();
+        await createPostPage.nextButton.click();
+        await page.waitForLoadState();
+        await createPostPage.confirmCheckbox.check({ timeout: 2000 });
+        await createPostPage.saveButton.click();
+        await page.waitForLoadState();
+        await createPostPage.stepPublish.click();
+        await page.waitForLoadState();
+    }
+    
+
+    async createIntroPost(page: Page) {
         const createPostPage = new CreatePostPage(page);
 
         await createPostPage.postTitleTextarea.isVisible({ timeout: 5000 });
@@ -85,7 +103,6 @@ export class SharedSteps {
         await page.waitForLoadState('networkidle');
         await createPostPage.fillLastTextBlock("Free part: " + this.testTextLorem);
         await createPostPage.postTitleTextarea.fill("Test paid post #" + randomInt(1, 100000));
-
 
         await createPostPage.nextButton.scrollIntoViewIfNeeded({ timeout: 5000, });
         await createPostPage.nextButton.click({ trial: true, timeout: 5000 });
@@ -130,12 +147,12 @@ export class SharedSteps {
         await createPostPage.confirmCheckbox.first().check();
         await createPostPage.confirmCheckbox.last().check();
         await page.waitForTimeout(1000);
-        await createPostPage.saveButton.click({ trial: true, timeout: 5000 });
-        await createPostPage.saveButton.scrollIntoViewIfNeeded({ timeout: 5000, });
-        await createPostPage.saveButton.click({ trial: false, timeout: 5000, force: true });
+        await createPostPage.saveButton.click();
+        // await createPostPage.saveButton.scrollIntoViewIfNeeded({ timeout: 5000, });
+        // await createPostPage.saveButton.click({ trial: false, timeout: 5000, force: true });
         await page.waitForTimeout(2000);
 
-        await createPostPage.stepPublish.click({ trial: false, timeout: 5000, force: true });
+        await createPostPage.stepPublish.click({timeout: 5000, force: true });
         await page.waitForTimeout(2000);
     }
 
@@ -156,12 +173,10 @@ export class SharedSteps {
 
     async fillStripe(page: Page) {
         const stripeEmbeddedCheckout = new StripeEmbeddedCheckout(page);
-        const depositSuccessModal = new DepositSuccessModal(page);
 
         await stripeEmbeddedCheckout.fillShippingAddress();
         await stripeEmbeddedCheckout.fillCard(StripeEmbeddedCheckout.testCards.success);
         await stripeEmbeddedCheckout.payAndWaitForTopLevelRedirect();
-        await depositSuccessModal.okButton.click({timeout: 150000});
     }
 
     async fillPreFilledStripe(page: Page) {

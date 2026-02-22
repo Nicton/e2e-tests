@@ -46,7 +46,7 @@ export class MyChannelPage {
     this.freeLabel = this.createNewPostCard.getByText("Free", { exact: true });
     this.paidLabel = this.createNewPostCard.getByText("Paid", { exact: true });
     // this.startNewPostLabel = this.createNewPostCard.getByText("Start new post", { exact: true });
-    this.startNewPostLabel = page.getByText("Start new post").first().or(page.locator(".sticky").first().or(page.getByRole("button", { name: /intro post/i }).first()));
+    this.startNewPostLabel = page.getByText("Start new post").first().or(page.getByTestId("startNewPost").or(page.getByRole("button", { name: /intro post/i }).first()));
 
     // Posts
     this.posts = page.locator('article[data-post-id]');
