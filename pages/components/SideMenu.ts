@@ -33,7 +33,7 @@ export class SideMenu {
     this.supportLink = this.root.locator('[data-testid="support-link"], a[href^="https://support.sociala.com"]').first();
     this.logoLink = this.root.locator('[data-testid="sidebar-logo"], a[href="/"]').first();
 
-    this.createButton = this.root.locator('[data-testid="create-button"], nav button').first();
+    this.createButton = this.page.getByTestId('create-button');
 
     // Links: prefer data-testid; keep href fallback.
     this.newsfeedLink = this.page.locator('[data-testid="menu-newsfeed"], a[href="/"]').first();
