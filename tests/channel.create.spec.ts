@@ -107,28 +107,14 @@ test("Create a new free private channel and verify request approval flow", async
 
   await mu.as("Creator", "Create a new free private channel", async (page) => {
     const sideMenu = new SideMenu(page);
-    const newChannelModal = new NewChannelModal(page);
-    const createChannelPage = new CreateChannelPage(page);
     const channelPage = new ChannelPage(page);
+    const sharedSteps = new SharedSteps();
 
     await sideMenu.open();
-    await sideMenu.openCreateNew('New channel');
 
-    await newChannelModal.chooseFree('private');
-    await newChannelModal.setDontShowAgain(false);
+    sharedSteps.createNewFreeChannel(channelPage.page, 'private');
 
-    await newChannelModal.submitCreate();
-
-    const channelName = "ChannelName" + randomInt(1, 1000);
-    await createChannelPage.fillChannelName(channelName);
-    await createChannelPage.fillDescription("Description" + randomInt(1, 1000));
-    await createChannelPage.fillNickname("Nick.name" + randomInt(1, 1000));
-    await createChannelPage.addCategories('Business', 'Coaching', 'Food & Cooking');
-    await createChannelPage.submit();
-
-    const sharedSteps = new SharedSteps();
     const myChannelPage = new MyChannelPage(page);
-
     for (let i = 0; i < 4; i++) {
       await myChannelPage.startNewPostLabel.click();
       await sharedSteps.createNewFreePost(page);
@@ -138,7 +124,8 @@ test("Create a new free private channel and verify request approval flow", async
     expect.soft(await channelPage.donateButtonInCard.isVisible());
     expect.soft(await channelPage.lockIcon.isVisible());
     expect.soft(await channelPage.startNewPostCard.isVisible());
-    url = page.url();
+    await page.waitForTimeout(1000);
+    url = await page.url();
 
     await channelPage.editChannelButton.click();
 
@@ -146,7 +133,7 @@ test("Create a new free private channel and verify request approval flow", async
     await channelDetailsPage.channelDetailsTabLink.click();
     expect.soft(await channelDetailsPage.subscriptionFreeTrial.isVisible());
     expect.soft(await channelDetailsPage.deleteButton.isVisible());
-    expect.soft((await channelDetailsPage.getChannelName()) == channelName);
+    expect.soft((await channelDetailsPage.getChannelName()).includes(`Free. private. Testing out a great channel name 😊🔥❤️ №`));
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('free'));
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('private'));
   });
@@ -204,32 +191,13 @@ test("Create a new paid one-time payment channel", async ({ browser }) => {
   var url = '';
 
   await mu.as("Creator", "Create paid channel", async (page) => {
-    const newChannelModal = new NewChannelModal(page);
-    const createChannelPage = new CreateChannelPage(page);
     const channelPage = new ChannelPage(page);
     const sideMenu = new SideMenu(page);
     const sharedSteps = new SharedSteps();
     const myChannelPage = new MyChannelPage(page);
 
     await sideMenu.open();
-    await sideMenu.openCreateNew('New channel');
-
-    await newChannelModal.choosePaid('One-time payment');
-    await newChannelModal.setDontShowAgain(false);
-
-    await newChannelModal.submitCreate();
-
-    var channelName = "ChannelName" + randomInt(1, 1000);
-    await createChannelPage.fillChannelName(channelName);
-    await createChannelPage.fillDescription("Description" + randomInt(1, 1000));
-    await createChannelPage.fillNickname("Nick.name" + randomInt(1, 1000));
-    await createChannelPage.addCategories('Business', 'Coaching', 'Self-Improvement');
-    await createChannelPage.setOneTimePlan(0, { period: '4 months', price: 12.34 });
-    await createChannelPage.addMore();
-    await createChannelPage.setOneTimePlan(1, { period: '6 months', price: 5.34 });
-    await createChannelPage.addMore();
-    await createChannelPage.setOneTimePlan(2, { period: '7 months', price: 62.34 });
-    await createChannelPage.submit();
+    sharedSteps.createNewPaidChannel(channelPage.page, 'One-time payment');
 
     expect.soft(await channelPage.channelName.isVisible());
     expect.soft(await channelPage.donateButtonInCard.isHidden());
@@ -240,7 +208,7 @@ test("Create a new paid one-time payment channel", async ({ browser }) => {
     url = page.url();
 
     await myChannelPage.startNewPostLabel.click();
-    await sharedSteps.createNewFreePost(page);
+    await sharedSteps.createIntroPost(page);
     for (let i = 0; i < 3; i++) {
       await myChannelPage.startNewPostLabel.click();
       await sharedSteps.createNewPaidPost(page);
@@ -252,7 +220,7 @@ test("Create a new paid one-time payment channel", async ({ browser }) => {
     await channelDetailsPage.channelDetailsTabLink.click();
     expect.soft(await channelDetailsPage.subscriptionFreeTrial.isVisible());
     expect.soft(await channelDetailsPage.deleteButton.isHidden());
-    expect.soft((await channelDetailsPage.getChannelName()) == channelName);
+    expect.soft((await channelDetailsPage.getChannelName()).includes(`Paid. one-time payment. Testing out a great channel name 😊🔥❤️ №`));
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('paid'));
     expect.soft((await channelDetailsPage.channelTypePaidText.textContent()!)?.includes('one-time payment'));
   });
@@ -280,8 +248,6 @@ test("Create a new paid one-time payment channel", async ({ browser }) => {
 
   await mu.close();
 });
-
-
 
 test("Create a new paid subscription channel", async ({ browser }) => {
   const mu = new MultiUser(browser);
@@ -344,8 +310,6 @@ test("Create a new paid subscription channel", async ({ browser }) => {
     await page.waitForLoadState('networkidle');
     await page.goto(url);
     await sideMenu.closeSidebar();
-    await page.waitForLoadState('networkidle');
-    await sideMenu.toggle();
     expect.soft(await channelPage.donateButtonInCard.isVisible({ timeout: 5_000 }));
     expect.soft(await channelPage.channelFollowButton.isVisible());
     expect.soft(await channelPage.posts.isHidden());

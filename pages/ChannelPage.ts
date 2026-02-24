@@ -41,12 +41,12 @@ export class ChannelPage {
     this.lockIcon = this.channelCard.locator('[data-testid="channel-lock-icon"], span.w-5.h-5');
     this.paidChannel = this.channelCard.locator('[data-testid="paid-channel-icon"], span.w-5.h-5');
     this.editChannelButton = this.channelCard.locator('[data-testid="edit-channel"], [aria-label="Edit channel"]');
-    this.pendingRequests = this.page.locator('[data-testid="pending-requests"], [href*="/requests"]');
+    this.pendingRequests = this.page.locator('[href*="requests"]');
     this.countOfSubscribers = this.channelCard.locator('[data-testid="subscribers-count"], button.group span').first();
 
     this.channelFollowButton = this.page.locator('[data-testid="channel-follow-button"], [data-testid="followButtonAndSubscriberCount"] button').first();
     this.channelFollowingButton = this.channelCard.getByRole("button", {name: /^(following)$/i });
-    this.acceptChannelFollowRequestButton = this.page.getByText('Ok').or(this.page.locator('button.inline-flex').or(this.page.locator('[data-modal-variant="group1"] button.text-sm'))).first();
+    this.acceptChannelFollowRequestButton = this.page.getByTestId('ok-button');
     this.channelSubscribeButton = this.page.getByTestId('channel-subscribe-button');
     this.getAccessButton = this.page.getByTestId('get-access-button');
 

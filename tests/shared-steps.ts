@@ -17,7 +17,6 @@ export class SharedSteps {
     private readonly testTextLorem100: string = 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the ';
 
     async createNewFreeChannel(page: Page, kind: 'public' | 'private') {
-
         const sideMenu = new SideMenu(page);
         const newChannelModal = new NewChannelModal(page);
         const createChannelPage = new CreateChannelPage(page);
