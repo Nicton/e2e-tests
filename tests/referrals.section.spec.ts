@@ -1,0 +1,228 @@
+import { Browser, BrowserContext, expect, Page, test } from '@playwright/test';
+import { randomInt } from 'crypto';
+import { MultiUser } from '../utils/MultiUser';
+import { SharedSteps } from './shared-steps';
+import { SideMenu } from '../pages/components/SideMenu';
+import { ChannelPage } from '../pages/ChannelPage';
+import { UserFeedPage } from '../pages/UserFeedPage';
+import { DonationModal } from '../pages/components/modals/DonationModal';
+import { DonationSuccessModal } from '../pages/components/modals/DonationSuccessModal';
+import { LoginPage } from '../pages/LoginPage';
+import { MailpitService } from '../utils/mailpitService';
+import { ReferralsPage } from '../pages/ReferralsPage';
+
+function randomGmail(prefix = 'test'): string {
+  const n = randomInt(100000, 999999);
+  return `${prefix}${Date.now()}${n}@gmail.com`;
+}
+
+function envName(): string {
+  return (process.env.ENVIRONMENT ?? 'delta').trim().toLowerCase();
+}
+
+async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: number): Promise<void> {
+  const userFeedPage = new UserFeedPage(page);
+  const donationModal = new DonationModal(page);
+  const donationSuccessModal = new DonationSuccessModal(page);
+
+  await page.goto(profileUrl, { waitUntil: 'domcontentloaded' });
+  await page.waitForLoadState('networkidle');
+
+  await userFeedPage.clickDonateFromProfile();
+
+  await donationModal.waitForOpen();
+  await donationModal.selectCadence('one-time');
+  await donationModal.choosePresetAmount(amount);
+  await donationModal.fillMessage('Referral test donation');
+  await donationModal.submit();
+
+  await donationSuccessModal.waitForOpen();
+  await donationSuccessModal.confirm();
+}
+
+async function purchasePaidPost(page: Page): Promise<void> {
+  const channelPage = new ChannelPage(page);
+
+  await page.waitForLoadState('networkidle');
+  await channelPage.showMoreButton.click({ timeout: 10_000, force: true });
+  await channelPage.payButton.click({ timeout: 10_000, force: true });
+}
+
+async function completeSignupFromReferral(
+  browser: Browser,
+  referralLink: string,
+  email: string,
+  mailpit: MailpitService,
+): Promise<BrowserContext> {
+  const ctx = await browser.newContext({ storageState: 'storage/Anonim.json' });
+  const page = await ctx.newPage();
+
+  const loginPage = new LoginPage(page);
+
+  const url = new URL(referralLink);
+  const registerUrl = `${url.origin}/auth/register${url.search}`;
+  await page.goto(registerUrl, { waitUntil: 'domcontentloaded' });
+
+  await loginPage.signup(email);
+
+  const mail = await mailpit.waitForLatestMessage({
+    to: email,
+    environment: envName(),
+    timeoutMs: 120_000,
+    pollIntervalMs: 1_500,
+  });
+
+  const combined = `${mail.text}\n${mail.html}`;
+  const authLink =
+    mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*\/auth[^\s"'<>]*)/, 1, 'i') ??
+    mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*sociala\.online[^\s"'<>]*)/, 1, 'i');
+
+  const code = mailpit.extractAuthCode6(combined);
+
+  if (authLink) {
+    await page.goto(authLink, { waitUntil: 'domcontentloaded' });
+  } else if (code) {
+    const codeInputs = page.locator('input[name*="code"], input[autocomplete="one-time-code"], input[inputmode="numeric"]');
+    const count = await codeInputs.count();
+
+    if (count >= 6) {
+      for (let i = 0; i < 6; i++) {
+        await codeInputs.nth(i).fill(code[i]);
+      }
+    } else if (count > 0) {
+      await codeInputs.first().fill(code);
+    }
+
+    const verifyButton = page.getByRole('button', { name: /verify|continue|next|confirm/i }).first();
+    if (await verifyButton.isVisible().catch(() => false)) {
+      await verifyButton.click();
+    }
+  } else {
+    throw new Error(`Signup email for ${email} does not contain auth link or 6-digit code`);
+  }
+
+  await page.waitForLoadState('networkidle');
+  await expect.soft(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 30_000 });
+
+  return ctx;
+}
+
+test.describe('Referrals section', () => {
+  test('Referral flow: create channel/post, invite users, verify summary/details', async ({ browser }) => {
+    test.setTimeout(15 * 60 * 1000);
+    const mu = new MultiUser(browser);
+    const sharedSteps = new SharedSteps();
+    const mailpit = new MailpitService();
+
+    await mu.add('Creator', { storageState: 'storage/Creator.json' });
+    await mu.add('Viewer', { storageState: 'storage/Viewer.json' });
+
+    let creatorChannelLink = '';
+    let creatorProfileLink = '';
+    let viewerProfileLink = '';
+
+    let referralsLink = '';
+    let invitedBefore = 0;
+    let earningsBefore = 0;
+
+    const referralUsers = [randomGmail('test'), randomGmail('test')];
+
+    await mu.as('Creator', 'Prepare creator profile with paid post', async (page) => {
+      const sideMenu = new SideMenu(page);
+
+      await sideMenu.open();
+
+      // Stable flow: create paid post in profile (already used in existing tests)
+      await sideMenu.openCreateNewPaidPostInProfile();
+      await sharedSteps.createNewPaidPost(page);
+
+      creatorProfileLink = `https://${envName()}.sociala.online/@creator`;
+      creatorChannelLink = creatorProfileLink;
+    });
+
+    await mu.as('Viewer', 'Open referrals, copy referral link, remember baseline + own profile link', async (page) => {
+      const sideMenu = new SideMenu(page);
+      const referralsPage = new ReferralsPage(page);
+      const userFeedPage = new UserFeedPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToReferral();
+      await referralsPage.expectLoaded();
+
+      invitedBefore = await referralsPage.getInvitedCount();
+      earningsBefore = await referralsPage.getTotalEarningsNumber();
+
+      referralsLink = await referralsPage.copyReferralLinkFromClipboard();
+      expect.soft(referralsLink).toContain('dk=');
+
+      // own profile link (viewer) for donation target
+      await page.goto(`https://${envName()}.sociala.online/`, { waitUntil: 'domcontentloaded' });
+      await page.waitForLoadState('networkidle');
+      await userFeedPage.copyProfileLinkButton.click();
+      viewerProfileLink = (await page.evaluate(() => navigator.clipboard.readText())).trim();
+    });
+
+    if (!creatorProfileLink) {
+      // fallback: derive from creator channel owner handle if possible
+      creatorProfileLink = creatorChannelLink;
+    }
+
+    // Step 5-9: repeat for 2 newly registered users
+    for (const email of referralUsers) {
+      const anonCtx = await completeSignupFromReferral(browser, referralsLink, email, mailpit);
+      const page = await anonCtx.newPage();
+
+      try {
+        // fund wallet for all 3 payments (paid post + 2 donations)
+        await sharedSteps.deposit(page, 80);
+
+        // buy creator paid post
+        await page.goto(creatorChannelLink, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle');
+        await purchasePaidPost(page);
+
+        // donate creator profile
+        await openAndDonateOnProfile(page, creatorProfileLink, 10);
+
+        // donate viewer profile
+        await openAndDonateOnProfile(page, viewerProfileLink, 10);
+      } finally {
+        await anonCtx.close();
+      }
+    }
+
+    await mu.as('Viewer', 'Refresh referrals and verify summary/details', async (page) => {
+      const sideMenu = new SideMenu(page);
+      const referralsPage = new ReferralsPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToReferral();
+      await referralsPage.expectLoaded();
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForLoadState('networkidle');
+
+      const invitedAfter = await referralsPage.getInvitedCount();
+      const earningsAfter = await referralsPage.getTotalEarningsNumber();
+
+      expect.soft(invitedAfter).toBeGreaterThanOrEqual(invitedBefore + 2);
+      expect.soft(earningsAfter).toBeGreaterThanOrEqual(earningsBefore);
+
+      // Summary list should contain detail rows/links
+      await expect.soft(referralsPage.page.locator('a[href*="/referrals/history?"]').first()).toBeVisible({ timeout: 10_000 });
+      const rows = await referralsPage.page.locator('a[href*="/referrals/history?"]').count();
+      expect.soft(rows).toBeGreaterThanOrEqual(2);
+
+      // Open detail page and validate content
+      await referralsPage.openDetailByIndex(0);
+      await referralsPage.expectDetailsPageLoaded();
+
+      const sourceDonate = referralsPage.page.getByText(/^Donate$/i).first();
+      await expect.soft(sourceDonate).toBeVisible({ timeout: 10_000 });
+
+      const detailEarned = await referralsPage.getDetailsEarnedValues();
+      expect.soft(detailEarned.length).toBeGreaterThan(0);
+    });
+
+    await mu.close();
+  });
+});
