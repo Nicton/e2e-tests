@@ -1,32 +1,89 @@
 import { test, expect } from "@playwright/test";
-import { ListOfChannelsPage } from "../pages/ListOfChannelsPage";
 import { SideMenu } from "../pages/components/SideMenu";
 import { MultiUser } from "../utils/MultiUser";
 import { SharedSteps } from "./shared-steps";
+import { ChannelPage } from "../pages/ChannelPage";
+import { MyChannelPage } from "../pages/MyChannelPage";
+import { ChannelDetailsPage } from "../pages/ChannelDetailsPage";
+import { ChannelsPage } from "../pages/ChannelsPage";
 
-test.skip("Joined channels: search and open channel", async ({ browser }) => {
-  test.skip(true, 'I have to think about pre- and post- steps');
-    const mu = new MultiUser(browser);
-    await mu.add("Creator", { storageState: "storage/Creator.json" });
-    await mu.as("Creator", "Open feed and create post", async (page) => {
+test("Create a new free private channel and verify request approval flow", async ({ browser }) => {
+  const mu = new MultiUser(browser);
+  await mu.add("Creator", { storageState: "storage/Creator.json" });
+  await mu.add("Viewer", { storageState: "storage/Viewer.json" });
 
-        const channels = new ListOfChannelsPage(page);
-        const sideMenu = new SideMenu(page);
+  let url = "";
 
-        await sideMenu.open();
+  await mu.as("Creator", "Create a new free private channel", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const channelPage = new ChannelPage(page);
+    const sharedSteps = new SharedSteps();
 
-        await sideMenu.goToChannels();
-        await channels.openJoinedChannels();
+    await sideMenu.open();
+    await sharedSteps.createNewFreeChannel(channelPage.page, "private");
 
-        await channels.search("Sociala");
-        const row = channels.channelRowByHandle("sociala.tech");
+    const myChannelPage = new MyChannelPage(page);
+    for (let i = 0; i < 4; i++) {
+      await myChannelPage.startNewPostLabel.click();
+      await sharedSteps.createNewFreePost(page);
+    }
 
-        await expect.soft(row.root).toBeVisible();
-        await expect.soft(await row.getFollowersCount()).toBeGreaterThan(0);
+    expect.soft(await channelPage.channelName.isVisible());
+    expect.soft(await channelPage.donateButtonInCard.isVisible());
+    expect.soft(await channelPage.lockIcon.isVisible());
+    expect.soft(await channelPage.startNewPostCard.isVisible());
 
-        await row.open();
-        await expect.soft(page).toHaveURL(/\/@sociala\.tech/);
-    });
+    await page.waitForTimeout(1000);
+    url = page.url();
 
-    await mu.close();
+    await channelPage.editChannelButton.click();
+
+    const channelDetailsPage = new ChannelDetailsPage(page);
+    await channelDetailsPage.channelDetailsTabLink.click();
+
+    expect.soft(await channelDetailsPage.subscriptionFreeTrial.isVisible());
+    expect.soft(await channelDetailsPage.deleteButton.isVisible());
+
+    const channelName = await channelDetailsPage.getChannelName();
+    expect.soft(channelName.length).toBeGreaterThan(0);
+    expect.soft((await channelDetailsPage.channelTypePaidText.textContent() ?? "").includes("free"));
+    expect.soft((await channelDetailsPage.channelTypePaidText.textContent() ?? "").includes("private"));
+  });
+
+  await mu.as("Viewer", "Request or subscribe to channel", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const channelPage = new ChannelPage(page);
+
+    await sideMenu.open();
+    await page.goto(url);
+    await sideMenu.closeSidebar();
+    await page.waitForLoadState();
+
+    expect.soft(await channelPage.donateButtonInCard.isVisible({ timeout: 3_000 }));
+    expect.soft(await channelPage.channelFollowButton.isVisible({ timeout: 3_000 }));
+    expect.soft(await channelPage.posts.isHidden());
+
+    await channelPage.channelFollowButton.click({ timeout: 5000 });
+    await channelPage.acceptChannelFollowRequestButton.click({ timeout: 1000 });
+
+    expect.soft(await channelPage.donateButtonInCard.isVisible());
+    expect.soft(await channelPage.channelFollowButton.isHidden());
+    expect.soft(await channelPage.posts.isHidden());
+  });
+
+  await mu.as("Viewer", "Check pending request on Pending tab", async (page) => {
+    const sideMenu = new SideMenu(page);
+
+    await sideMenu.open();
+    await sideMenu.closeSidebar();
+    await sideMenu.goToChannels();
+
+    const channelsPage = new ChannelsPage(page);
+    await channelsPage.pendingTabButton.click();
+    await page.waitForLoadState();
+
+    await expect.soft(channelsPage.pendingCounter).toHaveText('Pending 1');
+  });
+
+  await mu.close();
 });
