@@ -6,6 +6,8 @@ import { SideMenu } from '../pages/components/SideMenu';
 import { ChannelPage } from '../pages/ChannelPage';
 import { MyChannelPage } from '../pages/MyChannelPage';
 import { UserFeedPage } from '../pages/UserFeedPage';
+import { NewChannelModal } from '../pages/components/modals/NewChannelModal';
+import { CreateChannelPage } from '../pages/CreateChannelPage';
 import { DonationModal } from '../pages/components/modals/DonationModal';
 import { DonationSuccessModal } from '../pages/components/modals/DonationSuccessModal';
 import { LoginPage } from '../pages/LoginPage';
@@ -19,6 +21,11 @@ function randomGmail(prefix = 'test'): string {
 
 function envName(): string {
   return (process.env.ENVIRONMENT ?? 'delta').trim().toLowerCase();
+}
+
+function stepLog(step: string): void {
+  // eslint-disable-next-line no-console
+  console.log(`[referrals] ${step}`);
 }
 
 async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: number): Promise<void> {
@@ -130,20 +137,41 @@ test.describe('Referrals section', () => {
     const referralUsers = [randomGmail('test'), randomGmail('test')];
 
     await mu.as('Creator', 'Create free channel + paid post and copy channel link', async (page) => {
+      stepLog('Creator: start channel + paid post flow');
       const sideMenu = new SideMenu(page);
       const myChannelPage = new MyChannelPage(page);
+      const newChannelModal = new NewChannelModal(page);
+      const createChannelPage = new CreateChannelPage(page);
 
       await sideMenu.open();
 
-      // Step 1: free channel creation (retry once due flaky create menu)
-      try {
-        await sharedSteps.createNewFreeChannel(page, 'public');
-      } catch {
-        await sideMenu.open();
-        await sharedSteps.createNewFreeChannel(page, 'public');
+      // Step 1: free channel creation (fail-fast retries)
+      stepLog('Creator: creating free public channel');
+      let channelCreated = false;
+      for (let attempt = 1; attempt <= 3 && !channelCreated; attempt++) {
+        stepLog(`Creator: channel create attempt ${attempt}`);
+        try {
+          await sideMenu.openCreateNew('New channel');
+          await newChannelModal.chooseFree('public');
+          await newChannelModal.setDontShowAgain(false);
+          await newChannelModal.submitCreate();
+
+          await createChannelPage.fillChannelName(`referral_channel_${randomInt(1000, 9999)}`);
+          await createChannelPage.fillDescription('referral test channel');
+          await createChannelPage.fillNickname(`referral.nick.${randomInt(10000, 99999)}`);
+          await createChannelPage.addCategories('Business', 'Coaching', 'AI & Machine Learning');
+          await createChannelPage.submit();
+          channelCreated = true;
+        } catch (e) {
+          stepLog(`Creator: attempt ${attempt} failed: ${String(e)}`);
+          await sideMenu.open();
+        }
       }
 
+      expect.soft(channelCreated, 'Channel should be created').toBeTruthy();
+
       // Step 1 cont.: paid post in that channel
+      stepLog('Creator: creating paid post in channel');
       await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: 20_000 });
       await myChannelPage.startNewPostLabel.click();
       await sharedSteps.createNewPaidPost(page);
@@ -158,6 +186,7 @@ test.describe('Referrals section', () => {
     });
 
     await mu.as('Viewer', 'Open referrals, copy referral link, remember baseline + own profile link', async (page) => {
+      stepLog('Viewer: opening referrals and saving baseline');
       const sideMenu = new SideMenu(page);
       const referralsPage = new ReferralsPage(page);
 
@@ -182,28 +211,35 @@ test.describe('Referrals section', () => {
 
     // Step 5-9: repeat for 2 newly registered users
     for (const email of referralUsers) {
+      stepLog(`Referral user: signup start for ${email}`);
       const anonCtx = await completeSignupFromReferral(browser, referralsLink, email, mailpit);
       const page = await anonCtx.newPage();
 
       try {
+        stepLog(`Referral user: deposit for ${email}`);
         // fund wallet for all 3 payments (paid post + 2 donations)
         await sharedSteps.deposit(page, 80);
 
+        stepLog(`Referral user: buying paid post for ${email}`);
         // buy creator paid post
         await page.goto(creatorChannelLink, { waitUntil: 'domcontentloaded' });
         await purchasePaidPost(page);
 
+        stepLog(`Referral user: donate creator for ${email}`);
         // donate creator profile
         await openAndDonateOnProfile(page, creatorProfileLink, 10);
 
+        stepLog(`Referral user: donate viewer for ${email}`);
         // donate viewer profile
         await openAndDonateOnProfile(page, viewerProfileLink, 10);
       } finally {
         await anonCtx.close();
+        stepLog(`Referral user: completed ${email}`);
       }
     }
 
     await mu.as('Viewer', 'Refresh referrals and verify summary/details', async (page) => {
+      stepLog('Viewer: validating referrals summary and details');
       const sideMenu = new SideMenu(page);
       const referralsPage = new ReferralsPage(page);
 
