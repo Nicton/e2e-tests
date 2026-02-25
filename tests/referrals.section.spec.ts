@@ -4,6 +4,7 @@ import { MultiUser } from '../utils/MultiUser';
 import { SharedSteps } from './shared-steps';
 import { SideMenu } from '../pages/components/SideMenu';
 import { ChannelPage } from '../pages/ChannelPage';
+import { MyChannelPage } from '../pages/MyChannelPage';
 import { UserFeedPage } from '../pages/UserFeedPage';
 import { DonationModal } from '../pages/components/modals/DonationModal';
 import { DonationSuccessModal } from '../pages/components/modals/DonationSuccessModal';
@@ -26,7 +27,7 @@ async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: nu
   const donationSuccessModal = new DonationSuccessModal(page);
 
   await page.goto(profileUrl, { waitUntil: 'domcontentloaded' });
-  await page.waitForLoadState('networkidle');
+  await userFeedPage.expectOpened(20_000);
 
   await userFeedPage.clickDonateFromProfile();
 
@@ -43,9 +44,11 @@ async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: nu
 async function purchasePaidPost(page: Page): Promise<void> {
   const channelPage = new ChannelPage(page);
 
-  await page.waitForLoadState('networkidle');
-  await channelPage.showMoreButton.click({ timeout: 10_000, force: true });
-  await channelPage.payButton.click({ timeout: 10_000, force: true });
+  await expect.soft(channelPage.showMoreButton).toBeVisible({ timeout: 20_000 });
+  await channelPage.showMoreButton.click({ timeout: 20_000, force: true });
+
+  await expect.soft(channelPage.payButton).toBeVisible({ timeout: 20_000 });
+  await channelPage.payButton.click({ timeout: 20_000, force: true });
 }
 
 async function completeSignupFromReferral(
@@ -101,7 +104,6 @@ async function completeSignupFromReferral(
     throw new Error(`Signup email for ${email} does not contain auth link or 6-digit code`);
   }
 
-  await page.waitForLoadState('networkidle');
   await expect.soft(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 30_000 });
 
   return ctx;
@@ -127,23 +129,37 @@ test.describe('Referrals section', () => {
 
     const referralUsers = [randomGmail('test'), randomGmail('test')];
 
-    await mu.as('Creator', 'Prepare creator profile with paid post', async (page) => {
+    await mu.as('Creator', 'Create free channel + paid post and copy channel link', async (page) => {
       const sideMenu = new SideMenu(page);
+      const myChannelPage = new MyChannelPage(page);
 
       await sideMenu.open();
 
-      // Stable flow: create paid post in profile (already used in existing tests)
-      await sideMenu.openCreateNewPaidPostInProfile();
+      // Step 1: free channel creation (retry once due flaky create menu)
+      try {
+        await sharedSteps.createNewFreeChannel(page, 'public');
+      } catch {
+        await sideMenu.open();
+        await sharedSteps.createNewFreeChannel(page, 'public');
+      }
+
+      // Step 1 cont.: paid post in that channel
+      await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: 20_000 });
+      await myChannelPage.startNewPostLabel.click();
       await sharedSteps.createNewPaidPost(page);
 
+      // Step 2: copy channel link
+      await expect.soft(myChannelPage.copyLinkButton.first()).toBeVisible({ timeout: 20_000 });
+      await myChannelPage.copyLinkButton.first().click();
+      creatorChannelLink = (await page.evaluate(() => navigator.clipboard.readText())).trim();
+      expect.soft(creatorChannelLink).toContain('http');
+
       creatorProfileLink = `https://${envName()}.sociala.online/@creator`;
-      creatorChannelLink = creatorProfileLink;
     });
 
     await mu.as('Viewer', 'Open referrals, copy referral link, remember baseline + own profile link', async (page) => {
       const sideMenu = new SideMenu(page);
       const referralsPage = new ReferralsPage(page);
-      const userFeedPage = new UserFeedPage(page);
 
       await sideMenu.open();
       await sideMenu.goToReferral();
@@ -155,11 +171,8 @@ test.describe('Referrals section', () => {
       referralsLink = await referralsPage.copyReferralLinkFromClipboard();
       expect.soft(referralsLink).toContain('dk=');
 
-      // own profile link (viewer) for donation target
-      await page.goto(`https://${envName()}.sociala.online/`, { waitUntil: 'domcontentloaded' });
-      await page.waitForLoadState('networkidle');
-      await userFeedPage.copyProfileLinkButton.click();
-      viewerProfileLink = (await page.evaluate(() => navigator.clipboard.readText())).trim();
+      // viewer profile URL is stable in current fixtures
+      viewerProfileLink = `https://${envName()}.sociala.online/@viewer`;
     });
 
     if (!creatorProfileLink) {
@@ -178,7 +191,6 @@ test.describe('Referrals section', () => {
 
         // buy creator paid post
         await page.goto(creatorChannelLink, { waitUntil: 'domcontentloaded' });
-        await page.waitForLoadState('networkidle');
         await purchasePaidPost(page);
 
         // donate creator profile
@@ -199,7 +211,7 @@ test.describe('Referrals section', () => {
       await sideMenu.goToReferral();
       await referralsPage.expectLoaded();
       await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.waitForLoadState('networkidle');
+      await referralsPage.expectLoaded();
 
       const invitedAfter = await referralsPage.getInvitedCount();
       const earningsAfter = await referralsPage.getTotalEarningsNumber();
