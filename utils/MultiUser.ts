@@ -21,9 +21,14 @@ export class MultiUser {
             storageState: options.storageState,
         });
 
-        await context.grantPermissions(["clipboard-read", "clipboard-write"], {
-            origin: `https://${process.env.ENVIRONMENT}.sociala.online`,
-        });
+        const origin = `https://${process.env.ENVIRONMENT}.sociala.online`;
+        try {
+            await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+        } catch (error) {
+            // Firefox/WebKit may not support clipboard permissions in all environments.
+            // Visual runs should not fail because of optional clipboard access.
+            console.warn(`[MultiUser] clipboard permissions are not supported for this browser/context: ${String(error)}`);
+        }
 
         const page = await context.newPage();
 
@@ -35,19 +40,19 @@ export class MultiUser {
         this.contexts.set(name, context);
         this.pages.set(name, page);
 
-        const raw = await fs.readFile(options.storageState ?? '', "utf-8");
-        const state = JSON.parse(raw);
-
-        const origin = `https://${process.env.ENVIRONMENT}.sociala.online`;
-        const originEntry = state.origins.find((o: { origin: string; }) => o.origin === origin);
-
         this.userIds.set(name, "");
-        if (originEntry) {
-            const lsEntry = originEntry.localStorage.find((i: { name: string; }) => i.name === "sociala_session_state");
-            if (lsEntry) {
-                const sessionState = JSON.parse(lsEntry.value) as { userId?: string };
-                if (sessionState.userId) {
-                    this.userIds.set(name, sessionState.userId);
+        if (options.storageState) {
+            const raw = await fs.readFile(options.storageState, "utf-8");
+            const state = JSON.parse(raw);
+
+            const originEntry = state.origins.find((o: { origin: string; }) => o.origin === origin);
+            if (originEntry) {
+                const lsEntry = originEntry.localStorage.find((i: { name: string; }) => i.name === "sociala_session_state");
+                if (lsEntry) {
+                    const sessionState = JSON.parse(lsEntry.value) as { userId?: string };
+                    if (sessionState.userId) {
+                        this.userIds.set(name, sessionState.userId);
+                    }
                 }
             }
         }
