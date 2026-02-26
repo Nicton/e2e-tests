@@ -6,6 +6,7 @@
 
 - Один сквозной тест `tests/pixel-perfect.visual.spec.ts`.
 - Маршрут: `home -> channels -> my channels -> create channel`.
+- Переходы сделаны по **прямым URL** (без использования бокового меню).
 - На каждом экране делается full-page скрин и сравнение с эталоном.
 - Порог отклонения: `5%` (`maxDiffPixelRatio = 0.05`).
 - Проверки soft: тест продолжает делать следующие скрины даже при отличиях.
@@ -63,6 +64,12 @@ VISUAL_WORKERS=1
 
 # Кастомный порог (по умолчанию 0.05 = 5%)
 VISUAL_MAX_DIFF_RATIO=0.05
+
+# Ограничения высоты viewport
+VISUAL_SMALL_SCREEN_MAX_WIDTH=590
+VISUAL_SMALL_SCREEN_MAX_HEIGHT=900
+VISUAL_MIN_HEIGHT=320
+VISUAL_MAX_HEIGHT=1600
 ```
 
 ## Где лежат артефакты
