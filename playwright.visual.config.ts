@@ -172,26 +172,26 @@ if (explicitConfigs.length > 0) {
     });
   }
 } else {
-  for (const browserName of requestedBrowsers) {
-    for (const deviceKind of requestedDevices) {
-      for (const width of requestedWidths) {
-        const viewport = viewportFor(deviceKind, width);
-        const name = `visual:${browserName}:${deviceKind}:${width}`;
-        projects.push({
-          name,
-          testMatch: /.*\.visual\.spec\.ts/,
-          dependencies: ['setup'],
-          use: {
-            ...deviceProfile(deviceKind),
-            browserName,
-            baseURL,
-            viewport,
-            ignoreHTTPSErrors: true,
-          },
-        });
-      }
+for (const browserName of requestedBrowsers) {
+  for (const deviceKind of requestedDevices) {
+    for (const width of requestedWidths) {
+      const viewport = viewportFor(deviceKind, width);
+      const name = `visual:${browserName}:${deviceKind}:${width}`;
+      projects.push({
+        name,
+        testMatch: /.*\.visual\.spec\.ts/,
+        dependencies: ['setup'],
+        use: {
+          ...deviceProfile(deviceKind),
+          browserName,
+          baseURL,
+          viewport,
+          ignoreHTTPSErrors: true,
+        },
+      });
     }
   }
+}
 }
 
 const config: PlaywrightTestConfig = defineConfig({
