@@ -142,52 +142,23 @@ test.describe('Referrals section', () => {
       const sideMenu = new SideMenu(page);
       const myChannelPage = new MyChannelPage(page);
       const createChannelPage = new CreateChannelPage(page);
+      const sharedSteps = new SharedSteps();
 
       await sideMenu.open();
-      await page.goto(`https://${envName()}.sociala.online/channel`, { waitUntil: 'domcontentloaded' });
 
       // Step 1: free channel creation (fail-fast retries)
       stepLog('Creator: creating free public channel');
       let channelCreated = false;
       for (let attempt = 1; attempt <= 3 && !channelCreated; attempt++) {
         stepLog(`Creator: channel create attempt ${attempt}`);
-        try {
-          await expect.soft(sideMenu.createButton).toBeVisible({ timeout: WAIT_MS });
-          await sideMenu.createButton.click();
-
-          const newChannelOption = page.getByText('New channel', { exact: true }).first();
-          await expect.soft(newChannelOption).toBeVisible({ timeout: WAIT_MS });
-          await newChannelOption.click();
-
-          const newChannelTitle = page.getByRole('heading', { name: /^New channel$/i }).first();
-          await expect.soft(newChannelTitle).toBeVisible({ timeout: WAIT_MS });
-
-          const freeToggle = page.locator('//input[@id="free"]/..').first();
-          await expect.soft(freeToggle).toBeVisible({ timeout: WAIT_MS });
-          await freeToggle.click();
-
-          const publicRadio = page.locator('//span[normalize-space(.)="Public"]').first();
-          await expect.soft(publicRadio).toBeVisible({ timeout: WAIT_MS });
-          await publicRadio.click();
-
-          const createBtn = page.getByRole('button', { name: /^Create$/ }).first();
-          await expect.soft(createBtn).toBeEnabled({ timeout: WAIT_MS });
-          await createBtn.click();
-
-          await createChannelPage.fillChannelName(`referral_channel_${randomInt(1000, 9999)}`);
-          await createChannelPage.fillDescription('referral test channel');
-          await createChannelPage.fillNickname(`referral.nick.${randomInt(10000, 99999)}`);
-          await createChannelPage.addCategories('Business', 'Coaching', 'AI & Machine Learning');
-          await createChannelPage.submit();
-          channelCreated = true;
-        } catch (e) {
-          stepLog(`Creator: attempt ${attempt} failed: ${String(e)}`);
-          await page.screenshot({ path: `test-results/referrals-create-attempt-${attempt}.png`, fullPage: true });
-          await page.goto(`https://${envName()}.sociala.online/channel`, { waitUntil: 'domcontentloaded' });
-        }
+        await sharedSteps.createNewFreeChannel(page, 'public');
       }
 
-      expect.soft(channelCreated, 'Channel should be created').toBeTruthy();
+      // Step 0 cont.: intro post in that channel
+      stepLog('Creator: creating intro post in channel');
+      await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
+      await myChannelPage.startNewPostLabel.click();
+      await sharedSteps.createIntroPost(page);
 
       // Step 1 cont.: paid post in that channel
       stepLog('Creator: creating paid post in channel');
@@ -201,7 +172,7 @@ test.describe('Referrals section', () => {
       creatorChannelLink = (await page.evaluate(() => navigator.clipboard.readText())).trim();
       expect.soft(creatorChannelLink).toContain('http');
 
-      creatorProfileLink = `https://${envName()}.sociala.online/@creator`;
+      creatorProfileLink = page.url();
     });
 
     await mu.as('Viewer', 'Open referrals, copy referral link, remember baseline + own profile link', async (page) => {
