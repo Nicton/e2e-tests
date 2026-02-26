@@ -18,7 +18,7 @@
     "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
     "report:visual": "playwright show-report playwright-report-visual",
     "test:visual:run": "bash scripts/run-openclaw-visual.sh",
-    "test:visual:custom": "bash scripts/run-openclaw-visual.sh \"$VISUAL_CONFIGS_INPUT\""
+    "test:visual:custom": "bash scripts/run-openclaw-visual.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

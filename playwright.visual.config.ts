@@ -57,8 +57,20 @@ type ExplicitVisualConfig = {
   viewport: { width: number; height: number };
 };
 
+function resolveEnvTokens(raw: string): string {
+  let out = raw;
+
+  // ${VAR}
+  out = out.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_m, name) => process.env[name] ?? '');
+  // $VAR
+  out = out.replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, (_m, name) => process.env[name] ?? '');
+  return out;
+}
+
 function parseExplicitConfigs(raw: string | undefined): ExplicitVisualConfig[] {
   if (!raw?.trim()) return [];
+  const resolved = resolveEnvTokens(raw).trim();
+  if (!resolved) return [];
 
   const normalizeBrowser = (v: string): 'chromium' | 'firefox' | 'webkit' => {
     const b = v.trim().toLowerCase();
@@ -79,10 +91,10 @@ function parseExplicitConfigs(raw: string | undefined): ExplicitVisualConfig[] {
   // Supports both:
   // 1) "(chrome,320x320,desktop),(firefox,1920x1080,desktop)"
   // 2) "chrome:320x320:desktop;firefox:1920x1080:desktop"
-  const tupleMatches = [...raw.matchAll(/\(\s*([^,]+?)\s*,\s*(\d+)\s*[x*]\s*(\d+)\s*,\s*([^\)]+?)\s*\)/gi)];
+  const tupleMatches = [...resolved.matchAll(/\(\s*([^,]+?)\s*,\s*(\d+)\s*[x*]\s*(\d+)\s*,\s*([^\)]+?)\s*\)/gi)];
   const chunks = tupleMatches.length
     ? tupleMatches.map((m) => [m[1], m[2], m[3], m[4]])
-    : raw
+    : resolved
         .split(';')
         .map((s) => s.trim())
         .filter(Boolean)
