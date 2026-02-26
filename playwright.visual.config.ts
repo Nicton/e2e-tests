@@ -114,15 +114,33 @@ function parseExplicitConfigs(raw: string | undefined): ExplicitVisualConfig[] {
     return {
       browserName: normalizeBrowser(browser),
       deviceKind: normalizeDevice(device),
-      viewport: { width, height },
+      viewport: applyHeightLimits({ width, height }),
     };
   });
 }
 
+const smallScreenWidthThreshold = Number(process.env.VISUAL_SMALL_SCREEN_MAX_WIDTH || 590);
+const smallScreenMaxHeight = Number(process.env.VISUAL_SMALL_SCREEN_MAX_HEIGHT || 900);
+const globalMinHeight = Number(process.env.VISUAL_MIN_HEIGHT || 320);
+const globalMaxHeight = Number(process.env.VISUAL_MAX_HEIGHT || 1600);
+
+function applyHeightLimits(viewport: { width: number; height: number }) {
+  let height = viewport.height;
+
+  if (viewport.width <= smallScreenWidthThreshold) {
+    height = Math.min(height, smallScreenMaxHeight);
+  }
+
+  height = Math.max(height, globalMinHeight);
+  height = Math.min(height, globalMaxHeight);
+
+  return { width: viewport.width, height };
+}
+
 function viewportFor(deviceKind: string, width: number) {
-  if (deviceKind === 'mobile') return { width, height: Math.round(width * 2.05) };
-  if (deviceKind === 'tablet') return { width, height: Math.round(width * 1.35) };
-  return { width, height: Math.round(width * 0.75) };
+  if (deviceKind === 'mobile') return applyHeightLimits({ width, height: Math.round(width * 2.05) });
+  if (deviceKind === 'tablet') return applyHeightLimits({ width, height: Math.round(width * 1.35) });
+  return applyHeightLimits({ width, height: Math.round(width * 0.75) });
 }
 
 function deviceProfile(deviceKind: string) {

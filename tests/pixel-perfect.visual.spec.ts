@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { MultiUser } from '../utils/MultiUser';
-import { SideMenu } from '../pages/components/SideMenu';
 import { ChannelsPage } from '../pages/ChannelsPage';
 import { CreateChannelPage } from '../pages/CreateChannelPage';
 
@@ -19,18 +18,17 @@ test.describe('Pixel perfect visual journey', () => {
     await mu.add('Creator', { storageState: 'storage/Creator.json' });
 
     await mu.as('Creator', 'Visual route', async (page) => {
-      const sideMenu = new SideMenu(page);
       const channelsPage = new ChannelsPage(page);
       const createChannelPage = new CreateChannelPage(page);
+      const origin = `https://${process.env.ENVIRONMENT}.sociala.online`;
 
-      await test.step('Open app root', async () => {
-        await sideMenu.open();
-        await sideMenu.closeSidebar();
+      await test.step('Open app root by direct URL', async () => {
+        await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
         await captureStep(page, `01-home.png`);
       });
 
-      await test.step('Open channels page', async () => {
-        await sideMenu.goToChannels();
+      await test.step('Open channels page by direct URL', async () => {
+        await page.goto(`${origin}/channel?dk=yf`, { waitUntil: 'domcontentloaded' });
         await expect.soft(channelsPage.createChannelButton).toBeVisible({ timeout: 15_000 });
         await captureStep(page, `02-channels.png`);
       });
