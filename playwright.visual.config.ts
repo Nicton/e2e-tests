@@ -1,4 +1,4 @@
-import { defineConfig, devices, type PlaywrightTestConfig, type Project } from '@playwright/test';
+import { defineConfig, type PlaywrightTestConfig, type Project } from '@playwright/test';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
@@ -122,7 +122,7 @@ function parseExplicitConfigs(raw: string | undefined): ExplicitVisualConfig[] {
 const smallScreenWidthThreshold = Number(process.env.VISUAL_SMALL_SCREEN_MAX_WIDTH || 590);
 const smallScreenMaxHeight = Number(process.env.VISUAL_SMALL_SCREEN_MAX_HEIGHT || 900);
 const globalMinHeight = Number(process.env.VISUAL_MIN_HEIGHT || 320);
-const globalMaxHeight = Number(process.env.VISUAL_MAX_HEIGHT || 1600);
+const globalMaxHeight = Number(process.env.VISUAL_MAX_HEIGHT || 1080);
 
 function applyHeightLimits(viewport: { width: number; height: number }) {
   let height = viewport.height;
@@ -145,12 +145,12 @@ function viewportFor(deviceKind: string, width: number) {
 
 function deviceProfile(deviceKind: string) {
   if (deviceKind === 'mobile') {
-    return { ...devices['iPhone 13'], isMobile: true, hasTouch: true };
+    return { isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
   }
   if (deviceKind === 'tablet') {
-    return { ...devices['iPad (gen 7)'], isMobile: false, hasTouch: true };
+    return { isMobile: false, hasTouch: true, deviceScaleFactor: 2 };
   }
-  return { ...devices['Desktop Chrome'], isMobile: false, hasTouch: false };
+  return { isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
 }
 
 const explicitConfigs = parseExplicitConfigs(process.env.VISUAL_CONFIGS);
