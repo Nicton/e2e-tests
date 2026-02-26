@@ -51,6 +51,62 @@ const requestedWidths = (process.env.VISUAL_WIDTHS || '1920,1600,1440,1280,1100,
   .map((x) => Number(x.trim()))
   .filter((n) => Number.isFinite(n) && n >= 320);
 
+type ExplicitVisualConfig = {
+  browserName: 'chromium' | 'firefox' | 'webkit';
+  deviceKind: 'desktop' | 'mobile' | 'tablet';
+  viewport: { width: number; height: number };
+};
+
+function parseExplicitConfigs(raw: string | undefined): ExplicitVisualConfig[] {
+  if (!raw?.trim()) return [];
+
+  const normalizeBrowser = (v: string): 'chromium' | 'firefox' | 'webkit' => {
+    const b = v.trim().toLowerCase();
+    if (b === 'chrome' || b === 'chromium') return 'chromium';
+    if (b === 'firefox' || b === 'ff') return 'firefox';
+    if (b === 'safari' || b === 'webkit') return 'webkit';
+    throw new Error(`Unsupported browser in VISUAL_CONFIGS: ${v}`);
+  };
+
+  const normalizeDevice = (v: string): 'desktop' | 'mobile' | 'tablet' => {
+    const d = v.trim().toLowerCase();
+    if (d === 'desktop' || d === 'pc') return 'desktop';
+    if (d === 'mobile' || d === 'phone') return 'mobile';
+    if (d === 'tablet' || d === 'ipad') return 'tablet';
+    throw new Error(`Unsupported device in VISUAL_CONFIGS: ${v}`);
+  };
+
+  // Supports both:
+  // 1) "(chrome,320x320,desktop),(firefox,1920x1080,desktop)"
+  // 2) "chrome:320x320:desktop;firefox:1920x1080:desktop"
+  const tupleMatches = [...raw.matchAll(/\(\s*([^,]+?)\s*,\s*(\d+)\s*[x*]\s*(\d+)\s*,\s*([^\)]+?)\s*\)/gi)];
+  const chunks = tupleMatches.length
+    ? tupleMatches.map((m) => [m[1], m[2], m[3], m[4]])
+    : raw
+        .split(';')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => {
+          const [browser, size, device] = s.split(':').map((x) => x.trim());
+          const [w, h] = (size || '').toLowerCase().split('x');
+          return [browser, w, h, device];
+        });
+
+  return chunks.map(([browser, w, h, device]) => {
+    const width = Number(w);
+    const height = Number(h);
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width < 320 || height < 320) {
+      throw new Error(`Invalid viewport in VISUAL_CONFIGS: ${browser}, ${w}x${h}, ${device}`);
+    }
+
+    return {
+      browserName: normalizeBrowser(browser),
+      deviceKind: normalizeDevice(device),
+      viewport: { width, height },
+    };
+  });
+}
+
 function viewportFor(deviceKind: string, width: number) {
   if (deviceKind === 'mobile') return { width, height: Math.round(width * 2.05) };
   if (deviceKind === 'tablet') return { width, height: Math.round(width * 1.35) };
@@ -67,24 +123,43 @@ function deviceProfile(deviceKind: string) {
   return { ...devices['Desktop Chrome'], isMobile: false, hasTouch: false };
 }
 
+const explicitConfigs = parseExplicitConfigs(process.env.VISUAL_CONFIGS);
+
 const projects: Project[] = [];
-for (const browserName of requestedBrowsers) {
-  for (const deviceKind of requestedDevices) {
-    for (const width of requestedWidths) {
-      const viewport = viewportFor(deviceKind, width);
-      const name = `visual:${browserName}:${deviceKind}:${width}`;
-      projects.push({
-        name,
-        testMatch: /.*\.visual\.spec\.ts/,
-        dependencies: ['setup'],
-        use: {
-          ...deviceProfile(deviceKind),
-          browserName,
-          baseURL,
-          viewport,
-          ignoreHTTPSErrors: true,
-        },
-      });
+if (explicitConfigs.length > 0) {
+  for (const cfg of explicitConfigs) {
+    projects.push({
+      name: `visual:${cfg.browserName}:${cfg.deviceKind}:${cfg.viewport.width}x${cfg.viewport.height}`,
+      testMatch: /.*\.visual\.spec\.ts/,
+      dependencies: ['setup'],
+      use: {
+        ...deviceProfile(cfg.deviceKind),
+        browserName: cfg.browserName,
+        baseURL,
+        viewport: cfg.viewport,
+        ignoreHTTPSErrors: true,
+      },
+    });
+  }
+} else {
+  for (const browserName of requestedBrowsers) {
+    for (const deviceKind of requestedDevices) {
+      for (const width of requestedWidths) {
+        const viewport = viewportFor(deviceKind, width);
+        const name = `visual:${browserName}:${deviceKind}:${width}`;
+        projects.push({
+          name,
+          testMatch: /.*\.visual\.spec\.ts/,
+          dependencies: ['setup'],
+          use: {
+            ...deviceProfile(deviceKind),
+            browserName,
+            baseURL,
+            viewport,
+            ignoreHTTPSErrors: true,
+          },
+        });
+      }
     }
   }
 }
@@ -107,6 +182,7 @@ const config: PlaywrightTestConfig = defineConfig({
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report-visual' }],
     ['junit', { outputFile: 'test-results/junit-visual.xml' }],
+    ['json', { outputFile: 'test-results/visual-results.json' }],
   ],
   use: {
     screenshot: 'off',
