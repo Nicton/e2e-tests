@@ -22,12 +22,18 @@ export class MultiUser {
         });
 
         const origin = `https://${process.env.ENVIRONMENT}.sociala.online`;
-        try {
+        const browserName = this.browser.browserType().name();
+
+        // Clipboard permissions differ across engines.
+        // Avoid noisy warnings/failures on Firefox/WebKit in visual runs.
+        if (browserName === 'chromium') {
             await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
-        } catch (error) {
-            // Firefox/WebKit may not support clipboard permissions in all environments.
-            // Visual runs should not fail because of optional clipboard access.
-            console.warn(`[MultiUser] clipboard permissions are not supported for this browser/context: ${String(error)}`);
+        } else if (browserName === 'firefox') {
+            try {
+                await context.grantPermissions(["clipboard-write"], { origin });
+            } catch {
+                // optional for tests that don't depend on clipboard
+            }
         }
 
         const page = await context.newPage();
