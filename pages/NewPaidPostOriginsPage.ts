@@ -76,8 +76,8 @@ export class NewPaidPostOriginsPage {
    * In provided DOM it's the first origin item with name "My profile"
    */
   async chooseMyProfile() {
-    await this.page.locator('* a[href*="/post/form?"] img').first().click({ trial: true, timeout: 5000 });
-    await this.page.locator('* a[href*="/post/form?"] img').first().click({ trial: false, timeout: 5000 });
+    await this.page.locator('* a[href="/post/form"]').first().click({ trial: true, timeout: 5000 });
+    await this.page.locator('* a[href="/post/form"]').first().click({ trial: false, timeout: 5000 });
     
   }
 
