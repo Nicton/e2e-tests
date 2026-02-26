@@ -6,7 +6,6 @@ import { SideMenu } from '../pages/components/SideMenu';
 import { ChannelPage } from '../pages/ChannelPage';
 import { MyChannelPage } from '../pages/MyChannelPage';
 import { UserFeedPage } from '../pages/UserFeedPage';
-import { NewChannelModal } from '../pages/components/modals/NewChannelModal';
 import { CreateChannelPage } from '../pages/CreateChannelPage';
 import { DonationModal } from '../pages/components/modals/DonationModal';
 import { DonationSuccessModal } from '../pages/components/modals/DonationSuccessModal';
@@ -23,6 +22,8 @@ function envName(): string {
   return (process.env.ENVIRONMENT ?? 'delta').trim().toLowerCase();
 }
 
+const WAIT_MS = 10_000;
+
 function stepLog(step: string): void {
   // eslint-disable-next-line no-console
   console.log(`[referrals] ${step}`);
@@ -34,7 +35,7 @@ async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: nu
   const donationSuccessModal = new DonationSuccessModal(page);
 
   await page.goto(profileUrl, { waitUntil: 'domcontentloaded' });
-  await userFeedPage.expectOpened(20_000);
+  await userFeedPage.expectOpened(WAIT_MS);
 
   await userFeedPage.clickDonateFromProfile();
 
@@ -51,11 +52,11 @@ async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: nu
 async function purchasePaidPost(page: Page): Promise<void> {
   const channelPage = new ChannelPage(page);
 
-  await expect.soft(channelPage.showMoreButton).toBeVisible({ timeout: 20_000 });
-  await channelPage.showMoreButton.click({ timeout: 20_000, force: true });
+  await expect.soft(channelPage.showMoreButton).toBeVisible({ timeout: WAIT_MS });
+  await channelPage.showMoreButton.click({ timeout: WAIT_MS, force: true });
 
-  await expect.soft(channelPage.payButton).toBeVisible({ timeout: 20_000 });
-  await channelPage.payButton.click({ timeout: 20_000, force: true });
+  await expect.soft(channelPage.payButton).toBeVisible({ timeout: WAIT_MS });
+  await channelPage.payButton.click({ timeout: WAIT_MS, force: true });
 }
 
 async function completeSignupFromReferral(
@@ -78,7 +79,7 @@ async function completeSignupFromReferral(
   const mail = await mailpit.waitForLatestMessage({
     to: email,
     environment: envName(),
-    timeoutMs: 120_000,
+    timeoutMs: 60_000,
     pollIntervalMs: 1_500,
   });
 
@@ -111,14 +112,14 @@ async function completeSignupFromReferral(
     throw new Error(`Signup email for ${email} does not contain auth link or 6-digit code`);
   }
 
-  await expect.soft(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 30_000 });
+  await expect.soft(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: WAIT_MS });
 
   return ctx;
 }
 
 test.describe('Referrals section', () => {
   test('Referral flow: create channel/post, invite users, verify summary/details', async ({ browser }) => {
-    test.setTimeout(15 * 60 * 1000);
+    test.setTimeout(5 * 60 * 1000);
     const mu = new MultiUser(browser);
     const sharedSteps = new SharedSteps();
     const mailpit = new MailpitService();
@@ -140,10 +141,10 @@ test.describe('Referrals section', () => {
       stepLog('Creator: start channel + paid post flow');
       const sideMenu = new SideMenu(page);
       const myChannelPage = new MyChannelPage(page);
-      const newChannelModal = new NewChannelModal(page);
       const createChannelPage = new CreateChannelPage(page);
 
       await sideMenu.open();
+      await page.goto(`https://${envName()}.sociala.online/channel`, { waitUntil: 'domcontentloaded' });
 
       // Step 1: free channel creation (fail-fast retries)
       stepLog('Creator: creating free public channel');
@@ -151,10 +152,27 @@ test.describe('Referrals section', () => {
       for (let attempt = 1; attempt <= 3 && !channelCreated; attempt++) {
         stepLog(`Creator: channel create attempt ${attempt}`);
         try {
-          await sideMenu.openCreateNew('New channel');
-          await newChannelModal.chooseFree('public');
-          await newChannelModal.setDontShowAgain(false);
-          await newChannelModal.submitCreate();
+          await expect.soft(sideMenu.createButton).toBeVisible({ timeout: WAIT_MS });
+          await sideMenu.createButton.click();
+
+          const newChannelOption = page.getByText('New channel', { exact: true }).first();
+          await expect.soft(newChannelOption).toBeVisible({ timeout: WAIT_MS });
+          await newChannelOption.click();
+
+          const newChannelTitle = page.getByRole('heading', { name: /^New channel$/i }).first();
+          await expect.soft(newChannelTitle).toBeVisible({ timeout: WAIT_MS });
+
+          const freeToggle = page.locator('//input[@id="free"]/..').first();
+          await expect.soft(freeToggle).toBeVisible({ timeout: WAIT_MS });
+          await freeToggle.click();
+
+          const publicRadio = page.locator('//span[normalize-space(.)="Public"]').first();
+          await expect.soft(publicRadio).toBeVisible({ timeout: WAIT_MS });
+          await publicRadio.click();
+
+          const createBtn = page.getByRole('button', { name: /^Create$/ }).first();
+          await expect.soft(createBtn).toBeEnabled({ timeout: WAIT_MS });
+          await createBtn.click();
 
           await createChannelPage.fillChannelName(`referral_channel_${randomInt(1000, 9999)}`);
           await createChannelPage.fillDescription('referral test channel');
@@ -164,7 +182,8 @@ test.describe('Referrals section', () => {
           channelCreated = true;
         } catch (e) {
           stepLog(`Creator: attempt ${attempt} failed: ${String(e)}`);
-          await sideMenu.open();
+          await page.screenshot({ path: `test-results/referrals-create-attempt-${attempt}.png`, fullPage: true });
+          await page.goto(`https://${envName()}.sociala.online/channel`, { waitUntil: 'domcontentloaded' });
         }
       }
 
@@ -172,12 +191,12 @@ test.describe('Referrals section', () => {
 
       // Step 1 cont.: paid post in that channel
       stepLog('Creator: creating paid post in channel');
-      await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: 20_000 });
+      await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
       await myChannelPage.startNewPostLabel.click();
       await sharedSteps.createNewPaidPost(page);
 
       // Step 2: copy channel link
-      await expect.soft(myChannelPage.copyLinkButton.first()).toBeVisible({ timeout: 20_000 });
+      await expect.soft(myChannelPage.copyLinkButton.first()).toBeVisible({ timeout: WAIT_MS });
       await myChannelPage.copyLinkButton.first().click();
       creatorChannelLink = (await page.evaluate(() => navigator.clipboard.readText())).trim();
       expect.soft(creatorChannelLink).toContain('http');
