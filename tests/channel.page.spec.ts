@@ -6,84 +6,142 @@ import { ChannelPage } from "../pages/ChannelPage";
 import { MyChannelPage } from "../pages/MyChannelPage";
 import { ChannelDetailsPage } from "../pages/ChannelDetailsPage";
 import { ChannelsPage } from "../pages/ChannelsPage";
+import { CreateChannelPage } from "../pages/CreateChannelPage";
 
-test("Create a new free private channel and verify request approval flow", async ({ browser }) => {
-  const mu = new MultiUser(browser);
-  await mu.add("Creator", { storageState: "storage/Creator.json" });
-  await mu.add("Viewer", { storageState: "storage/Viewer.json" });
+  test("Channels page basic checks: tabs visible, empty states, create form opens", async ({ browser }) => {
+    const mu = new MultiUser(browser);
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
 
-  let url = "";
+    let url = "";
 
-  await mu.as("Creator", "Create a new free private channel", async (page) => {
-    const sideMenu = new SideMenu(page);
-    const channelPage = new ChannelPage(page);
-    const sharedSteps = new SharedSteps();
+    await mu.as("Creator", "Open Channels page and verify tabs", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
 
-    await sideMenu.open();
-    await sharedSteps.createNewFreeChannel(channelPage.page, "private");
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
 
-    const myChannelPage = new MyChannelPage(page);
-    for (let i = 0; i < 4; i++) {
-      await myChannelPage.startNewPostLabel.click();
-      await sharedSteps.createNewFreePost(page);
-    }
+      // Tabs visibility
+      await expect.soft(channelsPage.joinedChannelsNavLink).toBeVisible();
+      await expect.soft(channelsPage.pendingTabButton).toBeVisible();
+      await expect.soft(channelsPage.myChannelsNavLink).toBeVisible();
+    });
 
-    expect.soft(await channelPage.channelName.isVisible());
-    expect.soft(await channelPage.donateButtonInCard.isVisible());
-    expect.soft(await channelPage.lockIcon.isVisible());
-    expect.soft(await channelPage.startNewPostCard.isVisible());
+    await mu.as("Creator", "Check empty states in all tabs", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
 
-    await page.waitForTimeout(1000);
-    url = page.url();
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
 
-    await channelPage.editChannelButton.click();
+      // Joined tab empty state
+      await channelsPage.openJoinedChannels();
+      await expect.soft(channelsPage.emptyStateTitle).toBeVisible();
 
-    const channelDetailsPage = new ChannelDetailsPage(page);
-    await channelDetailsPage.channelDetailsTabLink.click();
+      // Pending tab empty state 
+      await channelsPage.switchToPendingTab();
+      await expect.soft(channelsPage.emptyStateTitlePending).toBeVisible();
 
-    expect.soft(await channelDetailsPage.subscriptionFreeTrial.isVisible());
-    expect.soft(await channelDetailsPage.deleteButton.isVisible());
+      // My Channels tab empty state 
+      await channelsPage.openMyChannels();
+      await expect.soft(channelsPage.emptyStateTitleMyChannels).toBeVisible();
+    });
 
-    const channelName = await channelDetailsPage.getChannelName();
-    expect.soft(channelName.length).toBeGreaterThan(0);
-    expect.soft((await channelDetailsPage.channelTypePaidText.textContent() ?? "").includes("free"));
-    expect.soft((await channelDetailsPage.channelTypePaidText.textContent() ?? "").includes("private"));
+    await mu.as("Creator", "Click Create button and verify create form opens", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const createChannelPage = new CreateChannelPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+
+      await channelsPage.clickCreateChannel();
+      await expect.soft(createChannelPage.title).toBeVisible();
+    });
+
+    await mu.close();
   });
 
-  await mu.as("Viewer", "Request or subscribe to channel", async (page) => {
-    const sideMenu = new SideMenu(page);
-    const channelPage = new ChannelPage(page);
+  test("Create a new free private channel and verify request approval flow", async ({ browser }) => {
+    const mu = new MultiUser(browser);
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
+    await mu.add("Viewer", { storageState: "storage/Viewer.json" });
 
-    await sideMenu.open();
-    await page.goto(url);
-    await sideMenu.closeSidebar();
-    await page.waitForLoadState();
+    let url = "";
 
-    expect.soft(await channelPage.donateButtonInCard.isVisible({ timeout: 3_000 }));
-    expect.soft(await channelPage.channelFollowButton.isVisible({ timeout: 3_000 }));
-    expect.soft(await channelPage.posts.isHidden());
+    await mu.as("Creator", "Create a new free private channel", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelPage = new ChannelPage(page);
+      const sharedSteps = new SharedSteps();
 
-    await channelPage.channelFollowButton.click({ timeout: 5000 });
-    await channelPage.acceptChannelFollowRequestButton.click({ timeout: 1000 });
+      await sideMenu.open();
+      await sharedSteps.createNewFreeChannel(channelPage.page, "private");
 
-    expect.soft(await channelPage.donateButtonInCard.isVisible());
-    expect.soft(await channelPage.channelFollowButton.isHidden());
-    expect.soft(await channelPage.posts.isHidden());
+      const myChannelPage = new MyChannelPage(page);
+      for (let i = 0; i < 4; i++) {
+        await myChannelPage.startNewPostLabel.click();
+        await sharedSteps.createNewFreePost(page);
+      }
+
+      expect.soft(await channelPage.channelName.isVisible());
+      expect.soft(await channelPage.donateButtonInCard.isVisible());
+      expect.soft(await channelPage.lockIcon.isVisible());
+      expect.soft(await channelPage.startNewPostCard.isVisible());
+
+      await page.waitForTimeout(1000);
+      url = page.url();
+
+      await channelPage.editChannelButton.click();
+
+      const channelDetailsPage = new ChannelDetailsPage(page);
+      await channelDetailsPage.channelDetailsTabLink.click();
+
+      expect.soft(await channelDetailsPage.subscriptionFreeTrial.isVisible());
+      expect.soft(await channelDetailsPage.deleteButton.isVisible());
+
+      const channelName = await channelDetailsPage.getChannelName();
+      expect.soft(channelName.length).toBeGreaterThan(0);
+      expect.soft((await channelDetailsPage.channelTypePaidText.textContent() ?? "").includes("free"));
+      expect.soft((await channelDetailsPage.channelTypePaidText.textContent() ?? "").includes("private"));
+    });
+
+    await mu.as("Viewer", "Request or subscribe to channel", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelPage = new ChannelPage(page);
+
+      await sideMenu.open();
+      await page.goto(url);
+      await sideMenu.closeSidebar();
+      await page.waitForLoadState();
+
+      expect.soft(await channelPage.donateButtonInCard.isVisible({ timeout: 3_000 }));
+      expect.soft(await channelPage.channelFollowButton.isVisible({ timeout: 3_000 }));
+      expect.soft(await channelPage.posts.isHidden());
+
+      await channelPage.channelFollowButton.click({ timeout: 5000 });
+      await channelPage.acceptChannelFollowRequestButton.click({ timeout: 1000 });
+
+      expect.soft(await channelPage.donateButtonInCard.isVisible());
+      expect.soft(await channelPage.channelFollowButton.isHidden());
+      expect.soft(await channelPage.posts.isHidden());
+    });
+
+    await mu.as("Viewer", "Check pending request on Pending tab", async (page) => {
+      const sideMenu = new SideMenu(page);
+
+      await sideMenu.open();
+      await sideMenu.closeSidebar();
+      await sideMenu.goToChannels();
+
+      const channelsPage = new ChannelsPage(page);
+      await channelsPage.pendingTabButton.click();
+      await page.waitForLoadState();
+
+      await expect.soft(channelsPage.pendingCounter).toHaveText('Pending 1');
+    });
+
+    await mu.close();
   });
-
-  await mu.as("Viewer", "Check pending request on Pending tab", async (page) => {
-    const sideMenu = new SideMenu(page);
-
-    await sideMenu.open();
-    await sideMenu.closeSidebar();
-    await sideMenu.goToChannels();
-
-    const channelsPage = new ChannelsPage(page);
-    await channelsPage.pendingTabButton.click();
-    await page.waitForLoadState();
-
-    await expect.soft(channelsPage.pendingCounter).toHaveText('Pending 1');
-  });
-
-  await mu.close();
-});
