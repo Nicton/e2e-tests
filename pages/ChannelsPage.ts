@@ -17,6 +17,8 @@ export class ChannelsPage {
   readonly channelsCounter: Locator;
   readonly pendingCounter: Locator;
   readonly emptyStateTitle: Locator;
+  readonly emptyStateTitlePending: Locator;
+  readonly emptyStateTitleMyChannels: Locator;
   readonly seeAllChannelsButton: Locator;
 
   // Recommended block
@@ -39,6 +41,8 @@ export class ChannelsPage {
     this.channelsCounter = page.getByText(/^Channels\s+\d+$/);
     this.pendingCounter = page.getByText(/^Pending\s+\d+$/);
     this.emptyStateTitle = page.getByText('No subscribed channels yet', { exact: true });
+    this.emptyStateTitlePending = page.getByText('No requests yet', { exact: true });
+    this.emptyStateTitleMyChannels = page.getByText('No channels yet', { exact: true });
     this.seeAllChannelsButton = page.getByTestId('see-all-channels-button');
 
     this.recommendedSectionTitle = page.getByText('For you', { exact: true });
