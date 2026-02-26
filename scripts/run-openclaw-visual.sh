@@ -17,12 +17,17 @@ mkdir -p openclaw-test-runs
 TS="$(date +%Y%m%d-%H%M%S)"
 LOG_FILE="openclaw-test-runs/visual-${TS}.log"
 
+CURL_OPTS=(-sS)
+if curl --help all 2>/dev/null | grep -q -- '--ssl-no-revoke'; then
+  CURL_OPTS+=(--ssl-no-revoke)
+fi
+
 send_tg_message() {
   local text="$1"
   if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${TELEGRAM_CHAT_ID:-}" ]]; then
     return 0
   fi
-  curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+  curl "${CURL_OPTS[@]}" -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
     --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
     --data-urlencode "text=${text}" \
     --data-urlencode "disable_web_page_preview=true" >/dev/null || true
@@ -35,13 +40,13 @@ send_tg_file() {
     return 0
   fi
   [[ -f "$file_path" ]] || return 0
-  curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+  curl "${CURL_OPTS[@]}" -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
     -F "chat_id=${TELEGRAM_CHAT_ID}" \
     -F "caption=${caption}" \
     -F "document=@${file_path}" >/dev/null || true
 }
 
-CONFIGS_INPUT="${1:-${VISUAL_CONFIGS_INPUT:-}}"
+CONFIGS_INPUT="${VISUAL_CONFIGS_INPUT:-}"
 
 if [[ -n "$CONFIGS_INPUT" ]]; then
   export VISUAL_CONFIGS="$CONFIGS_INPUT"
@@ -50,7 +55,7 @@ fi
 send_tg_message "🖼️ Visual tests started%0Aenv=${ENVIRONMENT:-unknown}%0Aconfigs=${VISUAL_CONFIGS:-matrix-default}%0Atimestamp=${TS}"
 
 set +e
-npm run test:visual 2>&1 | tee "$LOG_FILE"
+npm run test:visual -- "$@" 2>&1 | tee "$LOG_FILE"
 EXIT_CODE=${PIPESTATUS[0]}
 set -e
 
