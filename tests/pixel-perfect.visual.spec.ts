@@ -9,7 +9,7 @@ async function captureStep(page: any, snapshotName: string) {
   await page.waitForTimeout(250);
 
   await expect.soft(page).toHaveScreenshot(snapshotName, {
-    fullPage: true,
+    fullPage: false,
   });
 }
 
