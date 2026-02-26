@@ -23,7 +23,7 @@
 ## Команды
 
 ```bash
-# Запуск visual regression
+# Запуск visual regression (локально)
 npm run test:visual
 
 # Обновить эталоны (принять новые скрины)
@@ -31,18 +31,37 @@ npm run test:visual:update
 
 # Открыть HTML-отчёт
 npm run report:visual
+
+# Запуск с Telegram-логом/артефактами
+npm run test:visual:run
 ```
+
+## Кастомный набор конфигураций (как ты просил)
+
+Можно передать **конкретные комбинации**, без полного декартова произведения.
+
+Формат 1 (читаемый):
+```bash
+VISUAL_CONFIGS_INPUT="(chrome,320x320,desktop),(firefox,1920x1080,desktop)" npm run test:visual:custom
+```
+
+Формат 2 (технический):
+```bash
+VISUAL_CONFIGS="chrome:320x320:desktop;firefox:1920x1080:desktop" npm run test:visual
+```
+
+Поддержка браузеров: `chrome/chromium`, `firefox`, `safari/webkit`.
 
 ## Полезные ENV-переменные
 
 ```bash
-# Ограничить матрицу на быстрый локальный прогон
-VISUAL_BROWSERS=chrome
-VISUAL_DEVICES=desktop
+# Ограничить матрицу (если VISUAL_CONFIGS не задан)
+VISUAL_BROWSERS=chrome,firefox
+VISUAL_DEVICES=desktop,mobile
 VISUAL_WIDTHS=1440,1280
 VISUAL_WORKERS=1
 
-# Кастомный порог (по умолчанию 0.05)
+# Кастомный порог (по умолчанию 0.05 = 5%)
 VISUAL_MAX_DIFF_RATIO=0.05
 ```
 
@@ -51,3 +70,5 @@ VISUAL_MAX_DIFF_RATIO=0.05
 - Baselines (эталоны): папка `tests/pixel-perfect.visual.spec.ts-snapshots/`
 - Diff/actual при падении: в `test-results/...`
 - JUnit для CI: `test-results/junit-visual.xml`
+- JSON результаты: `test-results/visual-results.json`
+- Markdown summary: `openclaw-test-runs/visual-summary-*.md`
