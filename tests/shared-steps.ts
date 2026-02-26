@@ -423,6 +423,111 @@ message: `Post "${createdPost.title}" with expected body was not found`,
         await page.waitForLoadState('domcontentloaded');
     }
 
+
+
+
+async createNewFreePostInProfile(page: Page): Promise<CreatedPost> {
+const createPostPage = new CreatePostPage(page);
+const sideMenu = new SideMenu(page);
+const newPaidPostOriginsPage = new NewPaidPostOriginsPage(page);
+
+const title = `Test free post #${randomInt(1, 100000)}`;
+const description = `Autotest description #${randomInt(1, 100000)}`;
+const hashtags = [`#auto${randomInt(1, 9999)}`, `#freepost${randomInt(1, 9999)}`];
+const body = `Autotest body ${randomInt(1, 100000)}`;
+
+await sideMenu.openCreateNew("Free post");
+await page.waitForTimeout(1000);
+
+if (page.url().includes("isSelect")) {
+await newPaidPostOriginsPage.chooseMyProfile();
+}
+
+await createPostPage.postTitleTextarea.waitFor({ state: "visible", timeout: 5000 });
+await createPostPage.postTitleTextarea.fill(title);
+
+// Body
+await createPostPage.fillLastTextBlock(body);
+
+await createPostPage.nextButton.click();
+await page.waitForLoadState("networkidle");
+
+await createPostPage.nextButton.click();
+await page.waitForLoadState("networkidle");
+
+await createPostPage.confirmCheckbox.check({ timeout: 2000 });
+await createPostPage.saveButton.click();
+await page.waitForLoadState("networkidle");
+
+await createPostPage.stepPublish.click();
+await page.waitForLoadState("networkidle");
+
+return {
+title,
+body
+};
+}
+
+private postCards(page: Page): Locator {
+return page.locator("article[data-post-id]");
+}
+async findPost(page: Page, createdPost: CreatedPost): Promise<Locator> {
+const { title, body } = createdPost;
+
+const cardsByTitle = this.postCards(page).filter({
+has: page.locator("h2", { hasText: title }),
+});
+
+const count = await cardsByTitle.count();
+
+for (let i = 0; i < count; i++) {
+const card = cardsByTitle.nth(i);
+
+// body может быть с переносами/форматированием, поэтому exact:false
+const bodyMatchCount = await card.getByText(body, { exact: false }).count();
+if (bodyMatchCount > 0) {
+await expect(card).toBeVisible({ timeout: 10_000 });
+return card;
+}
+}
+
+throw new Error(
+`Post not found by CreatedPost model.\n` +
+`title="${title}"\n` +
+`body="${body}"`
+);
+}
+
+/**
+* Удобный assert-метод
+*/
+async expectPostExists(page: Page, createdPost: CreatedPost): Promise<any> {
+await expect
+.poll(
+async () => {
+try {
+await this.findPost(page, createdPost);
+return true;
+} catch {
+return false;
+}
+},
+{
+timeout: 15_000,
+intervals: [500, 1000, 1500],
+message: `Post "${createdPost.title}" with expected body was not found`,
+}
+)
+.toBeTruthy();
+}
+
+
+    
+
+    async createIntroPost(page: Page) {
+        await this.createNewFreePost(page, "Intro post. " + `Test №${randomInt(1, 100000)}`);
+    }
+
     async createNewPaidPost(page: Page, postTitle: string = "Test paid post #" + randomInt(1, 100000)) {
         const createPostPage = new CreatePostPage(page);
 
