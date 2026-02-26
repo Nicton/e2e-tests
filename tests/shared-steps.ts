@@ -20,6 +20,8 @@ import { MailpitService } from "../utils/mailpitService";
 import { ReferralActor } from "./referral-user.steps";
 import { UserFeedPage } from "../pages/UserFeedPage";
 import { ChannelPage } from "../pages/ChannelPage";
+import { NewPaidPostOriginsPage } from "../pages/NewPaidPostOriginsPage";
+import { CreatedPost } from "../db/models/createdpost.models";
 
 export class SharedSteps {
 
