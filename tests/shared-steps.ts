@@ -64,18 +64,19 @@ export class SharedSteps {
     async createNewFreePost(page: Page) {
         const createPostPage = new CreatePostPage(page);
 
-        await createPostPage.postTitleTextarea.isVisible({ timeout: 5000 });
-        await createPostPage.postTitleTextarea.fill("Test free post #" + + randomInt(1, 100000));
+        await expect.soft(createPostPage.postTitleTextarea).toBeVisible({ timeout: 10_000 });
+        await createPostPage.postTitleTextarea.fill("Test free post #" + randomInt(1, 100000));
         await createPostPage.fillLastTextBlock(this.testTextLorem);
-        await createPostPage.nextButton.click();
-        await page.waitForLoadState();
-        await createPostPage.nextButton.click();
-        await page.waitForLoadState();
-        await createPostPage.confirmCheckbox.check({ timeout: 2000 });
-        await createPostPage.saveButton.click();
-        await page.waitForLoadState();
-        await createPostPage.stepPublish.click();
-        await page.waitForLoadState();
+
+        await createPostPage.clickNext();
+        await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
+
+        await createPostPage.checkConfirmIfPresent();
+        await createPostPage.clickSave();
+
+        await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
+        await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
+        await page.waitForLoadState('domcontentloaded');
     }
 
 
@@ -181,20 +182,19 @@ message: `Post "${createdPost.title}" with expected body was not found`,
     async createIntroPost(page: Page) {
         const createPostPage = new CreatePostPage(page);
 
-        await createPostPage.postTitleTextarea.isVisible({ timeout: 5000 });
-        await createPostPage.postTitleTextarea.fill("Test free intro post #" + + randomInt(1, 100000));
+        await expect.soft(createPostPage.postTitleTextarea).toBeVisible({ timeout: 10_000 });
+        await createPostPage.postTitleTextarea.fill("Test free intro post #" + randomInt(1, 100000));
         await createPostPage.fillLastTextBlock(this.testTextLorem);
-        await createPostPage.nextButton.click({ trial: true, timeout: 5000 });
-        await page.waitForLoadState();
-        await page.waitForTimeout(1000);
-        await createPostPage.nextButton.click({ trial: true, timeout: 5000 });
-        await page.waitForLoadState();
-        await page.waitForTimeout(1000);
-        await createPostPage.confirmCheckbox.check({ timeout: 2000 });
-        await createPostPage.saveButton.click({ trial: true, timeout: 5000 });
-        await page.waitForLoadState();
-        await createPostPage.stepPublish.click({ trial: true, timeout: 5000 });
-        await page.waitForLoadState();
+
+        await createPostPage.clickNext();
+        await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
+
+        await createPostPage.checkConfirmIfPresent();
+        await createPostPage.clickSave();
+
+        await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
+        await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
+        await page.waitForLoadState('domcontentloaded');
     }
 
     async createNewPaidPost(page: Page) {

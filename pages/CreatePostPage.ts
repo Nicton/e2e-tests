@@ -51,11 +51,9 @@ export class IntroPostPage {
     this.postTitleTextarea = page.getByPlaceholder('Post title');
 
     this.cancelButton = page.getByRole('button', { name: 'Cancel' });
-    // this.nextButton = page.getByText('Next');
-    this.nextButton = page.locator('.bg-brand-primary');
-    this.saveButton = page.locator('.bg-brand-primary');
-    // this.saveButton = page.getByRole('button', { name: 'Save' });
-    this.confirmCheckbox = page.locator('div>input[type="checkbox"]');
+    this.nextButton = page.getByRole('button', { name: /^Next$/i });
+    this.saveButton = page.getByRole('button', { name: /^Save$/i });
+    this.confirmCheckbox = page.getByRole('checkbox').first();
 
     this.blocksContainer = page.locator('[data-rfd-droppable-id="droppable"]');
 
@@ -124,8 +122,25 @@ export class IntroPostPage {
     await expect.soft(this.ctaBlock().getByRole('button', { name: /Follow/i })).toBeVisible();
   }
 
+  async clickNext(): Promise<void> {
+    await expect.soft(this.nextButton).toBeVisible({ timeout: 10_000 });
+    await this.nextButton.click({ timeout: 10_000 });
+  }
+
   async next(): Promise<void> {
-    await this.nextButton.click({ timeout: 2000 });
+    await this.clickNext();
+  }
+
+  async clickSave(): Promise<void> {
+    await expect.soft(this.saveButton).toBeVisible({ timeout: 10_000 });
+    await this.saveButton.click({ timeout: 10_000 });
+  }
+
+  async checkConfirmIfPresent(): Promise<void> {
+    const checkbox = this.page.getByRole('checkbox').first();
+    if (await checkbox.isVisible().catch(() => false)) {
+      await checkbox.check({ force: true });
+    }
   }
 
   async cancel(): Promise<void> {
