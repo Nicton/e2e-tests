@@ -193,7 +193,10 @@ message: `Post "${createdPost.title}" with expected body was not found`,
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
 
+        await page.waitForTimeout(4000);
+
         await createPostPage.checkConfirmIfPresent();
+        await page.waitForTimeout(1000);
         await createPostPage.clickSave();
 
         await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
@@ -248,7 +251,7 @@ message: `Post "${createdPost.title}" with expected body was not found`,
         // await createPostPage.saveButton.click({ trial: false, timeout: 5000, force: true });
         await page.waitForTimeout(2000);
 
-        await createPostPage.stepPublish.click({timeout: 5000, force: true });
+        await createPostPage.stepPublish.click({ timeout: 5000, force: true });
         await page.waitForTimeout(2000);
     }
 
@@ -282,7 +285,7 @@ message: `Post "${createdPost.title}" with expected body was not found`,
         await stripeEmbeddedCheckout.fillPreFilledShippingAddress();
         await stripeEmbeddedCheckout.fillCard(StripeEmbeddedCheckout.testCards.success);
         await stripeEmbeddedCheckout.payAndWaitForTopLevelRedirect();
-        await depositSuccessModal.okButton.click({timeout: 150000});
+        await depositSuccessModal.okButton.click({ timeout: 150000 });
     }
 
     async Donate(page: Page, amount: number) {

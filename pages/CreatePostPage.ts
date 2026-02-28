@@ -26,6 +26,7 @@ export class IntroPostPage {
   readonly cancelButton: Locator;
   readonly nextButton: Locator;
   readonly confirmCheckbox: Locator;
+  readonly confirm18PlusCheckbox: Locator;
   readonly saveButton: Locator;
 
   // Blocks region
@@ -55,7 +56,9 @@ export class IntroPostPage {
     this.nextButton = this.footer.getByRole('button', { name: /^Next$/i }).or(this.footer.locator('button:visible').last());
     this.saveButton = this.footer.getByRole('button', { name: /^Save$/i }).or(this.footer.locator('button:visible').last());
     this.stepPublish = this.footer.getByRole('button', { name: /^Publish$/i }).or(this.footer.locator('button:visible').last());
-    this.confirmCheckbox = page.locator('input[type="checkbox"]:visible:not([disabled])');
+    this.confirmCheckbox = page.locator('input[type="checkbox"]');
+    this.confirm18PlusCheckbox = page.locator('#isSFW');
+
 
     this.blocksContainer = page.locator('[data-rfd-droppable-id="droppable"]');
 
@@ -82,7 +85,7 @@ export class IntroPostPage {
   async fillLastTextBlock(text: string): Promise<void> {
     const editor = this.page.locator('.ck-editor__editable[contenteditable="true"]').first();
 
-    await editor.click();   
+    await editor.click();
     await editor.fill(text);
   }
 
@@ -139,8 +142,19 @@ export class IntroPostPage {
   }
 
   async checkConfirmIfPresent(): Promise<void> {
-    if (await this.confirmCheckbox.isVisible().catch(() => false)) {
-      await this.confirmCheckbox.check({ force: true });
+    await this.page.waitForTimeout(2000);
+    if (await this.confirm18PlusCheckbox.isVisible({ timeout: 10_000 })) {
+      await this.confirm18PlusCheckbox.last().click({ force: true });
+
+      if (await this.confirm18PlusCheckbox.isChecked({ timeout: 5_000 }) == false) {
+        await this.page.waitForTimeout(500);
+        await this.confirm18PlusCheckbox.last().click();
+      }
+
+      if (await this.confirm18PlusCheckbox.isChecked({ timeout: 5_000 }) == false) {
+        await this.page.waitForTimeout(500);
+        await this.confirm18PlusCheckbox.last().click();
+      }
     }
   }
 
