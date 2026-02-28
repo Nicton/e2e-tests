@@ -13,7 +13,12 @@
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
     "test:shard:1of2": "playwright test --shard=1/2",
-    "test:shard:2of2": "playwright test --shard=2/2"
+    "test:shard:2of2": "playwright test --shard=2/2",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
+    "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
+    "report:visual": "playwright show-report playwright-report-visual",
+    "test:visual:run": "bash scripts/run-openclaw-visual.sh",
+    "test:visual:custom": "bash scripts/run-openclaw-visual.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

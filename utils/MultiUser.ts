@@ -21,9 +21,20 @@ export class MultiUser {
             storageState: options.storageState,
         });
 
-        await context.grantPermissions(["clipboard-read", "clipboard-write"], {
-            origin: `https://${process.env.ENVIRONMENT}.sociala.online`,
-        });
+        const origin = `https://${process.env.ENVIRONMENT}.sociala.online`;
+        const browserName = this.browser.browserType().name();
+
+        // Clipboard permissions differ across engines.
+        // Avoid noisy warnings/failures on Firefox/WebKit in visual runs.
+        if (browserName === 'chromium') {
+            await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+        } else if (browserName === 'firefox') {
+            try {
+                await context.grantPermissions(["clipboard-write"], { origin });
+            } catch {
+                // optional for tests that don't depend on clipboard
+            }
+        }
 
         const page = await context.newPage();
 
@@ -35,19 +46,19 @@ export class MultiUser {
         this.contexts.set(name, context);
         this.pages.set(name, page);
 
-        const raw = await fs.readFile(options.storageState ?? '', "utf-8");
-        const state = JSON.parse(raw);
-
-        const origin = `https://${process.env.ENVIRONMENT}.sociala.online`;
-        const originEntry = state.origins.find((o: { origin: string; }) => o.origin === origin);
-
         this.userIds.set(name, "");
-        if (originEntry) {
-            const lsEntry = originEntry.localStorage.find((i: { name: string; }) => i.name === "sociala_session_state");
-            if (lsEntry) {
-                const sessionState = JSON.parse(lsEntry.value) as { userId?: string };
-                if (sessionState.userId) {
-                    this.userIds.set(name, sessionState.userId);
+        if (options.storageState) {
+            const raw = await fs.readFile(options.storageState, "utf-8");
+            const state = JSON.parse(raw);
+
+            const originEntry = state.origins.find((o: { origin: string; }) => o.origin === origin);
+            if (originEntry) {
+                const lsEntry = originEntry.localStorage.find((i: { name: string; }) => i.name === "sociala_session_state");
+                if (lsEntry) {
+                    const sessionState = JSON.parse(lsEntry.value) as { userId?: string };
+                    if (sessionState.userId) {
+                        this.userIds.set(name, sessionState.userId);
+                    }
                 }
             }
         }
