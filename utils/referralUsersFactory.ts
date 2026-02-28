@@ -24,10 +24,11 @@ export function buildReferralUsers(countOverride?: number): ReferralUser[] {
   const count = countOverride ?? cfg.count ?? 3;
   const salt = Date.now();
 
-  return Array.from({ length: count }).map((_, i) => {
-    const n = Math.floor(Math.random() * 90000) + 10000;
+  return Array.from({ length: count }).map(() => {
+    // Required pattern: R123456789@gmail.com (R + up to 9 random digits)
+    const digits = String(Math.floor(Math.random() * 1_000_000_000)).padStart(9, '0');
     return {
-      email: `${cfg.emailPrefix}${salt}${i}${n}@${cfg.emailDomain}`,
+      email: `R${digits}@${cfg.emailDomain}`,
       password: cfg.password,
     };
   });
