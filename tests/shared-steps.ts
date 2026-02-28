@@ -91,6 +91,7 @@ export class SharedSteps {
 
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
+        await createPostPage.clickNext();
 
         await page.waitForTimeout(4000);
 
