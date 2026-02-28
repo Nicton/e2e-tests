@@ -291,9 +291,16 @@ message: `Post "${createdPost.title}" with expected body was not found`,
         await page.screenshot({ path: `${debugDir}/deposit-${ts}-02-after-wallet-nav.png`, fullPage: true }).catch(() => {});
 
         await page.waitForLoadState('domcontentloaded');
-        await wallet.openDepositModal();
-        // eslint-disable-next-line no-console
-        console.log('[deposit] deposit modal opened');
+        try {
+            await wallet.openDepositModal();
+            // eslint-disable-next-line no-console
+            console.log('[deposit] deposit modal opened');
+        } catch (error) {
+            await page.screenshot({ path: `${debugDir}/deposit-${ts}-03-open-modal-failed.png`, fullPage: true }).catch(() => {});
+            // eslint-disable-next-line no-console
+            console.log(`[deposit] openDepositModal failed: ${String(error)}`);
+            throw error;
+        }
 
         await wallet.depositModal.fillAmount(amount);
         await wallet.depositModal.submit();
