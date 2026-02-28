@@ -1,5 +1,4 @@
-import { Browser, BrowserContext, expect, Page, test } from '@playwright/test';
-import { randomInt } from 'crypto';
+import { expect, Page, test } from '@playwright/test';
 import { MultiUser } from '../utils/MultiUser';
 import { SharedSteps } from './shared-steps';
 import { SideMenu } from '../pages/components/SideMenu';
@@ -11,11 +10,8 @@ import { DonationSuccessModal } from '../pages/components/modals/DonationSuccess
 import { LoginPage } from '../pages/LoginPage';
 import { MailpitService } from '../utils/mailpitService';
 import { ReferralsPage } from '../pages/ReferralsPage';
-
-function randomGmail(prefix = 'test'): string {
-  const n = randomInt(100000, 999999);
-  return `${prefix}${Date.now()}${n}@gmail.com`;
-}
+import { registerReferralUserFromLink } from './referral-user.steps';
+import { buildReferralUsers } from '../utils/referralUsersFactory';
 
 function envName(): string {
   return (process.env.ENVIRONMENT ?? 'delta').trim().toLowerCase();
@@ -58,75 +54,6 @@ async function purchasePaidPost(page: Page): Promise<void> {
   await channelPage.payButton.click({ timeout: WAIT_MS, force: true });
 }
 
-async function completeSignupFromReferral(
-  browser: Browser,
-  referralLink: string,
-  email: string,
-  mailpit: MailpitService,
-): Promise<BrowserContext> {
-  stepLog('Signup: creating anon context');
-  const ctx = await browser.newContext({ storageState: 'storage/Anonim.json' });
-  const page = await ctx.newPage();
-
-  const loginPage = new LoginPage(page);
-
-  const url = new URL(referralLink);
-  const registerUrl = `${url.origin}/auth/register${url.search}`;
-  stepLog(`Signup: goto register ${registerUrl}`);
-  await page.goto(registerUrl, { waitUntil: 'domcontentloaded' });
-
-  stepLog(`Signup: submit email ${email}`);
-  await loginPage.signup(email);
-
-  stepLog('Signup: waiting for latest mailpit message');
-  // Simplified strategy: take the latest incoming message from Mailpit.
-  // This is intentionally broad to avoid over-filtering flakiness in CI/local runs.
-  const mail = await mailpit.waitForLatestMessage({
-    timeoutMs: 60_000,
-    pollIntervalMs: 1_500,
-  });
-
-  stepLog(`Referral user: mail captured subject="${mail.summary.Subject ?? ''}"`);
-  const combined = `${mail.text}\n${mail.html}`;
-  stepLog('Signup: parsing auth link/code from message');
-  const authLink =
-    mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*\/auth[^\s"'<>]*)/, 1, 'i') ??
-    mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*sociala\.online[^\s"'<>]*)/, 1, 'i');
-
-  const code = mailpit.extractAuthCode6(combined);
-
-  if (authLink) {
-    stepLog('Signup: opening auth link from email');
-    await page.goto(authLink, { waitUntil: 'domcontentloaded' });
-  } else if (code) {
-    stepLog('Signup: using 6-digit code flow');
-    const codeInputs = page.locator('input[name*="code"], input[autocomplete="one-time-code"], input[inputmode="numeric"]');
-    const count = await codeInputs.count();
-
-    if (count >= 6) {
-      for (let i = 0; i < 6; i++) {
-        await codeInputs.nth(i).fill(code[i]);
-      }
-    } else if (count > 0) {
-      await codeInputs.first().fill(code);
-    }
-
-    const verifyButton = page.getByRole('button', { name: /verify|continue|next|confirm/i }).first();
-    stepLog('Signup: code entered, trying confirm button');
-    if (await verifyButton.isVisible().catch(() => false)) {
-      await verifyButton.click();
-    }
-  } else {
-    throw new Error(`Signup email for ${email} does not contain auth link or 6-digit code`);
-  }
-
-  stepLog('Signup: waiting to leave auth URL');
-  await expect.soft(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: WAIT_MS });
-  stepLog('Signup: completed successfully');
-
-  return ctx;
-}
-
 test.describe('Referrals section', () => {
   test('Referral flow: create channel/post, invite users, verify summary/details', async ({ browser }) => {
     test.setTimeout(10 * 60 * 1000);
@@ -145,7 +72,7 @@ test.describe('Referrals section', () => {
     let invitedBefore = 0;
     let earningsBefore = 0;
 
-    const referralUsers = [randomGmail('test'), randomGmail('test')];
+    const referralUsers = buildReferralUsers(3);
 
     await mu.as('Creator', 'Create free channel + paid post and copy channel link', async (page) => {
       stepLog('Creator: start channel + paid post flow');
@@ -218,36 +145,36 @@ test.describe('Referrals section', () => {
     }
 
     // Step 5-9: repeat for 2 newly registered users
-    for (const email of referralUsers) {
-      stepLog(`Referral user: signup start for ${email}`);
-      const anonCtx = await completeSignupFromReferral(browser, referralsLink, email, mailpit);
+    for (const user of referralUsers) {
+      stepLog(`Referral user: signup start for ${user.email}`);
+      const anonCtx = await registerReferralUserFromLink(browser, referralsLink, user.email, stepLog, mailpit);
       const page = await anonCtx.newPage();
 
       try {
-        stepLog(`Referral user: deposit for ${email}`);
+        stepLog(`Referral user: deposit for ${user.email}`);
         // fund wallet for all 3 payments (paid post + 2 donations)
-        stepLog(`Referral user: before deposit ${email}`);
+        stepLog(`Referral user: before deposit ${user.email}`);
         await sharedSteps.deposit(page, 80);
-        stepLog(`Referral user: after deposit ${email}`);
+        stepLog(`Referral user: after deposit ${user.email}`);
 
-        stepLog(`Referral user: buying paid post for ${email}`);
+        stepLog(`Referral user: buying paid post for ${user.email}`);
         // buy creator paid post
         await page.goto(creatorChannelLink, { waitUntil: 'domcontentloaded' });
         await purchasePaidPost(page);
-        stepLog(`Referral user: paid post purchased ${email}`);
+        stepLog(`Referral user: paid post purchased ${user.email}`);
 
-        stepLog(`Referral user: donate creator for ${email}`);
+        stepLog(`Referral user: donate creator for ${user.email}`);
         // donate creator profile
         await openAndDonateOnProfile(page, creatorProfileLink, 10);
-        stepLog(`Referral user: creator donation done ${email}`);
+        stepLog(`Referral user: creator donation done ${user.email}`);
 
-        stepLog(`Referral user: donate viewer for ${email}`);
+        stepLog(`Referral user: donate viewer for ${user.email}`);
         // donate viewer profile
         await openAndDonateOnProfile(page, viewerProfileLink, 10);
-        stepLog(`Referral user: viewer donation done ${email}`);
+        stepLog(`Referral user: viewer donation done ${user.email}`);
       } finally {
         await anonCtx.close();
-        stepLog(`Referral user: completed ${email}`);
+        stepLog(`Referral user: completed ${user.email}`);
       }
     }
 
