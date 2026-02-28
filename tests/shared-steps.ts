@@ -93,6 +93,7 @@ export class SharedSteps {
 
         await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
         await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
+        await createPostPage.stepPublish.click();
         await page.waitForLoadState('domcontentloaded');
     }
 
@@ -104,8 +105,9 @@ export class SharedSteps {
         await createPostPage.postTitleTextarea.fill("Test paid post #" + randomInt(1, 100000));
 
         await createPostPage.nextButton.scrollIntoViewIfNeeded({ timeout: 5000, });
-        await createPostPage.nextButton.click({ trial: true, timeout: 5000 });
-        await createPostPage.nextButton.click({ trial: false, timeout: 5000, force: true });
+        await createPostPage.nextButton.click();
+        // await createPostPage.nextButton.click({ trial: true, timeout: 5000 });
+        // await createPostPage.nextButton.click({ trial: false, timeout: 5000, force: true });
         await page.waitForLoadState('networkidle');
         await page.waitForTimeout(1000);
 
@@ -124,7 +126,8 @@ export class SharedSteps {
 
         await Promise.all([
             expect(createPostPage.nextButton).toBeVisible({ timeout: 15_000 }),
-            createPostPage.nextButton.click({ timeout: 15_000, force: true }),
+            // createPostPage.nextButton.click({ timeout: 15_000, force: true }),
+            createPostPage.nextButton.click(),
         ]);
         await page.waitForTimeout(1000);
 
