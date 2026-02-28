@@ -10,7 +10,7 @@ import { DonationSuccessModal } from '../pages/components/modals/DonationSuccess
 import { LoginPage } from '../pages/LoginPage';
 import { MailpitService } from '../utils/mailpitService';
 import { ReferralsPage } from '../pages/ReferralsPage';
-import { registerReferralUserFromLink } from './referral-user.steps';
+import { ReferralActor, registerReferralUserFromLink } from './referral-user.steps';
 import { buildReferralUsers } from '../utils/referralUsersFactory';
 
 function envName(): string {
@@ -144,38 +144,31 @@ test.describe('Referrals section', () => {
       creatorProfileLink = creatorChannelLink;
     }
 
-    // Step 5-9: repeat for 2 newly registered users
+    // Step 5-9: create and keep 3 referral actors alive till the end of the test.
+    const referralActors: ReferralActor[] = [];
     for (const user of referralUsers) {
       stepLog(`Referral user: signup start for ${user.email}`);
-      const anonCtx = await registerReferralUserFromLink(browser, referralsLink, user.email, stepLog, mailpit);
-      const page = await anonCtx.newPage();
+      const actor = await registerReferralUserFromLink(browser, referralsLink, user.email, stepLog, mailpit);
+      referralActors.push(actor);
 
-      try {
-        stepLog(`Referral user: deposit for ${user.email}`);
-        // fund wallet for all 3 payments (paid post + 2 donations)
-        stepLog(`Referral user: before deposit ${user.email}`);
-        await sharedSteps.deposit(page, 80);
-        stepLog(`Referral user: after deposit ${user.email}`);
+      stepLog(`Referral user: deposit for ${user.email}`);
+      stepLog(`Referral user: before deposit ${user.email}`);
+      await sharedSteps.deposit(actor.page, 80);
+      stepLog(`Referral user: after deposit ${user.email}`);
 
-        stepLog(`Referral user: buying paid post for ${user.email}`);
-        // buy creator paid post
-        await page.goto(creatorChannelLink, { waitUntil: 'domcontentloaded' });
-        await purchasePaidPost(page);
-        stepLog(`Referral user: paid post purchased ${user.email}`);
+      stepLog(`Referral user: buying paid post for ${user.email}`);
+      await actor.page.goto(creatorChannelLink, { waitUntil: 'domcontentloaded' });
+      await purchasePaidPost(actor.page);
+      stepLog(`Referral user: paid post purchased ${user.email}`);
 
-        stepLog(`Referral user: donate creator for ${user.email}`);
-        // donate creator profile
-        await openAndDonateOnProfile(page, creatorProfileLink, 10);
-        stepLog(`Referral user: creator donation done ${user.email}`);
+      stepLog(`Referral user: donate creator for ${user.email}`);
+      await openAndDonateOnProfile(actor.page, creatorProfileLink, 10);
+      stepLog(`Referral user: creator donation done ${user.email}`);
 
-        stepLog(`Referral user: donate viewer for ${user.email}`);
-        // donate viewer profile
-        await openAndDonateOnProfile(page, viewerProfileLink, 10);
-        stepLog(`Referral user: viewer donation done ${user.email}`);
-      } finally {
-        await anonCtx.close();
-        stepLog(`Referral user: completed ${user.email}`);
-      }
+      stepLog(`Referral user: donate viewer for ${user.email}`);
+      await openAndDonateOnProfile(actor.page, viewerProfileLink, 10);
+      stepLog(`Referral user: viewer donation done ${user.email}`);
+      stepLog(`Referral user: completed ${user.email}`);
     }
 
     await mu.as('Viewer', 'Refresh referrals and verify summary/details', async (page) => {
@@ -205,6 +198,10 @@ test.describe('Referrals section', () => {
       const detailEarned = await referralsPage.getDetailsEarnedValues();
       expect.soft(detailEarned.length).toBeGreaterThan(0);
     });
+
+    for (const actor of referralActors) {
+      await actor.context.close();
+    }
 
     await mu.close();
   });

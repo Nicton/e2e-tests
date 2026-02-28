@@ -1,6 +1,12 @@
-import { Browser, BrowserContext, expect } from '@playwright/test';
+import { Browser, BrowserContext, expect, Page } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { MailpitService } from '../utils/mailpitService';
+
+export type ReferralActor = {
+  email: string;
+  context: BrowserContext;
+  page: Page;
+};
 
 export async function registerReferralUserFromLink(
   browser: Browser,
@@ -8,10 +14,10 @@ export async function registerReferralUserFromLink(
   email: string,
   log: (step: string) => void,
   mailpit = new MailpitService(),
-): Promise<BrowserContext> {
+): Promise<ReferralActor> {
   log('Signup: creating anon context');
-  const ctx = await browser.newContext({ storageState: 'storage/Anonim.json' });
-  const page = await ctx.newPage();
+  const context = await browser.newContext(); // start as anonymous (no storageState)
+  const page = await context.newPage();
 
   const loginPage = new LoginPage(page);
   const url = new URL(referralLink);
@@ -58,5 +64,5 @@ export async function registerReferralUserFromLink(
   await expect.soft(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 10_000 });
   log('Signup: completed successfully');
 
-  return ctx;
+  return { email, context, page };
 }
