@@ -104,41 +104,17 @@ export class SharedSteps {
         await createPostPage.fillLastTextBlock("Free part: " + this.testTextLorem);
         await createPostPage.postTitleTextarea.fill("Test paid post #" + randomInt(1, 100000));
 
-        await createPostPage.nextButton.scrollIntoViewIfNeeded({ timeout: 5000, });
-        await createPostPage.nextButton.click();
-        // await createPostPage.nextButton.click({ trial: true, timeout: 5000 });
-        // await createPostPage.nextButton.click({ trial: false, timeout: 5000, force: true });
+        await createPostPage.clickNext();
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(700);
 
-        // await createPostPage.nextButton.scrollIntoViewIfNeeded({ timeout: 5000, });
-        // await createPostPage.nextButton.click({ trial: true, timeout: 5000 });
-        // await createPostPage.nextButton.click({ trial: false, timeout: 5000 });
-        // await page.waitForTimeout(1000);
-        // await page.waitForLoadState('networkidle');
         await createPostPage.fillLastTextBlock("Paid part: " + this.testTextLorem);
         await page.waitForLoadState('networkidle');
 
-        await expect(createPostPage.nextButton).toHaveCount(1);
-        await expect(createPostPage.nextButton).toBeVisible({ timeout: 10_000 });
-        await expect(createPostPage.nextButton).toBeEnabled({ timeout: 10_000 });
+        await createPostPage.clickNext();
         await page.waitForTimeout(700);
 
-        await Promise.all([
-            expect(createPostPage.nextButton).toBeVisible({ timeout: 10_000 }),
-            createPostPage.nextButton.click({ timeout: 10_000, force: true }),
-        ]);
-        await page.waitForTimeout(700);
-
-        await expect(createPostPage.nextButton).toHaveCount(1);
-        await expect(createPostPage.nextButton).toBeVisible({ timeout: 10_000 });
-        await expect(createPostPage.nextButton).toBeEnabled({ timeout: 10_000 });
-        await page.waitForTimeout(700);
-
-        await Promise.all([
-            expect(createPostPage.nextButton).toBeVisible({ timeout: 10_000 }),
-            createPostPage.nextButton.click({ timeout: 10_000, force: true }),
-        ]);
+        await createPostPage.clickNext();
         await page.waitForTimeout(700);
 
         await createPostPage.postPrice.fill('3.45');
@@ -163,7 +139,7 @@ export class SharedSteps {
         }
 
         await page.waitForTimeout(700);
-        await createPostPage.saveButton.click({ timeout: 10_000 });
+        await createPostPage.clickSave();
         // await createPostPage.saveButton.scrollIntoViewIfNeeded({ timeout: 5000, });
         // await createPostPage.saveButton.click({ trial: false, timeout: 5000, force: true });
         await page.waitForTimeout(2000);
