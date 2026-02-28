@@ -28,6 +28,21 @@ function stepLog(step: string): void {
   console.log(`[referrals] ${step}`);
 }
 
+async function withStepTimeout<T>(label: string, timeoutMs: number, run: () => Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | null = null;
+
+  try {
+    return await Promise.race([
+      run(),
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`[referrals-timeout] ${label} exceeded ${timeoutMs}ms`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: number): Promise<void> {
   const userFeedPage = new UserFeedPage(page);
   const donationModal = new DonationModal(page);
@@ -150,7 +165,7 @@ test.describe('Referrals section', () => {
       for (let attempt = 1; attempt <= 3 && !channelCreated; attempt++) {
         stepLog(`Creator: channel create attempt ${attempt}`);
         try {
-          await sharedSteps.createNewFreeChannel(page, 'public');
+          await withStepTimeout('createNewFreeChannel', 45_000, () => sharedSteps.createNewFreeChannel(page, 'public'));
           await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
           channelCreated = true;
         } catch (error) {
@@ -164,13 +179,13 @@ test.describe('Referrals section', () => {
       stepLog('Creator: creating intro post in channel');
       await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
       await myChannelPage.startNewPostLabel.click();
-      await sharedSteps.createIntroPost(page);
+      await withStepTimeout('createIntroPost', 45_000, () => sharedSteps.createIntroPost(page));
 
       // Step 1 cont.: paid post in that channel
       stepLog('Creator: creating paid post in channel');
       await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
       await myChannelPage.startNewPostLabel.click();
-      await sharedSteps.createNewPaidPost(page);
+      await withStepTimeout('createNewPaidPost', 60_000, () => sharedSteps.createNewPaidPost(page));
 
       // Step 2: copy channel link
       await expect.soft(myChannelPage.copyLinkButton.first()).toBeVisible({ timeout: WAIT_MS });
