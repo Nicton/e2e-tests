@@ -395,7 +395,24 @@ message: `Post "${createdPost.title}" with expected body was not found`,
     
 
     async createIntroPost(page: Page) {
-        await this.createNewFreePost(page, "Intro post. " + `Test №${randomInt(1, 100000)}`);
+        const createPostPage = new CreatePostPage(page);
+
+        await expect.soft(createPostPage.postTitleTextarea).toBeVisible({ timeout: 10_000 });
+        await createPostPage.postTitleTextarea.fill("Test free intro post #" + randomInt(1, 100000));
+        await createPostPage.fillLastTextBlock(this.testTextLorem);
+
+        await createPostPage.clickNext();
+        await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
+
+        await page.waitForTimeout(4000);
+
+        await createPostPage.checkConfirmIfPresent();
+        await page.waitForTimeout(1000);
+        await createPostPage.clickSave();
+
+        await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
+        await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
+        await page.waitForLoadState('domcontentloaded');
     }
 
     async createNewPaidPost(page: Page, postTitle: string = "Test paid post #" + randomInt(1, 100000)) {
