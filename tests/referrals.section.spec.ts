@@ -6,7 +6,6 @@ import { SideMenu } from '../pages/components/SideMenu';
 import { ChannelPage } from '../pages/ChannelPage';
 import { MyChannelPage } from '../pages/MyChannelPage';
 import { UserFeedPage } from '../pages/UserFeedPage';
-import { CreateChannelPage } from '../pages/CreateChannelPage';
 import { DonationModal } from '../pages/components/modals/DonationModal';
 import { DonationSuccessModal } from '../pages/components/modals/DonationSuccessModal';
 import { LoginPage } from '../pages/LoginPage';
@@ -141,7 +140,6 @@ test.describe('Referrals section', () => {
       stepLog('Creator: start channel + paid post flow');
       const sideMenu = new SideMenu(page);
       const myChannelPage = new MyChannelPage(page);
-      const createChannelPage = new CreateChannelPage(page);
       const sharedSteps = new SharedSteps();
 
       await sideMenu.open();
@@ -151,7 +149,15 @@ test.describe('Referrals section', () => {
       let channelCreated = false;
       for (let attempt = 1; attempt <= 3 && !channelCreated; attempt++) {
         stepLog(`Creator: channel create attempt ${attempt}`);
-        await sharedSteps.createNewFreeChannel(page, 'public');
+        try {
+          await sharedSteps.createNewFreeChannel(page, 'public');
+          await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
+          channelCreated = true;
+        } catch (error) {
+          stepLog(`Creator: channel create attempt ${attempt} failed`);
+          if (attempt === 3) throw error;
+          await page.reload({ waitUntil: 'domcontentloaded' });
+        }
       }
 
       // Step 0 cont.: intro post in that channel
@@ -246,16 +252,11 @@ test.describe('Referrals section', () => {
       expect.soft(earningsAfter).toBeGreaterThanOrEqual(earningsBefore);
 
       // Summary list should contain detail rows/links
-      await expect.soft(referralsPage.page.locator('a[href*="/referrals/history?"]').first()).toBeVisible({ timeout: 10_000 });
-      const rows = await referralsPage.page.locator('a[href*="/referrals/history?"]').count();
-      expect.soft(rows).toBeGreaterThanOrEqual(2);
+      await referralsPage.expectHasSummaryRows(2);
 
       // Open detail page and validate content
       await referralsPage.openDetailByIndex(0);
-      await referralsPage.expectDetailsPageLoaded();
-
-      const sourceDonate = referralsPage.page.getByText(/^Donate$/i).first();
-      await expect.soft(sourceDonate).toBeVisible({ timeout: 10_000 });
+      await referralsPage.expectDonateSourceVisible();
 
       const detailEarned = await referralsPage.getDetailsEarnedValues();
       expect.soft(detailEarned.length).toBeGreaterThan(0);
