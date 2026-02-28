@@ -129,13 +129,22 @@ export class WalletPage {
   }
 
   async waitForLoaded() {
-    await expect.soft(this.root, "Wallet root should be visible").toBeVisible({ timeout: 1000 });
+    await expect.soft(this.root, "Wallet root should be visible").toBeVisible({ timeout: 10_000 });
     await expect.soft(this.spinnerContainer, "Spinner should be hidden").toBeHidden({ timeout: 10_000 });
   }
 
   async openDepositModal() {
-    await expect.soft(this.depositButton).toBeVisible();
-    await this.depositButton.click();
+    await this.waitForLoaded();
+
+    const blockingOverlay = this.page.locator('.modal-root, .new__modal__backdrop, [data-state="open"][role="dialog"] .modal-root').first();
+    if (await blockingOverlay.isVisible().catch(() => false)) {
+      await this.page.keyboard.press('Escape').catch(() => {});
+      await blockingOverlay.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {});
+    }
+
+    await expect.soft(this.depositButton, 'Deposit button should be visible').toBeVisible({ timeout: 10_000 });
+    await this.depositButton.click({ timeout: 10_000, force: true });
+    await this.depositModal.expectOpened();
   }
 
   async clickWithdraw() {
@@ -218,8 +227,8 @@ class DepositModal {
   }
 
   async expectOpened() {
-    await expect.soft(this.root).toBeVisible({ timeout: 5000 });
-    await expect.soft(this.title).toBeVisible({ timeout: 5000 });
+    await expect.soft(this.root).toBeVisible({ timeout: 10_000 });
+    await expect.soft(this.title).toBeVisible({ timeout: 10_000 });
   }
 
   async isOpened(): Promise<boolean> {

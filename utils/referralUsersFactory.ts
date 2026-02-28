@@ -22,13 +22,12 @@ export function loadReferralUsersConfig(): ReferralUsersConfig {
 export function buildReferralUsers(countOverride?: number): ReferralUser[] {
   const cfg = loadReferralUsersConfig();
   const count = countOverride ?? cfg.count ?? 3;
-  const salt = Date.now();
 
   return Array.from({ length: count }).map(() => {
-    // Required pattern: R123456789@gmail.com (R + up to 9 random digits)
-    const digits = String(Math.floor(Math.random() * 1_000_000_000)).padStart(9, '0');
+    // Requested: local-part starts with "test" and is shorter than 9 chars
+    const digits = String(Math.floor(Math.random() * 10_000)).padStart(4, '0');
     return {
-      email: `R${digits}@${cfg.emailDomain}`,
+      email: `test${digits}@${cfg.emailDomain}`,
       password: cfg.password,
     };
   });

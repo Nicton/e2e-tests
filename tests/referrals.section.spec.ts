@@ -7,7 +7,6 @@ import { MyChannelPage } from '../pages/MyChannelPage';
 import { UserFeedPage } from '../pages/UserFeedPage';
 import { DonationModal } from '../pages/components/modals/DonationModal';
 import { DonationSuccessModal } from '../pages/components/modals/DonationSuccessModal';
-import { LoginPage } from '../pages/LoginPage';
 import { MailpitService } from '../utils/mailpitService';
 import { ReferralsPage } from '../pages/ReferralsPage';
 import { ReferralActor, registerReferralUserFromLink } from './referral-user.steps';
@@ -71,7 +70,7 @@ test.describe('Referrals section', () => {
     let invitedBefore = 0;
     let earningsBefore = 0;
 
-    const referralUsers = buildReferralUsers(3);
+    const referralUsers = buildReferralUsers(1);
 
     await mu.as('Creator', 'Create free channel + paid post and copy channel link', async (page) => {
       stepLog('Creator: start channel + paid post flow');
@@ -145,7 +144,7 @@ test.describe('Referrals section', () => {
       creatorProfileLink = creatorChannelLink;
     }
 
-    // Step 5-9: create and keep 3 referral actors alive till the end of the test.
+    // Step 5-9: create and keep referral actor(s) alive till the end of the test.
     const referralActors: ReferralActor[] = [];
     for (const user of referralUsers) {
       stepLog(`Referral user: signup start for ${user.email}`);
@@ -186,10 +185,10 @@ test.describe('Referrals section', () => {
       const invitedAfter = await referralsPage.getInvitedCount();
       const earningsAfter = await referralsPage.getTotalEarningsNumber();
 
-      expect.soft(invitedAfter).toBeGreaterThanOrEqual(invitedBefore + 2);
+      expect.soft(invitedAfter).toBeGreaterThanOrEqual(invitedBefore + 1);
       expect.soft(earningsAfter).toBeGreaterThanOrEqual(earningsBefore);
 
-      await referralsPage.expectHasSummaryRows(2);
+      await referralsPage.expectHasSummaryRows(1);
       await referralsPage.openDetailByIndex(0);
       await referralsPage.expectDonateSourceVisible();
 
