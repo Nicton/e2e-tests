@@ -58,7 +58,7 @@ export async function registerReferralUserFromLink(
       await page.screenshot({
         path: `openclaw-test-runs/signup-${Date.now()}-after-email-accepted.png`,
         fullPage: true,
-      }).catch(() => {});
+      }).catch(() => { });
       break;
     }
 
@@ -74,10 +74,9 @@ export async function registerReferralUserFromLink(
   const completeRegistrationPage = new CompleteRegistrationPage(page);
   await completeRegistrationPage.waitForLoaded();
 
-  const suffix = String(Math.floor(Math.random() * 10_000)).padStart(4, '0');
   const firstName = 'Test';
   const lastName = 'Auto';
-  const password = `Qa!${suffix}zZ9`;
+  const password = `Qwerty!23456`;
 
   log(`Signup: fill complete registration form (${firstName} ${lastName})`);
   await completeRegistrationPage.fillNameAndPassword({
@@ -95,7 +94,7 @@ export async function registerReferralUserFromLink(
   await page.screenshot({
     path: `openclaw-test-runs/signup-${Date.now()}-form-filled.png`,
     fullPage: true,
-  }).catch(() => {});
+  }).catch(() => { });
 
   await completeRegistrationPage.clickNext();
 
@@ -110,7 +109,7 @@ export async function registerReferralUserFromLink(
   await page.screenshot({
     path: `openclaw-test-runs/signup-${Date.now()}-after-next.png`,
     fullPage: true,
-  }).catch(() => {});
+  }).catch(() => { });
 
   // Step 4: verify code-wait screen is visible before Mailpit
   const codeScreenTitle = page.getByText(/we[’\']?ve sent you a code|enter verification code/i).first();
@@ -123,7 +122,7 @@ export async function registerReferralUserFromLink(
   await page.screenshot({
     path: `openclaw-test-runs/signup-${Date.now()}-code-screen.png`,
     fullPage: true,
-  }).catch(() => {});
+  }).catch(() => { });
 
   // Step 5: fetch email code from Mailpit and enter it
   log(`Signup: waiting for mailpit message for ${effectiveEmail}`);
@@ -141,21 +140,13 @@ export async function registerReferralUserFromLink(
     mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*sociala\.online[^\s"'<>]*)/, 1, 'i');
 
   if (code) {
-    log('Signup: entering 6-digit code split across inputs 0..5');
+    log('Signup: entering 6-digit code split across inputs 0..5: ' + code);
 
-    const splitInputs = page.locator('[name^="code-input-"]');
-    const splitCount = await splitInputs.count();
+    const splitInputs = await page.locator('input.verification-code-input');
 
-    if (splitCount >= 6) {
-      for (let i = 0; i < 6; i++) {
-        await splitInputs.nth(i).click({ timeout: 10_000 });
-        await splitInputs.nth(i).fill(code[i]);
-      }
-    } else {
-      const firstCodeInput = codeInputs.first();
-      await expect(firstCodeInput).toBeVisible({ timeout: 10_000 });
-      await firstCodeInput.click({ timeout: 10_000 });
-      await firstCodeInput.fill(code);
+    for (let i = 0; i < 6; i++) {
+      await splitInputs.nth(i).fill(code[i]);
+      await page.waitForTimeout(300);
     }
 
     const verifyButton = page.getByRole('button', { name: /verify|continue|next|confirm/i }).first();
@@ -167,16 +158,10 @@ export async function registerReferralUserFromLink(
     const continueButton = page.getByRole('button', { name: /continue|next|verify|confirm|log in|zaloguj/i }).first();
     if (await continueButton.isVisible().catch(() => false)) {
       log('Signup: clicking continue/verify after auth link');
-      await continueButton.click().catch(() => {});
+      await continueButton.click().catch(() => { });
     }
   } else {
     throw new Error(`Signup email for ${effectiveEmail} does not contain auth link or 6-digit code`);
-  }
-
-  const feedCustomizeModal = new FeedCustomizeModal(page);
-  if (await feedCustomizeModal.isVisible(5_000)) {
-    log('Signup: FeedCustomizeModal visible, choosing interests');
-    await feedCustomizeModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
   }
 
   const signupSuccessContinue = page.getByTestId('signup-success-continue-button').first();
@@ -185,10 +170,16 @@ export async function registerReferralUserFromLink(
     await signupSuccessContinue.click({ timeout: 10_000 });
   }
 
+  const feedCustomizeModal = new FeedCustomizeModal(page);
+  if (await feedCustomizeModal.isVisible(5_000)) {
+    log('Signup: FeedCustomizeModal visible, choosing interests');
+    await feedCustomizeModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
+  }
+
   await page.screenshot({
     path: `openclaw-test-runs/signup-${Date.now()}-after-code-submit.png`,
     fullPage: true,
-  }).catch(() => {});
+  }).catch(() => { });
 
   log('Signup: waiting to leave auth URL');
   await expect(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 20_000 });
@@ -211,7 +202,7 @@ export async function registerReferralUserFromLink(
       await page.goto(authLink, { waitUntil: 'domcontentloaded' });
       const continueButton = page.getByRole('button', { name: /continue|next|verify|confirm|log in|zaloguj/i }).first();
       if (await continueButton.isVisible().catch(() => false)) {
-        await continueButton.click().catch(() => {});
+        await continueButton.click().catch(() => { });
       }
     }
   }
