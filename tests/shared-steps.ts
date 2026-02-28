@@ -120,36 +120,50 @@ export class SharedSteps {
         await page.waitForLoadState('networkidle');
 
         await expect(createPostPage.nextButton).toHaveCount(1);
-        await expect(createPostPage.nextButton).toBeVisible({ timeout: 15_000 });
-        await expect(createPostPage.nextButton).toBeEnabled({ timeout: 15_000 });
-        await page.waitForTimeout(1000);
+        await expect(createPostPage.nextButton).toBeVisible({ timeout: 10_000 });
+        await expect(createPostPage.nextButton).toBeEnabled({ timeout: 10_000 });
+        await page.waitForTimeout(700);
 
         await Promise.all([
-            expect(createPostPage.nextButton).toBeVisible({ timeout: 15_000 }),
-            // createPostPage.nextButton.click({ timeout: 15_000, force: true }),
-            createPostPage.nextButton.click(),
+            expect(createPostPage.nextButton).toBeVisible({ timeout: 10_000 }),
+            createPostPage.nextButton.click({ timeout: 10_000, force: true }),
         ]);
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(700);
 
         await expect(createPostPage.nextButton).toHaveCount(1);
-        await expect(createPostPage.nextButton).toBeVisible({ timeout: 15_000 });
-        await expect(createPostPage.nextButton).toBeEnabled({ timeout: 15_000 });
-        await page.waitForTimeout(1000);
+        await expect(createPostPage.nextButton).toBeVisible({ timeout: 10_000 });
+        await expect(createPostPage.nextButton).toBeEnabled({ timeout: 10_000 });
+        await page.waitForTimeout(700);
 
         await Promise.all([
-            expect(createPostPage.nextButton).toBeVisible({ timeout: 15_000 }),
-            createPostPage.nextButton.click({ timeout: 15_000, force: true }),
+            expect(createPostPage.nextButton).toBeVisible({ timeout: 10_000 }),
+            createPostPage.nextButton.click({ timeout: 10_000, force: true }),
         ]);
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(700);
 
         await createPostPage.postPrice.fill('3.45');
 
         await createPostPage.description.click({ trial: false });
         await createPostPage.description.fill(("Paid description: " + this.testTextLorem100));
-        await createPostPage.confirmCheckbox.first().check();
-        await createPostPage.confirmCheckbox.last().check();
-        await page.waitForTimeout(1000);
-        await createPostPage.saveButton.click();
+
+        // There are 3 checkboxes on this step:
+        // 1) AI-generated content flag
+        // 2) Agreement
+        // 3) Agreement
+        // We must check 2+3 (or all when UI varies).
+        const visibleCheckboxes = page.locator('input[type="checkbox"]:visible:not([disabled])');
+        const cbCount = await visibleCheckboxes.count();
+        if (cbCount >= 3) {
+            await visibleCheckboxes.nth(1).check({ force: true });
+            await visibleCheckboxes.nth(2).check({ force: true });
+        } else {
+            for (let i = 0; i < cbCount; i++) {
+                await visibleCheckboxes.nth(i).check({ force: true });
+            }
+        }
+
+        await page.waitForTimeout(700);
+        await createPostPage.saveButton.click({ timeout: 10_000 });
         // await createPostPage.saveButton.scrollIntoViewIfNeeded({ timeout: 5000, });
         // await createPostPage.saveButton.click({ trial: false, timeout: 5000, force: true });
         await page.waitForTimeout(2000);
