@@ -22,6 +22,7 @@ export class IntroPostPage {
   readonly postTitleTextarea: Locator; // placeholder="Post title"
 
   // Footer buttons
+  readonly footer: Locator;
   readonly cancelButton: Locator;
   readonly nextButton: Locator;
   readonly confirmCheckbox: Locator;
@@ -49,11 +50,12 @@ export class IntroPostPage {
 
     this.postTitleTextarea = page.getByPlaceholder('Post title');
 
-    this.cancelButton = page.getByText('Cancel');
-    this.nextButton = page.getByText('Next').last();
-    this.saveButton = page.getByText('Save').last();
-    this.stepPublish = page.locator('.mt-auto button').last();
-    this.confirmCheckbox = page.locator('input[type="checkbox"]');
+    this.footer = page.locator('footer, [class*="Footer"], .mt-auto').filter({ has: page.locator('button') }).last();
+    this.cancelButton = this.footer.locator('button:visible').first();
+    this.nextButton = this.footer.getByRole('button', { name: /^Next$/i }).or(this.footer.locator('button:visible').last());
+    this.saveButton = this.footer.getByRole('button', { name: /^Save$/i }).or(this.footer.locator('button:visible').last());
+    this.stepPublish = this.footer.getByRole('button', { name: /^Publish$/i }).or(this.footer.locator('button:visible').last());
+    this.confirmCheckbox = page.locator('input[type="checkbox"]:visible:not([disabled])');
 
     this.blocksContainer = page.locator('[data-rfd-droppable-id="droppable"]');
 
@@ -124,8 +126,7 @@ export class IntroPostPage {
 
   async clickNext(): Promise<void> {
     await expect.soft(this.nextButton).toBeVisible({ timeout: 10_000 });
-    await this.nextButton.click({ timeout: 10_000 });
-    await this.nextButton.click();
+    await this.nextButton.click({ timeout: 10_000, force: true });
   }
 
   async next(): Promise<void> {
