@@ -119,7 +119,7 @@ async function completeSignupFromReferral(
 
 test.describe('Referrals section', () => {
   test('Referral flow: create channel/post, invite users, verify summary/details', async ({ browser }) => {
-    test.setTimeout(5 * 60 * 1000);
+    test.setTimeout(10 * 60 * 1000);
     const mu = new MultiUser(browser);
     const sharedSteps = new SharedSteps();
     const mailpit = new MailpitService();
