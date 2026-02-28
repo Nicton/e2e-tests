@@ -62,7 +62,6 @@ test.describe('Referrals section', () => {
     const mailpit = new MailpitService();
 
     await mu.add('Creator', { storageState: 'storage/Creator.json' });
-    await mu.add('Viewer', { storageState: 'storage/Viewer.json' });
 
     let creatorChannelLink = '';
     let creatorProfileLink = '';
@@ -120,10 +119,13 @@ test.describe('Referrals section', () => {
       creatorProfileLink = page.url();
     });
 
-    await mu.as('Viewer', 'Open referrals, copy referral link, remember baseline + own profile link', async (page) => {
-      stepLog('Viewer: opening referrals and saving baseline');
-      const sideMenu = new SideMenu(page);
-      const referralsPage = new ReferralsPage(page);
+    const viewerCtx = await browser.newContext({ storageState: 'storage/Viewer.json' });
+    const viewerPage = await viewerCtx.newPage();
+
+    await test.step('[Viewer-separate] Open referrals, copy referral link, remember baseline + own profile link', async () => {
+      stepLog('Viewer(separate context): opening referrals and saving baseline');
+      const sideMenu = new SideMenu(viewerPage);
+      const referralsPage = new ReferralsPage(viewerPage);
 
       await sideMenu.open();
       await sideMenu.goToReferral();
@@ -135,7 +137,6 @@ test.describe('Referrals section', () => {
       referralsLink = await referralsPage.copyReferralLinkFromClipboard();
       expect.soft(referralsLink).toContain('dk=');
 
-      // viewer profile URL is stable in current fixtures
       viewerProfileLink = `https://${envName()}.sociala.online/@viewer`;
     });
 
@@ -171,15 +172,15 @@ test.describe('Referrals section', () => {
       stepLog(`Referral user: completed ${user.email}`);
     }
 
-    await mu.as('Viewer', 'Refresh referrals and verify summary/details', async (page) => {
-      stepLog('Viewer: validating referrals summary and details');
-      const sideMenu = new SideMenu(page);
-      const referralsPage = new ReferralsPage(page);
+    await test.step('[Viewer-separate] Refresh referrals and verify summary/details', async () => {
+      stepLog('Viewer(separate context): validating referrals summary and details');
+      const sideMenu = new SideMenu(viewerPage);
+      const referralsPage = new ReferralsPage(viewerPage);
 
       await sideMenu.open();
       await sideMenu.goToReferral();
       await referralsPage.expectLoaded();
-      await page.reload({ waitUntil: 'domcontentloaded' });
+      await viewerPage.reload({ waitUntil: 'domcontentloaded' });
       await referralsPage.expectLoaded();
 
       const invitedAfter = await referralsPage.getInvitedCount();
@@ -188,10 +189,7 @@ test.describe('Referrals section', () => {
       expect.soft(invitedAfter).toBeGreaterThanOrEqual(invitedBefore + 2);
       expect.soft(earningsAfter).toBeGreaterThanOrEqual(earningsBefore);
 
-      // Summary list should contain detail rows/links
       await referralsPage.expectHasSummaryRows(2);
-
-      // Open detail page and validate content
       await referralsPage.openDetailByIndex(0);
       await referralsPage.expectDonateSourceVisible();
 
@@ -202,7 +200,7 @@ test.describe('Referrals section', () => {
     for (const actor of referralActors) {
       await actor.context.close();
     }
-
+    await viewerCtx.close();
     await mu.close();
   });
 });
