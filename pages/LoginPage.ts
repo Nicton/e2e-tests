@@ -6,6 +6,7 @@ export class LoginPage {
 
   readonly emailInput: Locator;
   readonly passwordInput: Locator;
+  readonly registerEmailInput: Locator;
 
   readonly rememberMeCheckbox: Locator;
   readonly rememberMeLabel: Locator;
@@ -26,6 +27,7 @@ export class LoginPage {
 
     this.emailInput = page.locator('[data-testid="login-email"], #login_email, input[name="email"], input[type="email"]').first();
     this.passwordInput = page.locator('[data-testid="login-password"], #login_password, input[name="password"], input[type="password"]').first();
+    this.registerEmailInput = page.locator('#register_email').first();
 
     this.rememberMeCheckbox = page.locator('[data-testid="remember-me"], #remember_me, input[name="remember_me"]').first();
     this.rememberMeLabel = page.locator('label[for="remember_me"]').first();
@@ -83,7 +85,7 @@ export class LoginPage {
 
   async signup(email: string): Promise<void> {
     await this.acceptTermsCheckbox.click();
-    await this.emailInput.fill(email);
+    await this.registerEmailInput.fill(email);
     await this.submit();
   }
 
