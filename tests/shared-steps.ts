@@ -10,6 +10,7 @@ import { DepositSuccessModal } from "../pages/components/modals/DepositSuccessMo
 import { DonationModal } from "../pages/components/modals/DonationModal";
 import { DonationSuccessModal } from "../pages/components/modals/DonationSuccessModal";
 import { PostsFeed } from "../pages/components/PostsFeed";
+import fs from "fs";
 
 export class SharedSteps {
 
@@ -160,23 +161,48 @@ export class SharedSteps {
         const sideMenu = new SideMenu(page);
         const wallet = new WalletPage(page);
 
+        const debugDir = 'openclaw-test-runs';
+        fs.mkdirSync(debugDir, { recursive: true });
+        const ts = Date.now();
+
+        // eslint-disable-next-line no-console
+        console.log(`[deposit] start url=${page.url()}`);
+        await page.screenshot({ path: `${debugDir}/deposit-${ts}-01-start.png`, fullPage: true }).catch(() => {});
+
         await page.waitForLoadState('domcontentloaded');
 
-        // Referral users may land on pages where side-menu links are not yet visible.
-        // Use menu when available, otherwise fallback to direct wallet URL.
         const walletLinkVisible = await sideMenu.walletLink.isVisible({ timeout: 2000 }).catch(() => false);
+        // eslint-disable-next-line no-console
+        console.log(`[deposit] walletLinkVisible=${walletLinkVisible}`);
+
         if (walletLinkVisible) {
+            // eslint-disable-next-line no-console
+            console.log('[deposit] navigation via side menu wallet link');
             await sideMenu.goToWallet();
         } else {
-            await page.goto(`https://${process.env.ENVIRONMENT}.sociala.online/wallet`, { waitUntil: 'domcontentloaded' });
+            const walletUrl = `https://${process.env.ENVIRONMENT}.sociala.online/wallet`;
+            // eslint-disable-next-line no-console
+            console.log(`[deposit] fallback direct goto wallet: ${walletUrl}`);
+            await page.goto(walletUrl, { waitUntil: 'domcontentloaded' });
         }
+
+        // eslint-disable-next-line no-console
+        console.log(`[deposit] after wallet navigation url=${page.url()}`);
+        await page.screenshot({ path: `${debugDir}/deposit-${ts}-02-after-wallet-nav.png`, fullPage: true }).catch(() => {});
 
         await page.waitForLoadState('domcontentloaded');
         await wallet.openDepositModal();
+        // eslint-disable-next-line no-console
+        console.log('[deposit] deposit modal opened');
+
         await wallet.depositModal.fillAmount(amount);
         await wallet.depositModal.submit();
+        // eslint-disable-next-line no-console
+        console.log('[deposit] deposit submit clicked, entering stripe');
 
         await this.fillStripe(page);
+        // eslint-disable-next-line no-console
+        console.log('[deposit] stripe flow completed');
     }
 
     async fillStripe(page: Page) {
