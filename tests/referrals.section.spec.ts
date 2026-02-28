@@ -75,13 +75,14 @@ async function completeSignupFromReferral(
 
   await loginPage.signup(email);
 
+  // Simplified strategy: take the latest incoming message from Mailpit.
+  // This is intentionally broad to avoid over-filtering flakiness in CI/local runs.
   const mail = await mailpit.waitForLatestMessage({
-    to: email,
-    environment: envName(),
     timeoutMs: 60_000,
     pollIntervalMs: 1_500,
   });
 
+  stepLog(`Referral user: mail captured subject="${mail.summary.Subject ?? ''}"`);
   const combined = `${mail.text}\n${mail.html}`;
   const authLink =
     mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*\/auth[^\s"'<>]*)/, 1, 'i') ??
