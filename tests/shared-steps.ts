@@ -80,7 +80,7 @@ export class SharedSteps {
         await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
         await page.waitForLoadState('domcontentloaded');
     }
-    
+
 
     async createIntroPost(page: Page) {
         const createPostPage = new CreatePostPage(page);
@@ -92,7 +92,10 @@ export class SharedSteps {
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
 
+        await page.waitForTimeout(4000);
+
         await createPostPage.checkConfirmIfPresent();
+        await page.waitForTimeout(1000);
         await createPostPage.clickSave();
 
         await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
@@ -147,7 +150,7 @@ export class SharedSteps {
         // await createPostPage.saveButton.click({ trial: false, timeout: 5000, force: true });
         await page.waitForTimeout(2000);
 
-        await createPostPage.stepPublish.click({timeout: 5000, force: true });
+        await createPostPage.stepPublish.click({ timeout: 5000, force: true });
         await page.waitForTimeout(2000);
     }
 
@@ -181,7 +184,7 @@ export class SharedSteps {
         await stripeEmbeddedCheckout.fillPreFilledShippingAddress();
         await stripeEmbeddedCheckout.fillCard(StripeEmbeddedCheckout.testCards.success);
         await stripeEmbeddedCheckout.payAndWaitForTopLevelRedirect();
-        await depositSuccessModal.okButton.click({timeout: 150000});
+        await depositSuccessModal.okButton.click({ timeout: 150000 });
     }
 
     async Donate(page: Page, amount: number) {
