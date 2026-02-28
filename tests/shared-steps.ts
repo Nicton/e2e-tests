@@ -80,7 +80,6 @@ export class SharedSteps {
 
         await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
         await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
-        await createPostPage.stepPublish.click();
         await page.waitForLoadState('domcontentloaded');
     }
 
