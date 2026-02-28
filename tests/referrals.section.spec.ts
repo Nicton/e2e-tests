@@ -64,6 +64,7 @@ async function completeSignupFromReferral(
   email: string,
   mailpit: MailpitService,
 ): Promise<BrowserContext> {
+  stepLog('Signup: creating anon context');
   const ctx = await browser.newContext({ storageState: 'storage/Anonim.json' });
   const page = await ctx.newPage();
 
@@ -71,10 +72,13 @@ async function completeSignupFromReferral(
 
   const url = new URL(referralLink);
   const registerUrl = `${url.origin}/auth/register${url.search}`;
+  stepLog(`Signup: goto register ${registerUrl}`);
   await page.goto(registerUrl, { waitUntil: 'domcontentloaded' });
 
+  stepLog(`Signup: submit email ${email}`);
   await loginPage.signup(email);
 
+  stepLog('Signup: waiting for latest mailpit message');
   // Simplified strategy: take the latest incoming message from Mailpit.
   // This is intentionally broad to avoid over-filtering flakiness in CI/local runs.
   const mail = await mailpit.waitForLatestMessage({
@@ -84,6 +88,7 @@ async function completeSignupFromReferral(
 
   stepLog(`Referral user: mail captured subject="${mail.summary.Subject ?? ''}"`);
   const combined = `${mail.text}\n${mail.html}`;
+  stepLog('Signup: parsing auth link/code from message');
   const authLink =
     mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*\/auth[^\s"'<>]*)/, 1, 'i') ??
     mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*sociala\.online[^\s"'<>]*)/, 1, 'i');
@@ -91,8 +96,10 @@ async function completeSignupFromReferral(
   const code = mailpit.extractAuthCode6(combined);
 
   if (authLink) {
+    stepLog('Signup: opening auth link from email');
     await page.goto(authLink, { waitUntil: 'domcontentloaded' });
   } else if (code) {
+    stepLog('Signup: using 6-digit code flow');
     const codeInputs = page.locator('input[name*="code"], input[autocomplete="one-time-code"], input[inputmode="numeric"]');
     const count = await codeInputs.count();
 
@@ -105,6 +112,7 @@ async function completeSignupFromReferral(
     }
 
     const verifyButton = page.getByRole('button', { name: /verify|continue|next|confirm/i }).first();
+    stepLog('Signup: code entered, trying confirm button');
     if (await verifyButton.isVisible().catch(() => false)) {
       await verifyButton.click();
     }
@@ -112,7 +120,9 @@ async function completeSignupFromReferral(
     throw new Error(`Signup email for ${email} does not contain auth link or 6-digit code`);
   }
 
+  stepLog('Signup: waiting to leave auth URL');
   await expect.soft(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: WAIT_MS });
+  stepLog('Signup: completed successfully');
 
   return ctx;
 }
@@ -216,20 +226,25 @@ test.describe('Referrals section', () => {
       try {
         stepLog(`Referral user: deposit for ${email}`);
         // fund wallet for all 3 payments (paid post + 2 donations)
+        stepLog(`Referral user: before deposit ${email}`);
         await sharedSteps.deposit(page, 80);
+        stepLog(`Referral user: after deposit ${email}`);
 
         stepLog(`Referral user: buying paid post for ${email}`);
         // buy creator paid post
         await page.goto(creatorChannelLink, { waitUntil: 'domcontentloaded' });
         await purchasePaidPost(page);
+        stepLog(`Referral user: paid post purchased ${email}`);
 
         stepLog(`Referral user: donate creator for ${email}`);
         // donate creator profile
         await openAndDonateOnProfile(page, creatorProfileLink, 10);
+        stepLog(`Referral user: creator donation done ${email}`);
 
         stepLog(`Referral user: donate viewer for ${email}`);
         // donate viewer profile
         await openAndDonateOnProfile(page, viewerProfileLink, 10);
+        stepLog(`Referral user: viewer donation done ${email}`);
       } finally {
         await anonCtx.close();
         stepLog(`Referral user: completed ${email}`);
