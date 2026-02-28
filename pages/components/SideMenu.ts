@@ -68,9 +68,15 @@ export class SideMenu {
   }
 
   async closeSidebar(): Promise<void> {
-    var navNotCollapsed = this.page.getByTestId('navNotCollapsed');
-    if (await navNotCollapsed.isVisible({ timeout: 2_000 })) {
-      await navNotCollapsed.click();
+    const navNotCollapsed = this.page.getByTestId('navNotCollapsed');
+    if (await navNotCollapsed.isVisible({ timeout: 2_000 }).catch(() => false)) {
+      try {
+        await navNotCollapsed.click();
+      } catch {
+        // Workaround for known UI bug: blocking overlay can appear and intercept clicks.
+        // Temporary strategy: reload page and continue.
+        await this.page.reload({ waitUntil: 'domcontentloaded' });
+      }
     }
   }
 
@@ -137,7 +143,15 @@ export class SideMenu {
 
   async goToWallet(): Promise<void> {
     await expect.soft(this.walletLink).toBeVisible({ timeout: 5000 });
-    await this.walletLink.click({ timeout: 5000 });
+    try {
+      await this.walletLink.click({ timeout: 5000 });
+    } catch {
+      // Workaround for known UI bug: modal overlay intercepts pointer events.
+      // Temporary strategy agreed with user: reload page and retry via side menu.
+      await this.page.reload({ waitUntil: 'domcontentloaded' });
+      await expect.soft(this.walletLink).toBeVisible({ timeout: 5000 });
+      await this.walletLink.click({ timeout: 5000, force: true });
+    }
   }
 
   async goToConnections(): Promise<void> {

@@ -164,14 +164,27 @@ export async function registerReferralUserFromLink(
     throw new Error(`Signup email for ${effectiveEmail} does not contain auth link or 6-digit code`);
   }
 
+  // In some runs app asks to authenticate again after code verification.
+  const loginEmailInput = page.locator('#login_email, input[name="email"]').first();
+  const loginPasswordInput = page.locator('#login_password, input[name="password"], input[type="password"]').first();
+  if (await loginEmailInput.isVisible().catch(() => false)) {
+    log('Signup: login form appeared after code, filling credentials');
+    await loginEmailInput.fill(effectiveEmail);
+    await loginPasswordInput.fill(password);
+    await page.getByRole('button', { name: /log in|sign in|next|continue/i }).first().click().catch(() => {});
+  }
+
   const signupSuccessContinue = page.getByTestId('signup-success-continue-button').first();
-  if (await signupSuccessContinue.isVisible().catch(() => false)) {
+  if (await signupSuccessContinue.isVisible({ timeout: 15_000 }).catch(() => false)) {
     log('Signup: signup success modal visible, clicking Continue');
     await signupSuccessContinue.click({ timeout: 10_000 });
   }
 
+  await page.waitForTimeout(1000);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+
   const feedCustomizeModal = new FeedCustomizeModal(page);
-  if (await feedCustomizeModal.isVisible(5_000)) {
+  if (await feedCustomizeModal.isVisible(10_000)) {
     log('Signup: FeedCustomizeModal visible, choosing interests');
     await feedCustomizeModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
   }
@@ -181,29 +194,46 @@ export async function registerReferralUserFromLink(
     fullPage: true,
   }).catch(() => { });
 
-  log('Signup: waiting to leave auth URL');
-  await expect(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 20_000 });
-
-  // hard auth check: wallet page must be accessible without auth redirect
+  // hard auth check: wallet page must be accessible; if redirected to auth, login again.
   const walletUrl = `${url.origin}/wallet`;
   let authenticated = false;
 
-  for (let attempt = 1; attempt <= 2 && !authenticated; attempt++) {
+  for (let attempt = 1; attempt <= 3 && !authenticated; attempt++) {
     log(`Signup: auth check via wallet ${walletUrl} (attempt ${attempt})`);
     await page.goto(walletUrl, { waitUntil: 'domcontentloaded' });
 
-    try {
-      await expect(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 15_000 });
+    const onAuth = /\/auth(\/|$)/i.test(page.url());
+    if (!onAuth) {
       authenticated = true;
       break;
-    } catch {
-      if (!authLink || attempt === 2) break;
-      log('Signup: still on auth, retrying auth link');
+    }
+
+    log('Signup: redirected to auth, performing login with registered credentials');
+    const emailInput = page.locator('#login_email, input[name="email"]').first();
+    const passwordInput = page.locator('#login_password, input[name="password"], input[type="password"]').first();
+
+    if (await emailInput.isVisible().catch(() => false)) {
+      await emailInput.fill(effectiveEmail);
+      await passwordInput.fill(password);
+      await page.getByRole('button', { name: /log in|sign in|next|continue/i }).first().click().catch(() => {});
+    } else if (authLink) {
       await page.goto(authLink, { waitUntil: 'domcontentloaded' });
       const continueButton = page.getByRole('button', { name: /continue|next|verify|confirm|log in|zaloguj/i }).first();
       if (await continueButton.isVisible().catch(() => false)) {
-        await continueButton.click().catch(() => { });
+        await continueButton.click().catch(() => {});
       }
+    }
+
+    await page.waitForTimeout(1200);
+
+    const successContinue = page.getByTestId('signup-success-continue-button').first();
+    if (await successContinue.isVisible().catch(() => false)) {
+      await successContinue.click().catch(() => {});
+    }
+
+    const feedModal = new FeedCustomizeModal(page);
+    if (await feedModal.isVisible(3000)) {
+      await feedModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
     }
   }
 

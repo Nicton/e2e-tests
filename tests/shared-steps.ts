@@ -175,16 +175,13 @@ export class SharedSteps {
         // eslint-disable-next-line no-console
         console.log(`[deposit] walletLinkVisible=${walletLinkVisible}`);
 
-        if (walletLinkVisible) {
-            // eslint-disable-next-line no-console
-            console.log('[deposit] navigation via side menu wallet link');
-            await sideMenu.goToWallet();
-        } else {
-            const walletUrl = `https://${process.env.ENVIRONMENT}.sociala.online/wallet`;
-            // eslint-disable-next-line no-console
-            console.log(`[deposit] fallback direct goto wallet: ${walletUrl}`);
-            await page.goto(walletUrl, { waitUntil: 'domcontentloaded' });
+        if (!walletLinkVisible) {
+            throw new Error('[deposit] wallet link is not visible in side menu');
         }
+
+        // eslint-disable-next-line no-console
+        console.log('[deposit] navigation via side menu wallet link (overlay workaround = reload + retry in SideMenu.goToWallet)');
+        await sideMenu.goToWallet();
 
         // eslint-disable-next-line no-console
         console.log(`[deposit] after wallet navigation url=${page.url()}`);
