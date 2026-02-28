@@ -46,14 +46,14 @@ export class IntroPostPage {
     this.stepPost = page.getByText('Post', { exact: true });
     this.stepPreview = page.getByText('Preview', { exact: true });
     this.stepSettings = page.getByText('Settings', { exact: true });
-    this.stepPublish = page.getByRole('button', { name: 'Publish' });
 
     this.postTitleTextarea = page.getByPlaceholder('Post title');
 
-    this.cancelButton = page.getByRole('button', { name: 'Cancel' });
-    this.nextButton = page.getByRole('button', { name: /^Next$/i });
-    this.saveButton = page.getByRole('button', { name: /^Save$/i });
-    this.confirmCheckbox = page.getByRole('checkbox').first();
+    this.cancelButton = page.getByText('Cancel');
+    this.nextButton = page.getByText('Next').last();
+    this.saveButton = page.getByText('Save').last();
+    this.stepPublish = page.locator('.mt-auto button').last();
+    this.confirmCheckbox = page.locator('input[type="checkbox"]');
 
     this.blocksContainer = page.locator('[data-rfd-droppable-id="droppable"]');
 
@@ -125,6 +125,7 @@ export class IntroPostPage {
   async clickNext(): Promise<void> {
     await expect.soft(this.nextButton).toBeVisible({ timeout: 10_000 });
     await this.nextButton.click({ timeout: 10_000 });
+    await this.nextButton.click();
   }
 
   async next(): Promise<void> {
@@ -137,9 +138,8 @@ export class IntroPostPage {
   }
 
   async checkConfirmIfPresent(): Promise<void> {
-    const checkbox = this.page.getByRole('checkbox').first();
-    if (await checkbox.isVisible().catch(() => false)) {
-      await checkbox.check({ force: true });
+    if (await this.confirmCheckbox.isVisible().catch(() => false)) {
+      await this.confirmCheckbox.check({ force: true });
     }
   }
 

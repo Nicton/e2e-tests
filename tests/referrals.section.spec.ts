@@ -179,13 +179,14 @@ test.describe('Referrals section', () => {
       stepLog('Creator: creating intro post in channel');
       await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
       await myChannelPage.startNewPostLabel.click();
-      await withStepTimeout('createIntroPost', 45_000, () => sharedSteps.createIntroPost(page));
+      await withStepTimeout('createIntroPost', 25_000, () => sharedSteps.createIntroPost(page));
 
       // Step 1 cont.: paid post in that channel
       stepLog('Creator: creating paid post in channel');
       await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
+      await myChannelPage.paidToggle.click({force: true});
       await myChannelPage.startNewPostLabel.click();
-      await withStepTimeout('createNewPaidPost', 60_000, () => sharedSteps.createNewPaidPost(page));
+      await withStepTimeout('createNewPaidPost', 25_000, () => sharedSteps.createNewPaidPost(page));
 
       // Step 2: copy channel link
       await expect.soft(myChannelPage.copyLinkButton.first()).toBeVisible({ timeout: WAIT_MS });

@@ -42,7 +42,7 @@ export class MyChannelPage {
     // Create post (центр)
     this.createNewPostCard = page.locator('[aria-label="Create new post"]'); // самый стабильный якорь
     this.writeYourTextCta = this.createNewPostCard.getByText("Write your text", { exact: true });
-    this.paidToggle = this.createNewPostCard.locator('input[type="checkbox"]');
+    this.paidToggle = this.page.locator('input[type="checkbox"]');
     this.freeLabel = this.createNewPostCard.getByText("Free", { exact: true });
     this.paidLabel = this.createNewPostCard.getByText("Paid", { exact: true });
     // this.startNewPostLabel = this.createNewPostCard.getByText("Start new post", { exact: true });
