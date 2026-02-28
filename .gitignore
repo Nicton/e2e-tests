@@ -7,6 +7,7 @@ node_modules/
 # Playwright artifacts
 # -----------------------------
 playwright-report/
+playwright-report-visual/
 test-results/
 blob-report/
 report/
@@ -25,6 +26,10 @@ storage/
 **/*.webp
 **/*.mp4
 **/*.webm
+
+# Keep ONLY visual baseline snapshots in git
+!tests/**/*.spec.ts-snapshots/
+!tests/**/*.spec.ts-snapshots/**
 
 # -----------------------------
 # Build / transpile outputs
