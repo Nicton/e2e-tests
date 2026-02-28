@@ -88,17 +88,27 @@ export class ReferralsPage {
   async openDetailsTabIfExists(): Promise<boolean> {
     if (await this.detailsTab.isVisible().catch(() => false)) {
       await this.detailsTab.click();
-      await this.page.waitForLoadState('networkidle');
+      await expect.soft(this.title.or(this.detailsTitle)).toBeVisible({ timeout: 10_000 });
       return true;
     }
     return false;
+  }
+
+  async getSummaryRowsCount(): Promise<number> {
+    return this.page.locator('a[href*="/referrals/history?"]').count();
+  }
+
+  async expectHasSummaryRows(minRows = 1): Promise<void> {
+    await expect.soft(this.page.locator('a[href*="/referrals/history?"]').first()).toBeVisible({ timeout: 10_000 });
+    const rows = await this.getSummaryRowsCount();
+    expect.soft(rows).toBeGreaterThanOrEqual(minRows);
   }
 
   async openDetailByIndex(index: number): Promise<void> {
     const link = this.page.locator('a[href*="/referrals/history?"]').nth(index);
     await expect.soft(link).toBeVisible({ timeout: 10_000 });
     await link.click();
-    await this.page.waitForLoadState('networkidle');
+    await this.expectDetailsPageLoaded();
   }
 
   async expectDetailsPageLoaded(): Promise<void> {
@@ -107,6 +117,10 @@ export class ReferralsPage {
     await expect.soft(this.detailsDateHeader).toBeVisible({ timeout: 15_000 });
     await expect.soft(this.detailsSourceHeader).toBeVisible({ timeout: 15_000 });
     await expect.soft(this.detailsEarnedHeader).toBeVisible({ timeout: 15_000 });
+  }
+
+  async expectDonateSourceVisible(): Promise<void> {
+    await expect.soft(this.page.getByText(/^Donate$/i).first()).toBeVisible({ timeout: 10_000 });
   }
 
   async getDetailsEarnedValues(): Promise<string[]> {
