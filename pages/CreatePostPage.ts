@@ -55,7 +55,7 @@ export class IntroPostPage {
     this.cancelButton = this.footer.locator('button:visible').first();
     this.nextButton = this.footer.getByRole('button', { name: /^Next$/i }).or(this.footer.locator('button:visible').last());
     this.saveButton = this.footer.getByRole('button', { name: /^Save$/i }).or(this.footer.locator('button:visible').last());
-    this.stepPublish = this.footer.getByRole('button', { name: /^Publish$/i }).or(this.footer.locator('button:visible').last());
+    this.stepPublish =this.footer.getByRole('button', { name: /^Publish$/i });
     this.confirmCheckbox = page.locator('input[type="checkbox"]');
     this.confirm18PlusCheckbox = page.locator('#isSFW');
 
