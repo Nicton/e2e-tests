@@ -160,10 +160,18 @@ export class SharedSteps {
         const sideMenu = new SideMenu(page);
         const wallet = new WalletPage(page);
 
-        await page.waitForLoadState();
-        await sideMenu.goToWallet();
-        await page.waitForLoadState();
+        await page.waitForLoadState('domcontentloaded');
 
+        // Referral users may land on pages where side-menu links are not yet visible.
+        // Use menu when available, otherwise fallback to direct wallet URL.
+        const walletLinkVisible = await sideMenu.walletLink.isVisible({ timeout: 2000 }).catch(() => false);
+        if (walletLinkVisible) {
+            await sideMenu.goToWallet();
+        } else {
+            await page.goto(`https://${process.env.ENVIRONMENT}.sociala.online/wallet`, { waitUntil: 'domcontentloaded' });
+        }
+
+        await page.waitForLoadState('domcontentloaded');
         await wallet.openDepositModal();
         await wallet.depositModal.fillAmount(amount);
         await wallet.depositModal.submit();
