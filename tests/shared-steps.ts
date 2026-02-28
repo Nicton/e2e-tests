@@ -192,9 +192,10 @@ message: `Post "${createdPost.title}" with expected body was not found`,
 
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
+        await page.waitForTimeout(1000);
         await createPostPage.clickNext();
 
-        await page.waitForTimeout(4000);
+        await page.waitForTimeout(2000);
 
         await createPostPage.checkConfirmIfPresent();
         await page.waitForTimeout(1000);
