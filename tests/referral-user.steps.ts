@@ -1,6 +1,7 @@
 import { Browser, BrowserContext, expect, Page } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { CompleteRegistrationPage } from '../pages/CompleteRegistrationPage';
+import { FeedCustomizeModal } from '../pages/components/modals/FeedCustomizeModal';
 import { MailpitService } from '../utils/mailpitService';
 
 export type ReferralActor = {
@@ -140,11 +141,22 @@ export async function registerReferralUserFromLink(
     mailpit.extractByRegex(combined, /(https?:\/\/[^\s"'<>]*sociala\.online[^\s"'<>]*)/, 1, 'i');
 
   if (code) {
-    log('Signup: entering 6-digit code from email into first input');
-    const firstCodeInput = codeInputs.first();
-    await expect(firstCodeInput).toBeVisible({ timeout: 10_000 });
-    await firstCodeInput.click({ timeout: 10_000 });
-    await firstCodeInput.fill(code);
+    log('Signup: entering 6-digit code split across inputs 0..5');
+
+    const splitInputs = page.locator('[name^="code-input-"]');
+    const splitCount = await splitInputs.count();
+
+    if (splitCount >= 6) {
+      for (let i = 0; i < 6; i++) {
+        await splitInputs.nth(i).click({ timeout: 10_000 });
+        await splitInputs.nth(i).fill(code[i]);
+      }
+    } else {
+      const firstCodeInput = codeInputs.first();
+      await expect(firstCodeInput).toBeVisible({ timeout: 10_000 });
+      await firstCodeInput.click({ timeout: 10_000 });
+      await firstCodeInput.fill(code);
+    }
 
     const verifyButton = page.getByRole('button', { name: /verify|continue|next|confirm/i }).first();
     if (await verifyButton.isVisible().catch(() => false)) await verifyButton.click();
@@ -161,8 +173,25 @@ export async function registerReferralUserFromLink(
     throw new Error(`Signup email for ${effectiveEmail} does not contain auth link or 6-digit code`);
   }
 
+  const feedCustomizeModal = new FeedCustomizeModal(page);
+  if (await feedCustomizeModal.isVisible(5_000)) {
+    log('Signup: FeedCustomizeModal visible, choosing interests');
+    await feedCustomizeModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
+  }
+
+  const signupSuccessContinue = page.getByTestId('signup-success-continue-button').first();
+  if (await signupSuccessContinue.isVisible().catch(() => false)) {
+    log('Signup: signup success modal visible, clicking Continue');
+    await signupSuccessContinue.click({ timeout: 10_000 });
+  }
+
+  await page.screenshot({
+    path: `openclaw-test-runs/signup-${Date.now()}-after-code-submit.png`,
+    fullPage: true,
+  }).catch(() => {});
+
   log('Signup: waiting to leave auth URL');
-  await expect(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 15_000 });
+  await expect(page).not.toHaveURL(/\/auth(\/|$)/, { timeout: 20_000 });
 
   // hard auth check: wallet page must be accessible without auth redirect
   const walletUrl = `${url.origin}/wallet`;
