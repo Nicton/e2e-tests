@@ -129,8 +129,8 @@ export class WalletPage {
   }
 
   async waitForLoaded() {
-    await expect.soft(this.root, "Wallet root should be visible").toBeVisible({ timeout: 10_000 });
-    await expect.soft(this.spinnerContainer, "Spinner should be hidden").toBeHidden({ timeout: 10_000 });
+    await expect.soft(this.root, "Wallet root should be visible").toBeVisible({ timeout: 3_000 });
+    await expect.soft(this.spinnerContainer, "Spinner should be hidden").toBeHidden({ timeout: 1_000 });
   }
 
   async openDepositModal() {

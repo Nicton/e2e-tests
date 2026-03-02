@@ -178,6 +178,7 @@ export class CreateChannelPage {
     }
 
     await this.page.getByText(optionText, { exact: true }).last().click();
+    await combobox.click();
   }
 
   private subscriptionPlanToggle(plan: SubscriptionPlan): Locator {
@@ -293,7 +294,8 @@ export class CreateChannelPage {
   }
 
   async addCategories(...categories: readonly ChannelCategory[]): Promise<void> {
-    for (const c of categories) await this.addCategory(c);
+    for (const c of categories) 
+      await this.addCategory(c);
   }
 
   async addMore(): Promise<void> {

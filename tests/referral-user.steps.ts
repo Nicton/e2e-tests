@@ -48,11 +48,11 @@ export async function registerReferralUserFromLink(
     await expect(loginPage.acceptTermsCheckbox).toBeVisible({ timeout: 10_000 });
     await loginPage.acceptTermsCheckbox.check();
     await expect(loginPage.acceptTermsCheckbox).toBeChecked();
-    await loginPage.submit();
+    await loginPage.nextButton.click();
 
     // give UI chance to render validation/confirmation state
     await page.waitForTimeout(1200);
-    const hasInvalidEmail = await invalidEmailError.isVisible().catch(() => false);
+    const hasInvalidEmail = await invalidEmailError.isVisible();
 
     if (!hasInvalidEmail) {
       log('Signup: invalid email not shown, email accepted');
@@ -60,7 +60,7 @@ export async function registerReferralUserFromLink(
         path: `openclaw-test-runs/signup-${Date.now()}-after-email-accepted.png`,
         fullPage: true,
       }).catch(() => { });
-      break;
+      continue;
     }
 
     log(`Signup: invalid email detected for ${effectiveEmail}`);
@@ -168,30 +168,32 @@ export async function registerReferralUserFromLink(
   // In some runs app asks to authenticate again after code verification.
   const loginEmailInput = page.locator('#login_email, input[name="email"]').first();
   const loginPasswordInput = page.locator('#login_password, input[name="password"], input[type="password"]').first();
-  if (await loginEmailInput.isVisible().catch(() => false)) {
+  if (await loginEmailInput.isVisible({timeout: 2000}).catch(() => false)) {
+      const loginPage = new LoginPage(page);
     log('Signup: login form appeared after code, filling credentials');
-    await loginEmailInput.fill(effectiveEmail);
-    await loginPasswordInput.fill(password);
-    await page.getByRole('button', { name: /log in|sign in|next|continue/i }).first().click();
-  }
-
-  const signupSuccessContinue = page.locator('.auth-form__submit-btn');
-  await signupSuccessContinue.isVisible({ timeout: 5_000 })
-    log('Signup: signup success modal visible, clicking Continue');
-    await signupSuccessContinue.click({ timeout: 1_000 });
+    await loginPage.login(effectiveEmail, password);  } 
   
+  await loginEmailInput.isVisible()
 
   await page.waitForTimeout(1000);
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(1000);
-  var sideMenu = new SideMenu(page);
-  await sideMenu.closeSidebar();
+
+  const signupSuccessContinue = page.locator('a.auth-form__submit-btn');
+  await signupSuccessContinue.isVisible({ timeout: 5_000 })
+  log('Signup: signup success modal visible, clicking Continue');
+  await signupSuccessContinue.click();
 
   const feedCustomizeModal = new FeedCustomizeModal(page);
   await feedCustomizeModal.isVisible(10_000);
   log('Signup: FeedCustomizeModal visible, choosing interests');
   await feedCustomizeModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
 
+
+  await page.waitForTimeout(1000);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1000);
+
+  var sideMenu = new SideMenu(page);
+  await sideMenu.closeSidebar();
 
   await page.screenshot({
     path: `openclaw-test-runs/signup-${Date.now()}-after-code-submit.png`,

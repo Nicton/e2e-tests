@@ -14,6 +14,7 @@ export class LoginPage {
 
   readonly forgotPasswordLink: Locator;
   readonly submitButton: Locator;
+  readonly nextButton: Locator;
 
   readonly googleOauthLink: Locator;
   readonly signUpLink: Locator;
@@ -34,7 +35,8 @@ export class LoginPage {
     this.acceptTermsCheckbox = page.locator('[name="accept_terms_and_privacy"]').first();
 
     this.forgotPasswordLink = page.locator('[data-testid="forgotPassword"], a[href*="forgot"]').first();
-    this.submitButton = page.locator('[data-testid="login-submit"], button:has-text("Next"), button[type="submit"]').first();
+    this.submitButton = page.getByTestId('login-submit').first();
+    this.nextButton = page.locator('.auth-form__submit-btn').first()
 
     this.googleOauthLink = page.locator('a[href^="/auth/login/google"]').first();
     this.signUpLink = page.locator('a[href="/auth/register"]').first();
@@ -86,7 +88,7 @@ export class LoginPage {
   async signup(email: string): Promise<void> {
     await this.acceptTermsCheckbox.click();
     await this.registerEmailInput.fill(email);
-    await this.submit();
+    await this.nextButton.click();
   }
 
   async expectErrorVisible(timeoutMs = 10_000): Promise<void> {

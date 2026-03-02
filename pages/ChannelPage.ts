@@ -24,6 +24,7 @@ export class ChannelPage {
   readonly ownerLink: Locator;
   readonly donateButtonInCard: Locator;
   readonly showMoreButton: Locator;
+  readonly showMoreAndPaidPartButton: Locator;
   readonly payButton: Locator;
 
   // --- Feed (center) ---
@@ -60,6 +61,8 @@ export class ChannelPage {
     // Donate в карточке (внизу)
     this.donateButtonInCard = this.page.locator('[data-testid="donate-button"], .mt-3.pt-3 button').or(this.channelCard.getByRole("button", { name: /donate/i })).first();
     this.showMoreButton = this.page.getByTestId('show-more-button').or(this.page.locator('[data-testid="post-show-more"]')).last();
+    this.showMoreAndPaidPartButton = this.page.locator('.secondary-text.text-white').last();
+   
     this.payButton = page.locator('button', { hasText: /^Pay\s+\$\d+(?:\.\d{1,2})?$/ });
 
     // Feed
