@@ -123,11 +123,11 @@ export class WalletPage {
     const blockingOverlay = this.page.locator('.modal-root, .new__modal__backdrop, [data-state="open"][role="dialog"] .modal-root').first();
     if (await blockingOverlay.isVisible().catch(() => false)) {
       await this.page.keyboard.press('Escape').catch(() => {});
-      await blockingOverlay.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {});
+      await blockingOverlay.waitFor({ state: 'hidden', timeout: 1_000 }).catch(() => {});
     }
 
     await expect.soft(this.depositButton, 'Deposit button should be visible').toBeVisible({ timeout: 10_000 });
-    await this.depositButton.click({ timeout: 10_000, force: true });
+    await this.depositButton.click({ timeout: 2_000, force: true });
   }
 
   async clickWithdraw() {
