@@ -51,11 +51,11 @@ export class LoginPage {
   }
 
   async expectOpened(): Promise<void> {
-    await this.title.waitFor({ state: 'visible', timeout: 5_000 });
+    await this.title.waitFor({ state: 'visible', timeout: 2_000 });
     await expect.soft(this.title).toBeVisible();
     await expect.soft(this.emailInput).toBeVisible();
     await expect.soft(this.passwordInput).toBeVisible();
-    await expect.soft(this.submitButton).toBeVisible();
+    await expect.soft(this.nextButton).toBeVisible();
   }
 
   async fillCredentials(email: string, password: string): Promise<void> {
@@ -73,8 +73,8 @@ export class LoginPage {
   }
 
   async submit(): Promise<void> {
-    await expect.soft(this.submitButton).toBeEnabled();
-    await this.submitButton.click();
+    await expect.soft(this.nextButton).toBeEnabled();
+    await this.nextButton.click();
   }
 
   async login(email: string, password: string, rememberMe = true): Promise<void> {
