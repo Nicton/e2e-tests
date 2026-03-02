@@ -99,13 +99,20 @@ export class ReferralsPage {
   }
 
   async expectHasSummaryRows(minRows = 1): Promise<void> {
-    await expect.soft(this.page.locator('a[href*="/referrals/history?"]').first()).toBeVisible({ timeout: 10_000 });
+    await expect.soft(this.page.locator('a[href*="/referrals/history?"]').last()).toBeVisible({ timeout: 10_000 });
     const rows = await this.getSummaryRowsCount();
     expect.soft(rows).toBeGreaterThanOrEqual(minRows);
   }
 
   async openDetailByIndex(index: number): Promise<void> {
     const link = this.page.locator('a[href*="/referrals/history?"]').nth(index);
+    await expect.soft(link).toBeVisible({ timeout: 10_000 });
+    await link.click();
+    await this.expectDetailsPageLoaded();
+  }
+
+  async openLastDetails(): Promise<void> {
+    const link = this.page.locator('a[href*="/referrals/history?"]').last();
     await expect.soft(link).toBeVisible({ timeout: 10_000 });
     await link.click();
     await this.expectDetailsPageLoaded();

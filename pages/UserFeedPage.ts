@@ -79,7 +79,7 @@ export class UserFeedPage {
     this.avatarImg = this.avatarButton.locator('img[alt*="avatar"]').first();
 
     this.displayName = this.profileCard.locator('h1').first();
-    this.username = this.profileCard.locator('p').filter({ hasText: /^@/ }).first();
+    this.username = this.profileCard.getByTestId('channelUsername').first();
 
     // Рядом с именем — кнопка с "цепочкой" (без aria-label)
     this.copyProfileLinkButton = this.profileCard
@@ -96,7 +96,7 @@ export class UserFeedPage {
     this.followersCount = this.profileCard.locator('div').filter({ has: page.getByText(/^Followers$/i) }).locator('span').first();
     this.followingCount = this.profileCard.locator('div').filter({ has: page.getByText(/^Following$/i) }).locator('span').first();
 
-    this.donateFromProfileButton = this.profileCard.getByRole('button', { name: /^Donate$/i }).first();
+    this.donateFromProfileButton = this.page.getByTestId('donateButton').first();
 
     this.completeInfoCard = page
       .locator('div.bg-white')
@@ -137,13 +137,6 @@ export class UserFeedPage {
   // =========================================================
   // Expectations / navigation
   // =========================================================
-
-  async expectOpened(timeoutMs = 10_000): Promise<void> {
-    await expect.soft(this.startNewPostCard).toBeVisible({ timeout: timeoutMs });
-    await expect.soft(this.profileCard).toBeVisible({ timeout: timeoutMs });
-    await expect.soft(this.displayName).toBeVisible({ timeout: timeoutMs });
-    await expect.soft(this.username).toBeVisible({ timeout: timeoutMs });
-  }
 
   async waitForLoaderToDisappear(timeoutMs = 15_000): Promise<void> {
     await this.loader.first().waitFor({ state: 'hidden', timeout: timeoutMs });

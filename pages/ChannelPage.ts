@@ -63,7 +63,7 @@ export class ChannelPage {
     this.showMoreButton = this.page.getByTestId('show-more-button').or(this.page.locator('[data-testid="post-show-more"]')).last();
     this.showMoreAndPaidPartButton = this.page.locator('.secondary-text.text-white').last();
    
-    this.payButton = page.locator('button', { hasText: /^Pay\s+\$\d+(?:\.\d{1,2})?$/ });
+    this.payButton = page.getByTestId('pay-button');
 
     // Feed
     this.feed = page.locator(".feed-container").first();

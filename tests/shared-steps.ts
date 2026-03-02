@@ -263,7 +263,7 @@ message: `Post "${createdPost.title}" with expected body was not found`,
 
         // eslint-disable-next-line no-console
         console.log(`[deposit] start url=${page.url()}`);
-        await page.screenshot({ path: `${debugDir}/deposit-${ts}-01-start.png`, fullPage: true }).catch(() => {});
+        await page.screenshot({ path: `${debugDir}/deposit-${ts}-01-start.png`, fullPage: true }).catch(() => { });
 
         await page.waitForLoadState('domcontentloaded');
 
@@ -281,19 +281,12 @@ message: `Post "${createdPost.title}" with expected body was not found`,
 
         // eslint-disable-next-line no-console
         console.log(`[deposit] after wallet navigation url=${page.url()}`);
-        await page.screenshot({ path: `${debugDir}/deposit-${ts}-02-after-wallet-nav.png`, fullPage: true }).catch(() => {});
+        await page.screenshot({ path: `${debugDir}/deposit-${ts}-02-after-wallet-nav.png`, fullPage: true }).catch(() => { });
 
         await page.waitForLoadState('domcontentloaded');
-        try {
-            await wallet.openDepositModal();
-            // eslint-disable-next-line no-console
-            console.log('[deposit] deposit modal opened');
-        } catch (error) {
-            await page.screenshot({ path: `${debugDir}/deposit-${ts}-03-open-modal-failed.png`, fullPage: true }).catch(() => {});
-            // eslint-disable-next-line no-console
-            console.log(`[deposit] openDepositModal failed: ${String(error)}`);
-            throw error;
-        }
+        await wallet.openDepositModal();
+        // eslint-disable-next-line no-console
+        console.log('[deposit] deposit modal opened');
 
         await wallet.depositModal.fillAmount(amount);
         await wallet.depositModal.submit();

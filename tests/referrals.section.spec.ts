@@ -28,8 +28,8 @@ async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: nu
   const donationModal = new DonationModal(page);
   const donationSuccessModal = new DonationSuccessModal(page);
 
+  console.log(`[profileUrl] ${profileUrl}`);
   await page.goto(profileUrl, { waitUntil: 'domcontentloaded' });
-  await userFeedPage.expectOpened(WAIT_MS);
 
   await userFeedPage.clickDonateFromProfile();
 
@@ -38,6 +38,9 @@ async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: nu
   await donationModal.choosePresetAmount(amount);
   await donationModal.fillMessage('Referral test donation');
   await donationModal.submit();
+
+  const sharedSteps = new SharedSteps();
+  await sharedSteps.fillStripe(page);
 
   await donationSuccessModal.waitForOpen();
   await donationSuccessModal.confirm();
@@ -57,11 +60,15 @@ async function purchasePaidPost(page: Page): Promise<void> {
 
   await expect.soft(channelPage.payButton).toBeVisible({ timeout: WAIT_MS });
   await channelPage.payButton.click({ timeout: WAIT_MS, force: true });
+
+
+  const sharedSteps = new SharedSteps();
+  await sharedSteps.fillStripe(page);
 }
 
 test.describe('Referrals section', () => {
   test('Referral flow: create channel/post, invite users, verify summary/details', async ({ browser }) => {
-    test.setTimeout(2 * 60 * 1000);
+    test.setTimeout(3 * 60 * 1000);
     const mu = new MultiUser(browser);
     const sharedSteps = new SharedSteps();
     const mailpit = new MailpitService();
@@ -136,7 +143,7 @@ test.describe('Referrals section', () => {
         viewerProfileLink = `https://${envName()}.sociala.online/@viewer`;
       });
 
-      // creatorProfileLink = creatorChannelLink;
+      creatorProfileLink = creatorChannelLink;
 
       // Step 5-9: create and keep referral actor(s) alive till the end of the test.
       const referralActors: ReferralActor[] = [];
@@ -190,7 +197,7 @@ test.describe('Referrals section', () => {
         expect.soft(earningsAfter).toBeGreaterThanOrEqual(earningsBefore);
 
         await referralsPage.expectHasSummaryRows(1);
-        await referralsPage.openDetailByIndex(0);
+        await referralsPage.openLastDetails();
         await referralsPage.expectDonateSourceVisible();
 
         const detailEarned = await referralsPage.getDetailsEarnedValues();

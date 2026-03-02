@@ -60,7 +60,7 @@ export async function registerReferralUserFromLink(
         path: `openclaw-test-runs/signup-${Date.now()}-after-email-accepted.png`,
         fullPage: true,
       }).catch(() => { });
-      continue;
+      break;
     }
 
     log(`Signup: invalid email detected for ${effectiveEmail}`);
