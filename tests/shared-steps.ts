@@ -22,6 +22,12 @@ import { UserFeedPage } from "../pages/UserFeedPage";
 import { ChannelPage } from "../pages/ChannelPage";
 import { NewPaidPostOriginsPage } from "../pages/NewPaidPostOriginsPage";
 import { CreatedPost } from "../db/models/createdpost.models";
+import fs from "fs";
+import { FeedCustomizeModal } from "../pages/components/modals/FeedCustomizeModal";
+import { LoginPage } from "../pages/LoginPage";
+import { CompleteRegistrationPage } from "../pages/CompleteRegistrationPage";
+import { MailpitService } from "../utils/mailpitService";
+import { ReferralActor } from "./referral-user.steps";
 
 export class SharedSteps {
 
