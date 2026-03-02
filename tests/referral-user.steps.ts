@@ -1,9 +1,4 @@
-import { Browser, BrowserContext, expect, Page } from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
-import { CompleteRegistrationPage } from '../pages/CompleteRegistrationPage';
-import { FeedCustomizeModal } from '../pages/components/modals/FeedCustomizeModal';
-import { MailpitService } from '../utils/mailpitService';
-import { SideMenu } from '../pages/components/SideMenu';
+import { BrowserContext, Page } from '@playwright/test';
 
 export type ReferralActor = {
   email: string;
