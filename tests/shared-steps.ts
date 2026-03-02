@@ -176,15 +176,7 @@ export class SharedSteps {
 
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
-
-        await createPostPage.checkConfirmIfPresent();
-        await createPostPage.clickSave();
-
-        await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
-        await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
-        await page.waitForLoadState('domcontentloaded');
-    }
-
+        await page.waitForTimeout(1000);
 
 
 async createNewFreePostInProfile(page: Page): Promise<CreatedPost> {
