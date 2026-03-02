@@ -55,7 +55,7 @@ export class IntroPostPage {
     this.cancelButton = this.footer.locator('button:visible').first();
     this.nextButton = this.footer.getByRole('button', { name: /^Next$/i }).or(this.footer.locator('button:visible').last());
     this.saveButton = this.footer.getByRole('button', { name: /^Save$/i }).or(this.footer.locator('button:visible').last());
-    this.stepPublish =this.footer.getByRole('button', { name: /^Publish$/i });
+    this.stepPublish = this.page.getByRole('button', { name: /^Publish$/i });
     this.confirmCheckbox = page.locator('input[type="checkbox"]');
     this.confirm18PlusCheckbox = page.locator('#isSFW');
 
@@ -128,8 +128,7 @@ export class IntroPostPage {
   }
 
   async clickNext(): Promise<void> {
-    await expect.soft(this.nextButton).toBeVisible({ timeout: 10_000 });
-    await this.nextButton.click({ timeout: 10_000, force: true });
+    await this.nextButton.click({ timeout: 10_000 });
   }
 
   async next(): Promise<void> {
@@ -143,18 +142,18 @@ export class IntroPostPage {
 
   async checkConfirmIfPresent(): Promise<void> {
     await this.page.waitForTimeout(2000);
-    if (await this.confirm18PlusCheckbox.isVisible({ timeout: 10_000 })) {
-      await this.confirm18PlusCheckbox.last().click({ force: true });
+    await this.confirm18PlusCheckbox.isVisible({ timeout: 10_000 })
 
-      if (await this.confirm18PlusCheckbox.isChecked({ timeout: 5_000 }) == false) {
-        await this.page.waitForTimeout(500);
-        await this.confirm18PlusCheckbox.last().click();
-      }
+    await this.confirm18PlusCheckbox.last().click({ force: true });
 
-      if (await this.confirm18PlusCheckbox.isChecked({ timeout: 5_000 }) == false) {
-        await this.page.waitForTimeout(500);
-        await this.confirm18PlusCheckbox.last().click();
-      }
+    if (await this.confirm18PlusCheckbox.isChecked({ timeout: 5_000 }) == false) {
+      await this.page.waitForTimeout(500);
+      await this.confirm18PlusCheckbox.last().click();
+    }
+
+    if (await this.confirm18PlusCheckbox.isChecked({ timeout: 5_000 }) == false) {
+      await this.page.waitForTimeout(500);
+      await this.confirm18PlusCheckbox.last().click();
     }
   }
 

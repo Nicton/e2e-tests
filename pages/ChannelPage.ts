@@ -65,7 +65,7 @@ export class ChannelPage {
     // Feed
     this.feed = page.locator(".feed-container").first();
     this.posts = this.feed.locator('article[data-post-id]');
-    this.accessWillBeAvailableSoon = this.page.locator('.text-brand-primary');
+    this.accessWillBeAvailableSoon = this.page.locator('.text-brand-primary').last();
   }
 
   async goto(params: { url?: string; handle?: string; dk?: string }) {
