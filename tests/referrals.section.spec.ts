@@ -9,7 +9,7 @@ import { DonationModal } from '../pages/components/modals/DonationModal';
 import { DonationSuccessModal } from '../pages/components/modals/DonationSuccessModal';
 import { MailpitService } from '../utils/mailpitService';
 import { ReferralsPage } from '../pages/ReferralsPage';
-import { ReferralActor, registerReferralUserFromLink } from './referral-user.steps';
+import { ReferralActor } from './referral-user.steps';
 import { buildReferralUsers } from '../utils/referralUsersFactory';
 
 function envName(): string {
@@ -71,7 +71,6 @@ test.describe('Referrals section', () => {
     test.setTimeout(3 * 60 * 1000);
     const mu = new MultiUser(browser);
     const sharedSteps = new SharedSteps();
-    const mailpit = new MailpitService();
 
     await mu.add('Creator', { storageState: 'storage/Creator.json' });
     await mu.add('Viewer', { storageState: 'storage/Viewer.json' });
@@ -124,7 +123,6 @@ test.describe('Referrals section', () => {
     });
 
     await mu.as('Viewer', 'Open viewer profile page', async (page) => {
-
       await test.step('[Viewer-separate] Open referrals, copy referral link, remember baseline + own profile link', async () => {
         stepLog('Viewer(separate context): opening referrals and saving baseline');
         const sideMenu = new SideMenu(page);
@@ -147,10 +145,11 @@ test.describe('Referrals section', () => {
 
       // Step 5-9: create and keep referral actor(s) alive till the end of the test.
       const referralActors: ReferralActor[] = [];
+      const sharedSteps = new SharedSteps();
       for (const user of referralUsers) {
         await mu.as('Anonim', `Register and setup referral user ${user.email}`, async (page) => {
           stepLog(`Referral user: signup start for ${user.email}`);
-          const actor = await registerReferralUserFromLink(browser, referralsLink, user.email, stepLog, mailpit);
+          const actor = await sharedSteps.RegisterReferralUserFromLink(browser, referralsLink, user.email, stepLog);
           referralActors.push(actor);
 
           stepLog(`Referral user: deposit for ${user.email}`);
