@@ -3,6 +3,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { CompleteRegistrationPage } from '../pages/CompleteRegistrationPage';
 import { FeedCustomizeModal } from '../pages/components/modals/FeedCustomizeModal';
 import { MailpitService } from '../utils/mailpitService';
+import { SideMenu } from '../pages/components/SideMenu';
 
 export type ReferralActor = {
   email: string;
@@ -171,23 +172,26 @@ export async function registerReferralUserFromLink(
     log('Signup: login form appeared after code, filling credentials');
     await loginEmailInput.fill(effectiveEmail);
     await loginPasswordInput.fill(password);
-    await page.getByRole('button', { name: /log in|sign in|next|continue/i }).first().click().catch(() => {});
+    await page.getByRole('button', { name: /log in|sign in|next|continue/i }).first().click();
   }
 
-  const signupSuccessContinue = page.getByTestId('signup-success-continue-button').first();
-  if (await signupSuccessContinue.isVisible({ timeout: 15_000 }).catch(() => false)) {
+  const signupSuccessContinue = page.locator('.auth-form__submit-btn');
+  await signupSuccessContinue.isVisible({ timeout: 5_000 })
     log('Signup: signup success modal visible, clicking Continue');
-    await signupSuccessContinue.click({ timeout: 10_000 });
-  }
+    await signupSuccessContinue.click({ timeout: 1_000 });
+  
 
   await page.waitForTimeout(1000);
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1000);
+  var sideMenu = new SideMenu(page);
+  await sideMenu.closeSidebar();
 
   const feedCustomizeModal = new FeedCustomizeModal(page);
-  if (await feedCustomizeModal.isVisible(10_000)) {
-    log('Signup: FeedCustomizeModal visible, choosing interests');
-    await feedCustomizeModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
-  }
+  await feedCustomizeModal.isVisible(10_000);
+  log('Signup: FeedCustomizeModal visible, choosing interests');
+  await feedCustomizeModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
+
 
   await page.screenshot({
     path: `openclaw-test-runs/signup-${Date.now()}-after-code-submit.png`,
@@ -215,12 +219,12 @@ export async function registerReferralUserFromLink(
     if (await emailInput.isVisible().catch(() => false)) {
       await emailInput.fill(effectiveEmail);
       await passwordInput.fill(password);
-      await page.getByRole('button', { name: /log in|sign in|next|continue/i }).first().click().catch(() => {});
+      await page.getByRole('button', { name: /log in|sign in|next|continue/i }).first().click();
     } else if (authLink) {
       await page.goto(authLink, { waitUntil: 'domcontentloaded' });
       const continueButton = page.getByRole('button', { name: /continue|next|verify|confirm|log in|zaloguj/i }).first();
       if (await continueButton.isVisible().catch(() => false)) {
-        await continueButton.click().catch(() => {});
+        await continueButton.click();
       }
     }
 
@@ -228,7 +232,7 @@ export async function registerReferralUserFromLink(
 
     const successContinue = page.getByTestId('signup-success-continue-button').first();
     if (await successContinue.isVisible().catch(() => false)) {
-      await successContinue.click().catch(() => {});
+      await successContinue.click();
     }
 
     const feedModal = new FeedCustomizeModal(page);

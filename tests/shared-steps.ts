@@ -64,36 +64,19 @@ export class SharedSteps {
         await createChannelPage.submit();
     }
 
-    async createNewFreePost(page: Page) {
+    async createNewFreePost(page: Page, postName: string = `Free post №${randomInt(1, 100000)}`) {
         const createPostPage = new CreatePostPage(page);
 
         await expect.soft(createPostPage.postTitleTextarea).toBeVisible({ timeout: 10_000 });
-        await createPostPage.postTitleTextarea.fill("Test free post #" + randomInt(1, 100000));
-        await createPostPage.fillLastTextBlock(this.testTextLorem);
-
-        await createPostPage.clickNext();
-        await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
-
-        await createPostPage.checkConfirmIfPresent();
-        await createPostPage.clickSave();
-
-        await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
-        await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
-        await page.waitForLoadState('domcontentloaded');
-    }
-
-
-    async createIntroPost(page: Page) {
-        const createPostPage = new CreatePostPage(page);
-
-        await expect.soft(createPostPage.postTitleTextarea).toBeVisible({ timeout: 10_000 });
-        await createPostPage.postTitleTextarea.fill("Test free intro post #" + randomInt(1, 100000));
+        await createPostPage.postTitleTextarea.fill(postName);
         await createPostPage.fillLastTextBlock(this.testTextLorem);
 
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
         await page.waitForTimeout(1000);
+
         await createPostPage.clickNext();
+        await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
 
         await page.waitForTimeout(2000);
 
@@ -104,6 +87,11 @@ export class SharedSteps {
         await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
         await createPostPage.stepPublish.click({ timeout: 10_000, force: true });
         await page.waitForLoadState('domcontentloaded');
+    }
+
+
+    async createIntroPost(page: Page) {
+        await this.createNewFreePost(page, "Intro post. " + `Test №${randomInt(1, 100000)}`);
     }
 
     async createNewPaidPost(page: Page) {
