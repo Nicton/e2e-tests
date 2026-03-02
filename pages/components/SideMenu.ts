@@ -69,14 +69,8 @@ export class SideMenu {
 
   async closeSidebar(): Promise<void> {
     const navNotCollapsed = this.page.getByTestId('navNotCollapsed');
-    if (await navNotCollapsed.isVisible({ timeout: 2_000 }).catch(() => false)) {
-      try {
-        await navNotCollapsed.click();
-      } catch {
-        // Workaround for known UI bug: blocking overlay can appear and intercept clicks.
-        // Temporary strategy: reload page and continue.
-        await this.page.reload({ waitUntil: 'domcontentloaded' });
-      }
+    if (await navNotCollapsed.isVisible({ timeout: 2_000 })) {
+      await navNotCollapsed.click();
     }
   }
 
@@ -102,7 +96,7 @@ export class SideMenu {
     await expect(paidPost).toBeVisible({ timeout: 15_000 });
     await paidPost.click({ timeout: 15_000 });
 
-        await this.page.waitForTimeout(1000);
+    await this.page.waitForTimeout(1000);
 
     const myProfileRow = await this.page
       .locator('button, [role="button"], a')

@@ -37,7 +37,7 @@ export class SharedSteps {
         await createChannelPage.fillNickname("Test.Nick.name" + randomInt(1, 100000));
 
         // Keep category interaction resilient: one stable category is enough for this flow.
-        await createChannelPage.addCategories('Business');
+        await createChannelPage.addCategories('Business', 'Beauty', 'Travel');
         await createChannelPage.submit();
     }
 
