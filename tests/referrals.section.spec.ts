@@ -2,69 +2,17 @@ import { expect, Page, test } from '@playwright/test';
 import { MultiUser } from '../utils/MultiUser';
 import { SharedSteps } from './shared-steps';
 import { SideMenu } from '../pages/components/SideMenu';
-import { ChannelPage } from '../pages/ChannelPage';
 import { MyChannelPage } from '../pages/MyChannelPage';
-import { UserFeedPage } from '../pages/UserFeedPage';
-import { DonationModal } from '../pages/components/modals/DonationModal';
-import { DonationSuccessModal } from '../pages/components/modals/DonationSuccessModal';
-import { MailpitService } from '../utils/mailpitService';
 import { ReferralsPage } from '../pages/ReferralsPage';
 import { ReferralActor } from './referral-user.steps';
 import { buildReferralUsers } from '../utils/referralUsersFactory';
 
-function envName(): string {
-  return (process.env.ENVIRONMENT ?? 'delta').trim().toLowerCase();
-}
-
 const WAIT_MS = 10_000;
 
 function stepLog(step: string): void {
-  // eslint-disable-next-line no-console
   console.log(`[referrals] ${step}`);
 }
 
-async function openAndDonateOnProfile(page: Page, profileUrl: string, amount: number): Promise<void> {
-  const userFeedPage = new UserFeedPage(page);
-  const donationModal = new DonationModal(page);
-  const donationSuccessModal = new DonationSuccessModal(page);
-
-  console.log(`[profileUrl] ${profileUrl}`);
-  await page.goto(profileUrl, { waitUntil: 'domcontentloaded' });
-
-  await userFeedPage.clickDonateFromProfile();
-
-  await donationModal.waitForOpen();
-  await donationModal.selectCadence('one-time');
-  await donationModal.choosePresetAmount(amount);
-  await donationModal.fillMessage('Referral test donation');
-  await donationModal.submit();
-
-  const sharedSteps = new SharedSteps();
-  await sharedSteps.fillStripe(page);
-
-  await donationSuccessModal.waitForOpen();
-  await donationSuccessModal.confirm();
-}
-
-async function purchasePaidPost(page: Page): Promise<void> {
-  const channelPage = new ChannelPage(page);
-
-  await expect.soft(channelPage.showMoreAndPaidPartButton).toBeVisible({ timeout: WAIT_MS });
-  const target = channelPage.showMoreAndPaidPartButton.last();
-  await page.waitForTimeout(500);
-  await target.hover({ timeout: WAIT_MS });
-  await page.waitForTimeout(500);
-  await target.click({ timeout: WAIT_MS, force: true });
-  await page.waitForTimeout(500);
-  await target.click({ timeout: WAIT_MS, force: true });
-
-  await expect.soft(channelPage.payButton).toBeVisible({ timeout: WAIT_MS });
-  await channelPage.payButton.click({ timeout: WAIT_MS, force: true });
-
-
-  const sharedSteps = new SharedSteps();
-  await sharedSteps.fillStripe(page);
-}
 
 test.describe('Referrals section', () => {
   test('Referral flow: create channel/post, invite users, verify summary/details', async ({ browser }) => {
@@ -94,7 +42,7 @@ test.describe('Referrals section', () => {
 
       await sideMenu.open();
 
-      // Step 1: free channel creation (fail-fast retries)
+      // Step -1: free channel creation (fail-fast retries)
       stepLog('Creator: creating free public channel');
       await sharedSteps.createNewFreeChannel(page, 'public');
       await expect.soft(myChannelPage.startNewPostLabel).toBeVisible({ timeout: WAIT_MS });
@@ -138,7 +86,7 @@ test.describe('Referrals section', () => {
         referralsLink = await referralsPage.copyReferralLinkFromClipboard();
         expect.soft(referralsLink).toContain('dk=');
 
-        viewerProfileLink = `https://${envName()}.sociala.online/@viewer`;
+        viewerProfileLink = `https://${process.env.ENVIRONMENT}.sociala.online/@viewer`;
       });
 
       creatorProfileLink = creatorChannelLink;
@@ -159,15 +107,15 @@ test.describe('Referrals section', () => {
 
           stepLog(`Referral user: buying paid post for ${user.email}`);
           await actor.page.goto(creatorChannelLink, { waitUntil: 'domcontentloaded' });
-          await purchasePaidPost(actor.page);
+          await sharedSteps.PurchasePaidPost(actor.page);
           stepLog(`Referral user: paid post purchased ${user.email}`);
 
           stepLog(`Referral user: donate creator for ${user.email}`);
-          await openAndDonateOnProfile(actor.page, creatorProfileLink, 10);
+          await sharedSteps.OpenAndDonateOnProfile(actor.page, creatorProfileLink, 10);
           stepLog(`Referral user: creator donation done ${user.email}`);
 
           stepLog(`Referral user: donate viewer for ${user.email}`);
-          await openAndDonateOnProfile(actor.page, viewerProfileLink, 10);
+          await sharedSteps.OpenAndDonateOnProfile(actor.page, viewerProfileLink, 10);
           stepLog(`Referral user: viewer donation done ${user.email}`);
           stepLog(`Referral user: completed ${user.email}`);
         });

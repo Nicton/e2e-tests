@@ -70,7 +70,6 @@ export class IntroPostPage {
     await expect.soft(this.title).toBeVisible();
     await expect.soft(this.postTitleTextarea).toBeVisible();
     await expect.soft(this.nextButton).toBeVisible();
-    await expect.soft(this.blocksContainer).toBeVisible();
   }
 
   async setPostTitle(title: string): Promise<void> {

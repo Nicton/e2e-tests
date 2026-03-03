@@ -120,14 +120,9 @@ export class WalletPage {
   }
 
   async openDepositModal() {
-    const blockingOverlay = this.page.locator('.modal-root, .new__modal__backdrop, [data-state="open"][role="dialog"] .modal-root').first();
-    if (await blockingOverlay.isVisible().catch(() => false)) {
-      await this.page.keyboard.press('Escape').catch(() => {});
-      await blockingOverlay.waitFor({ state: 'hidden', timeout: 1_000 }).catch(() => {});
-    }
-
-    await expect.soft(this.depositButton, 'Deposit button should be visible').toBeVisible({ timeout: 10_000 });
-    await this.depositButton.click({ timeout: 2_000, force: true });
+    await this.page.waitForTimeout(500);
+    await expect.soft(this.depositButton, 'Deposit button should be visible').toBeVisible({ timeout: 3_000 });
+    await this.depositButton.click({ timeout: 2_000 });
   }
 
   async clickWithdraw() {
@@ -201,12 +196,12 @@ class DepositModal {
 
   constructor(page: Page) {
     this.page = page;
-    this.root = page.locator("#wallet-deposit-modal");
+    this.root = page.locator(".modal-root");
     this.title = this.root.locator(".new__modal__title", { hasText: "Deposit" });
     this.closeButton = this.root.locator(".new__modal__close");
-    this.amountInput = this.page.locator('[inputmode="decimal"]').or(this.root.locator("input.wallet-deposit__input"));
+    this.amountInput = this.page.locator('[inputmode="decimal"]');
     this.minHint = this.root.locator(".wallet-deposit__helper-text", { hasText: /Min:\s*\$2/i });
-    this.submitButton = this.page.locator(".flex-col.gap-2 button").or(this.root.locator("button.wallet-deposit__btn"));
+    this.submitButton = this.root.getByTestId("deposit-button");
   }
 
   async isOpened(): Promise<boolean> {

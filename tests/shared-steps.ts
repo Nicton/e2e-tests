@@ -16,6 +16,8 @@ import { LoginPage } from "../pages/LoginPage";
 import { CompleteRegistrationPage } from "../pages/CompleteRegistrationPage";
 import { MailpitService } from "../utils/mailpitService";
 import { ReferralActor } from "./referral-user.steps";
+import { UserFeedPage } from "../pages/UserFeedPage";
+import { ChannelPage } from "../pages/ChannelPage";
 
 export class SharedSteps {
 
@@ -78,15 +80,15 @@ export class SharedSteps {
 
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(500);
 
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
 
-        await page.waitForTimeout(2000);
+        await page.waitForTimeout(500);
 
         await createPostPage.checkConfirmIfPresent();
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(500);
         await createPostPage.clickSave();
 
         await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
@@ -181,7 +183,6 @@ export class SharedSteps {
         await page.screenshot({ path: `${debugDir}/deposit-${ts}-02-after-wallet-nav.png`, fullPage: true }).catch(() => { });
 
         await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(500);
         await wallet.openDepositModal();
         // eslint-disable-next-line no-console
         console.log('[deposit] deposit modal opened');
@@ -479,5 +480,48 @@ export class SharedSteps {
         expect(authenticated).toBeTruthy();
         log('Signup: completed successfully');
         return { email: effectiveEmail, context, page };
+    }
+
+    async OpenAndDonateOnProfile(page: Page, profileUrl: string, amount: number): Promise<void> {
+        const userFeedPage = new UserFeedPage(page);
+        const donationModal = new DonationModal(page);
+        const donationSuccessModal = new DonationSuccessModal(page);
+
+        console.log(`[profileUrl] ${profileUrl}`);
+        await page.goto(profileUrl, { waitUntil: 'domcontentloaded' });
+
+        await userFeedPage.clickDonateFromProfile();
+
+        await donationModal.waitForOpen();
+        await donationModal.selectCadence('one-time');
+        await donationModal.choosePresetAmount(amount);
+        await donationModal.fillMessage('Referral test donation');
+        await donationModal.submit();
+
+        await this.fillStripe(page);
+
+        await donationSuccessModal.waitForOpen();
+        await donationSuccessModal.confirm();
+    }
+
+    async PurchasePaidPost(page: Page): Promise<void> {
+        const channelPage = new ChannelPage(page);
+        const WAIT_MS = 1000;
+
+        await expect.soft(channelPage.showMoreAndPaidPartButton).toBeVisible({ timeout: WAIT_MS });
+        const target = channelPage.showMoreAndPaidPartButton.last();
+        await page.waitForTimeout(500);
+        await target.hover({ timeout: WAIT_MS });
+        await page.waitForTimeout(500);
+        await target.click({ timeout: WAIT_MS, force: true });
+        await page.waitForTimeout(500);
+        await target.click({ timeout: WAIT_MS, force: true });
+
+        await expect.soft(channelPage.payButton).toBeVisible({ timeout: WAIT_MS });
+        await channelPage.payButton.click({ timeout: WAIT_MS, force: true });
+
+
+        const sharedSteps = new SharedSteps();
+        await sharedSteps.fillStripe(page);
     }
 }

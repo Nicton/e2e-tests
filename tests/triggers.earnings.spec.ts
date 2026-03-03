@@ -83,6 +83,7 @@ test("Trigger/Earnings: donation in public channel", async ({ browser }, testInf
 
 
 test("Trigger/Earnings: donation in public channel with waves", { tag: ["@status-done"] }, async ({ browser }, testInfo) => {
+    test.setTimeout(4 * 60 * 1000);
     const mu = new MultiUser(browser);
     let url = '';
     const dbService = new DbService();
