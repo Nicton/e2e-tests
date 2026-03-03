@@ -181,6 +181,7 @@ export class SharedSteps {
         await page.screenshot({ path: `${debugDir}/deposit-${ts}-02-after-wallet-nav.png`, fullPage: true }).catch(() => { });
 
         await page.waitForLoadState('domcontentloaded');
+        await page.waitForTimeout(500);
         await wallet.openDepositModal();
         // eslint-disable-next-line no-console
         console.log('[deposit] deposit modal opened');

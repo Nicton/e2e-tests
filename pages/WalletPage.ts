@@ -61,8 +61,8 @@ export class WalletPage {
     // Balance
     this.balanceCard = this.root.locator(".wallet-card.wallet-card__balance");
     this.balanceAmount = this.balanceCard.locator(".wallet-card__balance-total").or(this.page.locator(".font-bold.text-base"));
-    this.depositButton = this.page.getByText('Deposit').or(this.page.locator(".wallet-card__deposit")).first();
     this.withdrawButton = this.balanceCard.locator("button.wallet-card__withdraw");
+    this.depositButton = this.page.getByTestId('deposit-button').first();
 
     // Socialas
     this.socialasCard = this.root.locator(".wallet-card.wallet-card__socialas");
