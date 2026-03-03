@@ -103,7 +103,15 @@ jobs:
             fi
 
             URL="${CIRCLE_BUILD_URL:-}"
-            TEXT="✅ Playwright E2E SUCCESS%0A%0AENVIRONMENT=${ENVIRONMENT:-unknown}%0ABranch=${CIRCLE_BRANCH:-unknown}%0ARepo=${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}%0ABuild=${CIRCLE_BUILD_NUM:-}%0A%0A${URL}"
+            TEXT="$(printf "%s\n\n%s\n%s\n%s\n%s\n\n%s\n" \
+              "✅ Playwright E2E SUCCESS" \
+              "ENVIRONMENT=${ENVIRONMENT:-unknown}" \
+              "Branch=${CIRCLE_BRANCH:-unknown}" \
+              "Repo=${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}" \
+              "Build=${CIRCLE_BUILD_NUM:-}" \
+              "${URL}")"
+            TEXT="$(printf "%s" "$TEXT" | head -c 3800)"
+
             curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=${TEXT}" \
@@ -119,7 +127,43 @@ jobs:
             fi
 
             URL="${CIRCLE_BUILD_URL:-}"
-            TEXT="❌ Playwright E2E FAILED%0A%0AENVIRONMENT=${ENVIRONMENT:-unknown}%0ABranch=${CIRCLE_BRANCH:-unknown}%0ARepo=${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}%0ABuild=${CIRCLE_BUILD_NUM:-}%0A%0A${URL}"
+            FAILED_TESTS=""
+
+            if [ -f "test-results/junit.xml" ]; then
+              FAILED_TESTS="$(python3 - <<'PY'
+import xml.etree.ElementTree as ET
+p='test-results/junit.xml'
+try:
+    root=ET.parse(p).getroot()
+    items=[]
+    for tc in root.iter('testcase'):
+        if any(ch.tag in ('failure','error') for ch in tc):
+            cls=tc.attrib.get('classname','')
+            name=tc.attrib.get('name','')
+            s=(cls + ' :: ' + name).strip(' :')
+            if s:
+                items.append(s)
+    print('\n'.join(items[:8]))
+except Exception:
+    print('')
+PY
+)"
+            else
+              FAILED_TESTS="(JUnit not found: test-results/junit.xml)"
+            fi
+
+            TEXT="$(printf "%s\n\n%s\n%s\n%s\n%s\n%s\n\n%s\n%s\n" \
+              "❌ Playwright E2E FAILED" \
+              "ENVIRONMENT=${ENVIRONMENT:-unknown}" \
+              "Branch=${CIRCLE_BRANCH:-unknown}" \
+              "Repo=${CIRCLE_PROJECT_USERNAME:-}/${CIRCLE_PROJECT_REPONAME:-}" \
+              "Build=${CIRCLE_BUILD_NUM:-}" \
+              "Commit=${CIRCLE_SHA1:-unknown}" \
+              "Failed tests:" \
+              "${FAILED_TESTS}")"
+            TEXT="${TEXT}\n${URL}"
+            TEXT="$(printf "%b" "$TEXT" | head -c 3800)"
+
             curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=${TEXT}" \

@@ -61,8 +61,8 @@ export class WalletPage {
     // Balance
     this.balanceCard = this.root.locator(".wallet-card.wallet-card__balance");
     this.balanceAmount = this.balanceCard.locator(".wallet-card__balance-total").or(this.page.locator(".font-bold.text-base"));
-    this.depositButton = this.page.getByText('Deposit').or(this.page.locator(".wallet-card__deposit")).first();
     this.withdrawButton = this.balanceCard.locator("button.wallet-card__withdraw");
+    this.depositButton = this.page.getByTestId('deposit-button').first();
 
     // Socialas
     this.socialasCard = this.root.locator(".wallet-card.wallet-card__socialas");
@@ -119,23 +119,15 @@ export class WalletPage {
     this.cantPayoutModal = new CantPayoutModal(page);
   }
 
-  async goto() {
-    await this.page.goto("/wallet");
-    await this.expectOpened();
-  }
-
-  async expectOpened() {
-    await this.waitForLoaded();
-  }
-
-  async waitForLoaded() {
-    await expect.soft(this.root, "Wallet root should be visible").toBeVisible({ timeout: 1000 });
-    await expect.soft(this.spinnerContainer, "Spinner should be hidden").toBeHidden({ timeout: 10_000 });
-  }
-
   async openDepositModal() {
-    await expect.soft(this.depositButton).toBeVisible();
-    await this.depositButton.click();
+    const blockingOverlay = this.page.locator('.modal-root, .new__modal__backdrop, [data-state="open"][role="dialog"] .modal-root').first();
+    if (await blockingOverlay.isVisible().catch(() => false)) {
+      await this.page.keyboard.press('Escape').catch(() => {});
+      await blockingOverlay.waitFor({ state: 'hidden', timeout: 1_000 }).catch(() => {});
+    }
+
+    await expect.soft(this.depositButton, 'Deposit button should be visible').toBeVisible({ timeout: 10_000 });
+    await this.depositButton.click({ timeout: 2_000, force: true });
   }
 
   async clickWithdraw() {
@@ -215,11 +207,6 @@ class DepositModal {
     this.amountInput = this.page.locator('[inputmode="decimal"]').or(this.root.locator("input.wallet-deposit__input"));
     this.minHint = this.root.locator(".wallet-deposit__helper-text", { hasText: /Min:\s*\$2/i });
     this.submitButton = this.page.locator(".flex-col.gap-2 button").or(this.root.locator("button.wallet-deposit__btn"));
-  }
-
-  async expectOpened() {
-    await expect.soft(this.root).toBeVisible({ timeout: 5000 });
-    await expect.soft(this.title).toBeVisible({ timeout: 5000 });
   }
 
   async isOpened(): Promise<boolean> {

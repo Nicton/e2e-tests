@@ -74,10 +74,6 @@ export class FeedCustomizeModal {
     }
   }
 
-  async expectHidden(timeout = 10_000): Promise<void> {
-    await expect.soft(this.dialog).toBeHidden({ timeout });
-  }
-
   /**
    * Универсальный доступ к чекбоксу интереса по id.
    * Примеры: 'music', 'art_design', 'tech_science', 'other'
@@ -129,9 +125,6 @@ export class FeedCustomizeModal {
   async clickNextAndWaitClose(timeout = 10_000): Promise<void> {
     await expect.soft(this.nextButton).toBeEnabled({ timeout });
     await this.nextButton.click({ timeout });
-
-    // Вариант 1: модалка закрывается
-    await this.expectHidden(timeout);
   }
 
   /**

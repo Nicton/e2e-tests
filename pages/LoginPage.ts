@@ -6,6 +6,7 @@ export class LoginPage {
 
   readonly emailInput: Locator;
   readonly passwordInput: Locator;
+  readonly registerEmailInput: Locator;
 
   readonly rememberMeCheckbox: Locator;
   readonly rememberMeLabel: Locator;
@@ -13,6 +14,7 @@ export class LoginPage {
 
   readonly forgotPasswordLink: Locator;
   readonly submitButton: Locator;
+  readonly nextButton: Locator;
 
   readonly googleOauthLink: Locator;
   readonly signUpLink: Locator;
@@ -26,13 +28,15 @@ export class LoginPage {
 
     this.emailInput = page.locator('[data-testid="login-email"], #login_email, input[name="email"], input[type="email"]').first();
     this.passwordInput = page.locator('[data-testid="login-password"], #login_password, input[name="password"], input[type="password"]').first();
+    this.registerEmailInput = page.locator('#register_email').first();
 
     this.rememberMeCheckbox = page.locator('[data-testid="remember-me"], #remember_me, input[name="remember_me"]').first();
     this.rememberMeLabel = page.locator('label[for="remember_me"]').first();
     this.acceptTermsCheckbox = page.locator('[name="accept_terms_and_privacy"]').first();
 
     this.forgotPasswordLink = page.locator('[data-testid="forgotPassword"], a[href*="forgot"]').first();
-    this.submitButton = page.locator('[data-testid="login-submit"], button:has-text("Next"), button[type="submit"]').first();
+    this.submitButton = page.getByTestId('login-submit').first();
+    this.nextButton = page.locator('.auth-form__submit-btn').first()
 
     this.googleOauthLink = page.locator('a[href^="/auth/login/google"]').first();
     this.signUpLink = page.locator('a[href="/auth/register"]').first();
@@ -47,11 +51,11 @@ export class LoginPage {
   }
 
   async expectOpened(): Promise<void> {
-    await this.title.waitFor({ state: 'visible', timeout: 5_000 });
+    await this.title.waitFor({ state: 'visible', timeout: 2_000 });
     await expect.soft(this.title).toBeVisible();
     await expect.soft(this.emailInput).toBeVisible();
     await expect.soft(this.passwordInput).toBeVisible();
-    await expect.soft(this.submitButton).toBeVisible();
+    await expect.soft(this.nextButton).toBeVisible();
   }
 
   async fillCredentials(email: string, password: string): Promise<void> {
@@ -69,8 +73,8 @@ export class LoginPage {
   }
 
   async submit(): Promise<void> {
-    await expect.soft(this.submitButton).toBeEnabled();
-    await this.submitButton.click();
+    await expect.soft(this.nextButton).toBeEnabled();
+    await this.nextButton.click();
   }
 
   async login(email: string, password: string, rememberMe = true): Promise<void> {
@@ -83,8 +87,8 @@ export class LoginPage {
 
   async signup(email: string): Promise<void> {
     await this.acceptTermsCheckbox.click();
-    await this.emailInput.fill(email);
-    await this.submit();
+    await this.registerEmailInput.fill(email);
+    await this.nextButton.click();
   }
 
   async expectErrorVisible(timeoutMs = 10_000): Promise<void> {

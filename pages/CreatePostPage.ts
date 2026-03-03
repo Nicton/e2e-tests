@@ -22,9 +22,11 @@ export class IntroPostPage {
   readonly postTitleTextarea: Locator; // placeholder="Post title"
 
   // Footer buttons
+  readonly footer: Locator;
   readonly cancelButton: Locator;
   readonly nextButton: Locator;
   readonly confirmCheckbox: Locator;
+  readonly confirm18PlusCheckbox: Locator;
   readonly saveButton: Locator;
 
   // Blocks region
@@ -46,16 +48,17 @@ export class IntroPostPage {
     this.stepPost = page.getByText('Post', { exact: true });
     this.stepPreview = page.getByText('Preview', { exact: true });
     this.stepSettings = page.getByText('Settings', { exact: true });
-    this.stepPublish = page.getByRole('button', { name: 'Publish' });
 
     this.postTitleTextarea = page.getByPlaceholder('Post title');
 
-    this.cancelButton = page.getByRole('button', { name: 'Cancel' });
-    // this.nextButton = page.getByText('Next');
-    this.nextButton = page.locator('.bg-brand-primary');
-    this.saveButton = page.locator('.bg-brand-primary');
-    // this.saveButton = page.getByRole('button', { name: 'Save' });
-    this.confirmCheckbox = page.locator('div>input[type="checkbox"]');
+    this.footer = page.locator('footer, [class*="Footer"], .mt-auto').filter({ has: page.locator('button') }).last();
+    this.cancelButton = this.footer.locator('button:visible').first();
+    this.nextButton = this.footer.getByRole('button', { name: /^Next$/i }).or(this.footer.locator('button:visible').last());
+    this.saveButton = this.footer.getByRole('button', { name: /^Save$/i }).or(this.footer.locator('button:visible').last());
+    this.stepPublish = this.page.getByRole('button', { name: /^Publish$/i });
+    this.confirmCheckbox = page.locator('input[type="checkbox"]');
+    this.confirm18PlusCheckbox = page.locator('#isSFW');
+
 
     this.blocksContainer = page.locator('[data-rfd-droppable-id="droppable"]');
 
@@ -82,7 +85,7 @@ export class IntroPostPage {
   async fillLastTextBlock(text: string): Promise<void> {
     const editor = this.page.locator('.ck-editor__editable[contenteditable="true"]').first();
 
-    await editor.click();   
+    await editor.click();
     await editor.fill(text);
   }
 
@@ -124,8 +127,34 @@ export class IntroPostPage {
     await expect.soft(this.ctaBlock().getByRole('button', { name: /Follow/i })).toBeVisible();
   }
 
+  async clickNext(): Promise<void> {
+    await this.nextButton.click({ timeout: 10_000 });
+  }
+
   async next(): Promise<void> {
-    await this.nextButton.click({ timeout: 2000 });
+    await this.clickNext();
+  }
+
+  async clickSave(): Promise<void> {
+    await expect.soft(this.saveButton).toBeVisible({ timeout: 10_000 });
+    await this.saveButton.click({ timeout: 10_000 });
+  }
+
+  async checkConfirmIfPresent(): Promise<void> {
+    await this.page.waitForTimeout(2000);
+    await this.confirm18PlusCheckbox.isVisible({ timeout: 10_000 })
+
+    await this.confirm18PlusCheckbox.last().click({ force: true });
+
+    if (await this.confirm18PlusCheckbox.isChecked({ timeout: 5_000 }) == false) {
+      await this.page.waitForTimeout(500);
+      await this.confirm18PlusCheckbox.last().click();
+    }
+
+    if (await this.confirm18PlusCheckbox.isChecked({ timeout: 5_000 }) == false) {
+      await this.page.waitForTimeout(500);
+      await this.confirm18PlusCheckbox.last().click();
+    }
   }
 
   async cancel(): Promise<void> {

@@ -68,7 +68,7 @@ export class SideMenu {
   }
 
   async closeSidebar(): Promise<void> {
-    var navNotCollapsed = this.page.getByTestId('navNotCollapsed');
+    const navNotCollapsed = this.page.getByTestId('navNotCollapsed');
     if (await navNotCollapsed.isVisible({ timeout: 2_000 })) {
       await navNotCollapsed.click();
     }
@@ -96,7 +96,7 @@ export class SideMenu {
     await expect(paidPost).toBeVisible({ timeout: 15_000 });
     await paidPost.click({ timeout: 15_000 });
 
-        await this.page.waitForTimeout(1000);
+    await this.page.waitForTimeout(1000);
 
     const myProfileRow = await this.page
       .locator('button, [role="button"], a')
