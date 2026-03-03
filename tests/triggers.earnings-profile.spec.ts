@@ -154,8 +154,6 @@ test("Trigger/Earnings: paid post purchase in profile", async ({ browser }, test
 
         url = page.url();
         console.log("url: " + url);
-        url = 'https://delta.sociala.online/@creator?dk=2Sb';
-        console.log("url: " + url);
     });
 
     await mu.as("Viewer", "Buy the paid posts", async (page) => {
@@ -184,7 +182,7 @@ test("Trigger/Earnings: paid post purchase in profile", async ({ browser }, test
 
             await dbService.updateNextWaveAtOfTrigger(currentTrigger.id, currentTrigger.updatedAt);
             await SshConnection.runProcessTriggerEvents();
-            await page.waitForTimeout(1000);
+            await page.waitForTimeout(500);
 
             currentTrigger = (await dbService.getTriggerById(currentTrigger.id))[0];
             expect.soft(currentTrigger?.triggerType).toEqual("earnings");

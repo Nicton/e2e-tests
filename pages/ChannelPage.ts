@@ -35,7 +35,7 @@ export class ChannelPage {
   constructor(page: Page) {
     this.page = page;
 
-    this.channelCard = page.locator('[data-testid="channel-card"], div.bg-white.rounded-3xl.overflow-hidden').first();
+    this.channelCard = page.locator('div.static').first();
     this.startNewPostCard = page.locator('[data-testid="start-new-post"], .sticky').or(page.getByRole("button", { name: /intro post/i }));
     this.channelName = this.channelCard.locator("h2").first();
     this.channelHandle = this.channelCard.locator("span").filter({ hasText: /^@/ }).first();
@@ -53,14 +53,14 @@ export class ChannelPage {
 
       // "subscribers" рядом с числами
     this.subscribersButton = this.channelCard.getByRole("button", { name: /subscribers/i });
-    this.subscribeButton = this.page.locator('[data-testid="subscribe-button"], .border-borderGray button');
+    this.subscribeButton = this.page.getByTestId('subscribe-button');
 
     // Owner block: ссылка на владельца (внизу карточки)
     this.ownerLink = this.channelCard.getByRole("link").filter({ hasText: /owner/i }).first();
 
     // Donate в карточке (внизу)
-    this.donateButtonInCard = this.page.locator('[data-testid="donate-button"], .mt-3.pt-3 button').or(this.channelCard.getByRole("button", { name: /donate/i })).first();
-    this.showMoreButton = this.page.getByTestId('show-more-button').or(this.page.locator('[data-testid="post-show-more"]')).last();
+    this.donateButtonInCard = this.page.getByTestId('donateButton').first();
+    this.showMoreButton = this.page.getByTestId('show-more-button').last();
     this.showMoreAndPaidPartButton = this.page.locator('.secondary-text.text-white').last();
    
     this.payButton = page.getByTestId('pay-button');
