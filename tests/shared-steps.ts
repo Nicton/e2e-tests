@@ -176,7 +176,7 @@ export class SharedSteps {
 
         await createPostPage.clickNext();
         await expect.soft(createPostPage.stepSettings).toBeVisible({ timeout: 10_000 });
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(500);
 
 
 async createNewFreePostInProfile(page: Page): Promise<CreatedPost> {
@@ -283,7 +283,7 @@ message: `Post "${createdPost.title}" with expected body was not found`,
         await page.waitForTimeout(4000);
 
         await createPostPage.checkConfirmIfPresent();
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(500);
         await createPostPage.clickSave();
 
         await expect.soft(createPostPage.stepPublish).toBeVisible({ timeout: 10_000 });
