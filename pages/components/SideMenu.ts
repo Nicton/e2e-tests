@@ -137,15 +137,7 @@ export class SideMenu {
 
   async goToWallet(): Promise<void> {
     await expect.soft(this.walletLink).toBeVisible({ timeout: 5000 });
-    try {
-      await this.walletLink.click({ timeout: 5000 });
-    } catch {
-      // Workaround for known UI bug: modal overlay intercepts pointer events.
-      // Temporary strategy agreed with user: reload page and retry via side menu.
-      await this.page.reload({ waitUntil: 'domcontentloaded' });
-      await expect.soft(this.walletLink).toBeVisible({ timeout: 5000 });
-      await this.walletLink.click({ timeout: 5000, force: true });
-    }
+    await this.walletLink.click({ timeout: 5000 });
   }
 
   async goToConnections(): Promise<void> {
