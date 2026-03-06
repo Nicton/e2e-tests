@@ -148,7 +148,7 @@ export async function runSsh({
     const args: string[] = ["-i", keyPath];
 
     if (!strictHostKeyChecking) {
-      args.push("-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null");
+      args.push("-o", "StrictHostKeyChecking=accept-new", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR");
     }
 
     args.push(target, command);

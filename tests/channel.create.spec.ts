@@ -57,7 +57,7 @@ test("Create a new paid public channel and verify follow flow", async ({ browser
       await sharedSteps.createNewFreePost(page);
     }
 
-    channelPage.editChannelButton.click();
+    channelPage.channelSettingsButton.click();
 
     const channelDetailsPage = new ChannelDetailsPage(page);
     channelDetailsPage.channelDetailsTabLink.click();
@@ -127,7 +127,7 @@ test("Create a new free private channel and verify request approval flow", async
     await page.waitForTimeout(1000);
     url = await page.url();
 
-    await channelPage.editChannelButton.click();
+    await channelPage.channelSettingsButton.click();
 
     const channelDetailsPage = new ChannelDetailsPage(page);
     await channelDetailsPage.channelDetailsTabLink.click();
@@ -214,7 +214,7 @@ test("Create a new paid one-time payment channel", async ({ browser }) => {
       await sharedSteps.createNewPaidPost(page);
     }
 
-    await channelPage.editChannelButton.click();
+    await channelPage.channelSettingsButton.click();
 
     const channelDetailsPage = new ChannelDetailsPage(page);
     await channelDetailsPage.channelDetailsTabLink.click();
@@ -291,7 +291,7 @@ test("Create a new paid subscription channel", async ({ browser }) => {
     url = page.url();
 
     await page.waitForLoadState();
-    await channelPage.editChannelButton.click({ timeout: 3000 });
+    await channelPage.channelSettingsButton.click({ timeout: 3000 });
 
     const channelDetailsPage = new ChannelDetailsPage(page);
     await channelDetailsPage.channelDetailsTabLink.click();

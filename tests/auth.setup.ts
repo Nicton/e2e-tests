@@ -20,7 +20,17 @@ function isUserHackDisabled(): boolean {
 function storageStateExists(filePath: string): boolean {
     try {
         const stat = fs.statSync(filePath);
-        return stat.isFile() && stat.size > 0;
+        if (!stat.isFile() || stat.size <= 0) return false;
+
+        const content = fs.readFileSync(filePath, 'utf-8');
+
+        // если origin не совпал — удаляем и форсим пересоздание
+        if (!content.includes(`"https://${process.env.ENVIRONMENT}`)) {
+            fs.unlinkSync(filePath);
+            return false;
+        }
+
+        return true;
     } catch {
         return false;
     }
@@ -44,14 +54,12 @@ test("save storage state for Creator and Viewer", async ({ browser }) => {
             await dbService.updateUserPassword("creator");
         }
         await loginAndSaveState(browser, "creator", CREATOR_STATE);
-
     }
     if (!hasViewer) {
         if (!disableUserHack) {
             await dbService.updateUserPassword("viewer");
         }
         await loginAndSaveState(browser, "viewer", VIEWER_STATE);
-
     }
     if (!hasAnonim) {
         await loginAndSaveState(browser, '', ANONIM_STATE);

@@ -55,7 +55,15 @@ export class SshMysqlDb {
         console.log('\t[SQL before run]: ' + sql);
 
         const res = await runSsh({ command });
-        console.log('\t[SQL result]: ' + res.stdout);
+        if (res.exitCode !== 0) {
+            console.log('\t[Start of SQL result. stdout]: ' + res.stdout +
+                '\n\t[SQL result. stderr]: ' + res.stderr +
+                '\n\t[SQL result. exitCode]: ' + res.exitCode +
+                '\n\t[End of SQL result]');
+        }
+        else {
+            console.log('\t[SQL result]: Success. ' + res.stdout);
+        }
 
         return res.stdout;
     }

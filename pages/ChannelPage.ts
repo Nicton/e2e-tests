@@ -9,7 +9,7 @@ export class ChannelPage {
   readonly channelHandle: Locator;
   readonly lockIcon: Locator;
   readonly paidChannel: Locator;
-  readonly editChannelButton: Locator;
+  readonly channelSettingsButton: Locator;
   readonly pendingRequests: Locator;
   readonly countOfSubscribers: Locator;
   readonly startNewPostCard: Locator;
@@ -41,7 +41,7 @@ export class ChannelPage {
     this.channelHandle = this.channelCard.locator("span").filter({ hasText: /^@/ }).first();
     this.lockIcon = this.channelCard.locator('[data-testid="channel-lock-icon"], span.w-5.h-5');
     this.paidChannel = this.channelCard.locator('[data-testid="paid-channel-icon"], span.w-5.h-5');
-    this.editChannelButton = this.channelCard.locator('[data-testid="edit-channel"], [aria-label="Edit channel"]');
+    this.channelSettingsButton = this.page.locator('[href*="settings/info"]');
     this.pendingRequests = this.page.locator('[href*="requests"]');
     this.countOfSubscribers = this.channelCard.locator('[data-testid="subscribers-count"], button.group span').first();
 

@@ -94,7 +94,7 @@ import { CreateChannelPage } from "../pages/CreateChannelPage";
       await page.waitForTimeout(1000);
       url = page.url();
 
-      await channelPage.editChannelButton.click();
+      await channelPage.channelSettingsButton.click();
 
       const channelDetailsPage = new ChannelDetailsPage(page);
       await channelDetailsPage.channelDetailsTabLink.click();

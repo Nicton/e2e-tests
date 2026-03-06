@@ -84,8 +84,10 @@ export class DbService {
             `u.normalized_email = '${type}@sociala.com', ` +
             `u.email = '${type}@sociala.com', ` +
             `u.password = '${process.env.TEST_PASSWORD_HASH}' ` +
-            `WHERE u.email LIKE '%dev+z%' AND u.email LIKE '%@sociala.com%' ` +
+            `WHERE (u.email = '${type}@sociala.com' OR (u.email LIKE '%dev+z%' AND u.email LIKE '%@sociala.com%')) ` +
+            `ORDER BY (u.email = '${type}@sociala.com') DESC ` +
             `LIMIT 1;`;
+
         await SshConnection.queryToRaw(sqlForChangeNormalizedEmail);
     }
 
