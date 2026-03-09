@@ -26,6 +26,9 @@ export class ChannelsPage {
   readonly seeAllRecommendedButton: Locator;
   readonly recommendedCards: Locator;
   readonly followButtons: Locator;
+  readonly forYouSection: Locator;
+  readonly forYouCards: Locator;
+
 
   constructor(page: Page) {
     this.page = page;
@@ -56,6 +59,15 @@ export class ChannelsPage {
     });
 
     this.followButtons = page.getByTestId("declined-follow-status-button");
+
+    this.forYouSection = page
+      .locator("div")
+      .filter({ has: page.getByText("For you", { exact: true }) })
+      .first();
+
+    this.forYouCards = page
+      .locator("div.flex.flex-col.w-full.border.border-borderGray")
+      .filter({ has: page.locator('a[href^="/@"]') });
   }
 
   async goto(): Promise<void> {
@@ -111,5 +123,85 @@ export class ChannelsPage {
 
   async followRecommendedByIndex(index: number): Promise<void> {
     await this.followButtons.nth(index).click();
+  }
+
+   private channelCardByChannelName(name: string): Locator {
+  return this.page
+    .locator("div.flex.items-center")
+    .filter({
+      has: this.page.getByTestId("channel-name").filter({ hasText: name }),
+    })
+    .first();
+  }
+
+  async expectPaidIconInChannelCard(nickname: string): Promise<void> {
+    const card = this.channelCardByChannelName(nickname);
+    await expect(card).toBeVisible({ timeout: 15000 });
+
+    await expect(card.getByTestId("paid-icon")).toBeVisible();
+    await expect(card.getByTestId("lock-icon")).toHaveCount(0);
+  }
+
+  async expectLockIconInChannelCard(nickname: string): Promise<void> {
+    const card = this.channelCardByChannelName(nickname);
+    await expect(card).toBeVisible({ timeout: 15000 });
+
+    await expect(card.getByTestId("lock-icon")).toBeVisible();
+    await expect(card.getByTestId("paid-icon")).toHaveCount(0);
+  }
+
+  async expectNoTypeIconsInChannelCard(nickname: string): Promise<void> {
+    const card = this.channelCardByChannelName(nickname);
+    await expect(card).toBeVisible({ timeout: 15000 });
+
+    await expect(card.getByTestId("paid-icon")).toHaveCount(0);
+    await expect(card.getByTestId("lock-icon")).toHaveCount(0);
+  }
+
+  private forYouCardByIndex(index: number): Locator {
+    return this.forYouCards.nth(index);
+  }
+
+  async followFromForYouByIndex(index: number): Promise<string> {
+    const card = this.forYouCardByIndex(index);
+
+    const href = await card.locator('a[href^="/@"]').first().getAttribute("href");
+    const nickname = (href ?? "").split("?")[0].replace("/@", "");
+
+    await card.getByTestId("declined-follow-status-button").click();
+    return nickname;
+  }
+
+  async expectChannelInJoinedByNickname(nickname: string, timeout = 10_000): Promise<void> {
+    await this.openJoinedChannels();
+    await this.search(nickname);
+
+    await expect(
+      this.page
+        .getByTestId("channel-link-and-categories")
+        .filter({ hasText: `@${nickname}` })
+        .first()
+    ).toBeVisible({ timeout });
+  }
+
+  async expectChannelsInJoinedByNicknames(nicknames: string[], timeout = 10_000): Promise<void> {
+    for (const nickname of nicknames) {
+      await this.expectChannelInJoinedByNickname(nickname, timeout);
+    }
+  }
+
+  private forYouCardByNickname(nickname: string): Locator {
+    return this.forYouCards
+      .filter({ has: this.page.locator(`a[href^="/@${nickname}"]`) })
+      .first();
+  }
+
+  async expectForYouCardFollowingByNickname(nickname: string, timeout = 10_000): Promise<void> {
+    const card = this.forYouCardByNickname(nickname);
+    const approvedBtn = card.getByTestId("approved-follow-status-button");
+
+    await expect(card).toBeVisible({ timeout });
+    await expect(approvedBtn).toBeVisible({ timeout });
+    await expect(approvedBtn).toContainText("Following");
   }
 }

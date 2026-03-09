@@ -37,7 +37,7 @@ export class SharedSteps {
         await this.feelAndCreateNewFreeChannel(page, kind);
     }
 
-     async feelAndCreateNewFreeChannel(page: Page, kind: 'public' | 'private') {
+    async feelAndCreateNewFreeChannel(page: Page, kind: 'public' | 'private') {
         const newChannelModal = new NewChannelModal(page);
         const createChannelPage = new CreateChannelPage(page);
 

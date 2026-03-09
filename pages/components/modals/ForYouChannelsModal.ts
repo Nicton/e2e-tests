@@ -64,4 +64,67 @@ export class ForYouChannelsModal {
       el.scrollTop = el.scrollHeight;
     });
   }
+
+  async followAndGetNicknameByIndex(index: number): Promise<string> {
+    const card = this.cards.nth(index);
+
+    await expect(card).toBeVisible();
+
+    const href = await card.locator('a[href^="/@"]').first().getAttribute("href");
+    const nickname = (href ?? "").split("?")[0].replace("/@", "");
+
+    await card.getByTestId("declined-follow-status-button").click();
+
+    return nickname;
+  }
+
+  // ForYouChannelsModal.ts
+async followCardAndAssertApprovedByIndex(index: number): Promise<{ nickname: string; index: number }> {
+  const card = this.cards.nth(index);
+  await expect(card).toBeVisible();
+
+  const href = await card.locator('a[href^="/@"]').first().getAttribute("href");
+  const nickname = (href ?? "").split("?")[0].replace("/@", "");
+
+  await card.getByTestId("declined-follow-status-button").click();
+
+  await expect(card.getByTestId("approved-follow-status-button")).toBeVisible({ timeout: 10_000 });
+  await expect(card.getByTestId("approved-follow-status-button")).toContainText("Following");
+
+  return { nickname, index };
+}
+
+async expectForYouSectionButtonApprovedAndCompare(
+  page: Page,
+  params: { nickname: string; index: number }
+  ): Promise<void> {
+  // verify popup card by SAME index (stable)
+  const popupCard = this.cards.nth(params.index);
+  const popupApproved = popupCard.getByTestId("approved-follow-status-button");
+  await expect(popupApproved).toBeVisible({ timeout: 10_000 });
+
+  await this.close();
+
+  // verify section card by nickname
+  const sectionCard = page
+    .locator("div.flex.flex-col.w-full.border.border-borderGray")
+    .filter({ has: page.locator(`a[href^="/@${params.nickname}"]`) })
+    .first();
+
+  const sectionApproved = sectionCard.getByTestId("approved-follow-status-button");
+  await expect(sectionCard).toBeVisible({ timeout: 10_000 });
+  await expect(sectionApproved).toBeVisible({ timeout: 10_000 });
+  await expect(sectionApproved).toContainText("Following");
+  }
+
+  async expectPopupCardFollowingByNickname(nickname: string, timeout = 10_000): Promise<void> {
+    const card = this.cards
+      .filter({ has: this.page.locator(`a[href^="/@${nickname}"]`) })
+      .first();
+
+    const approvedBtn = card.getByTestId("approved-follow-status-button");
+    await expect(card).toBeVisible({ timeout });
+    await expect(approvedBtn).toBeVisible({ timeout });
+    await expect(approvedBtn).toContainText("Following");
+  }
 }

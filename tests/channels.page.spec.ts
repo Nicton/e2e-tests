@@ -174,6 +174,12 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
 
       await expect(page).toHaveURL(/\/@|\/channel/i);
 
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.openMyChannels();
+      await channelsPage.expectNoTypeIconsInChannelCard("public");
+
     });
 
     await mu.as("Creator", "Create a new free private channel", async (page) => {
@@ -190,6 +196,12 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
 
       await expect(page).toHaveURL(/\/@|\/channel/i);
 
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.openMyChannels();
+      await channelsPage.expectLockIconInChannelCard("private");
+
     });
 
     await mu.as("Creator", "Create a new one-time payment channel", async (page) => {
@@ -205,6 +217,12 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
       await sharedSteps.feelAndCreateNewPaidChannel(page, 'One-time payment');
 
       await expect(page).toHaveURL(/\/@|\/channel/i);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.openMyChannels();
+      await channelsPage.expectPaidIconInChannelCard("One-time payment");
 
     });
 
@@ -226,7 +244,62 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
       await sideMenu.goToChannels();
       await channelsPage.waitUntilLoaded();
       await channelsPage.openMyChannels();
+      await channelsPage.expectPaidIconInChannelCard("Subscription");
 
+    });
+
+    await mu.close();
+  });
+
+  test("User can follow channels from For you section and popup, and they appear in Joined Channels after refresh", async ({ browser }) => {
+    const mu = new MultiUser(browser);
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
+
+    let url = "";
+    let nicknameFromSection = "";
+
+    await mu.as("Creator", "Follow channels from For you and popup", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const forYouChannelsModal = new ForYouChannelsModal(page);
+      
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      
+      const nicknameFromSection = await channelsPage.followFromForYouByIndex(0);
+      await channelsPage.expectForYouCardFollowingByNickname(nicknameFromSection);
+
+      await channelsPage.clickSeeAllRecommended();
+      await forYouChannelsModal.waitForOpen();
+
+      const followedPopup = await forYouChannelsModal.followCardAndAssertApprovedByIndex(1);
+      await forYouChannelsModal.close();
+
+      await channelsPage.openJoinedChannels();
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await channelsPage.openJoinedChannels();
+
+      await channelsPage.expectChannelInJoinedByNickname(nicknameFromSection);
+      await channelsPage.expectChannelInJoinedByNickname(followedPopup.nickname);
+
+    });
+
+    await mu.as("Creator", "Follow in popup updates the same channel button in For you section to Following", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const forYouChannelsModal = new ForYouChannelsModal(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+
+      await channelsPage.clickSeeAllRecommended();
+      await forYouChannelsModal.waitForOpen();
+
+      const followed = await forYouChannelsModal.followCardAndAssertApprovedByIndex(0);
+      await forYouChannelsModal.expectForYouSectionButtonApprovedAndCompare(page, followed);
     });
 
     await mu.close();
