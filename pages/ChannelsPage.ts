@@ -1,4 +1,4 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from "@playwright/test";
 
 export class ChannelsPage {
   readonly page: Page;
@@ -30,88 +30,86 @@ export class ChannelsPage {
   constructor(page: Page) {
     this.page = page;
 
-    this.createChannelButton = page.getByTestId('create-channel-button');
-    this.joinedChannelsNavLink = page.getByRole('link', { name: 'Joined channels' });
-    this.myChannelsNavLink = page.getByRole('link', { name: 'My channels' });
+    this.createChannelButton = page.getByTestId("create-channel-button");
+    this.joinedChannelsNavLink = page.getByRole("link", { name: "Joined channels" });
+    this.myChannelsNavLink = page.getByRole("link", { name: "My channels" });
 
-    this.channelsTabButton = page.getByTestId('joined-channels-tab-button');
-    this.pendingTabButton = page.getByTestId('pending-channels-tab-button');
+    this.channelsTabButton = page.getByTestId("joined-channels-tab-button");
+    this.pendingTabButton = page.getByTestId("pending-channels-tab-button");
 
-    this.searchInput = page.getByPlaceholder('Search');
+    this.searchInput = page.getByPlaceholder("Search");
     this.channelsCounter = page.getByText(/^Channels\s+\d+$/);
     this.pendingCounter = page.getByText(/^Pending\s+\d+$/);
-    this.emptyStateTitle = page.getByText('No subscribed channels yet', { exact: true });
-    this.emptyStateTitlePending = page.getByText('No requests yet', { exact: true });
-    this.emptyStateTitleMyChannels = page.getByText('No channels yet', { exact: true });
-    this.seeAllChannelsButton = page.getByTestId('see-all-channels-button');
 
-    this.recommendedSectionTitle = page.getByText('For you', { exact: true });
-    this.seeAllRecommendedButton = page.getByTestId('see-all-recommended-channels-button');
+    this.emptyStateTitle = page.getByText("No subscribed channels yet", { exact: true });
+    this.emptyStateTitlePending = page.getByText("No requests yet", { exact: true });
+    this.emptyStateTitleMyChannels = page.getByText("No channels yet", { exact: true });
 
-    this.recommendedCards = page.locator('div').filter({
+    this.seeAllChannelsButton = page.getByTestId("see-all-channels-button");
+
+    this.recommendedSectionTitle = page.getByText("For you", { exact: true });
+    this.seeAllRecommendedButton = page.getByTestId("see-all-recommended-channels-button");
+
+    this.recommendedCards = page.locator("div").filter({
       has: page.locator('a[href^="/@"]'),
       hasText: /followers/i,
     });
 
-    this.followButtons = page.getByTestId('declined-follow-status-button');
+    this.followButtons = page.getByTestId("declined-follow-status-button");
   }
 
-  async goto() {
-    await this.page.goto('/channel?dk=yf');
+  async goto(): Promise<void> {
+    await this.page.goto("/channel?dk=yf");
     await this.waitUntilLoaded();
   }
 
-  async waitUntilLoaded() {
-    await expect(this.createChannelButton).toBeVisible();
-    await expect(this.channelsTabButton).toBeVisible();
-    await expect(this.recommendedSectionTitle).toBeVisible();
+  async waitUntilLoaded(): Promise<void> {
+    await expect(this.joinedChannelsNavLink).toBeVisible({ timeout: 15_000 });
+    await expect(this.channelsTabButton).toBeVisible({ timeout: 15_000 });
+    await expect(this.recommendedSectionTitle).toBeVisible({ timeout: 15_000 });
   }
 
-  async openMyChannels() {
+  async openMyChannels(): Promise<void> {
     await this.myChannelsNavLink.click();
   }
 
-  async openJoinedChannels() {
+  async openJoinedChannels(): Promise<void> {
     await this.joinedChannelsNavLink.click();
   }
 
-  async switchToPendingTab() {
+  async switchToPendingTab(): Promise<void> {
     await this.pendingTabButton.click();
   }
 
-  async switchToChannelsTab() {
+  async switchToChannelsTab(): Promise<void> {
     await this.channelsTabButton.click();
   }
 
-  async search(query: string) {
+  async search(query: string): Promise<void> {
     await this.searchInput.fill(query);
   }
 
-  async clickCreateChannel() {
-    await this.createChannelButton.click();
+  async clickCreateChannel(): Promise<void> {
+    await this.createChannelButton.first().click();
   }
 
-  async clickSeeAllChannels() {
+  async clickSeeAllChannels(): Promise<void> {
     await this.seeAllChannelsButton.click();
   }
 
-  async clickSeeAllRecommended() {
+  async clickCreateChannelButtonEmptyStateMyChannels(): Promise<void> {
+    await this.page
+      .locator("div", { hasText: "No channels yet" })
+      .getByTestId("create-channel-button")
+      .last()
+     .click();
+  }
+
+  async clickSeeAllRecommended(): Promise<void> {
     await this.seeAllRecommendedButton.click();
   }
 
-  async followRecommendedByIndex(index: number) {
+  async followRecommendedByIndex(index: number): Promise<void> {
     await this.followButtons.nth(index).click();
-  }
-
-  async assertEmptyStateVisible() {
-    await expect(this.emptyStateTitle).toBeVisible();
-  }
-
-  async assertChannelsCount(expected: number) {
-    await expect(this.channelsCounter).toHaveText(new RegExp(`^Channels\\s+${expected}$`));
-  }
-
-  async assertPendingCount(expected: number) {
-    await expect(this.pendingCounter).toHaveText(new RegExp(`^Pending\\s+${expected}$`));
   }
 }

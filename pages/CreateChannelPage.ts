@@ -67,6 +67,8 @@ export class CreateChannelPage {
   readonly paidToggleLabel: Locator; // label[for="paid"]
   readonly oneTimeRadio: Locator; // "One-time payment"
   readonly subscriptionRadio: Locator; // "Subscription"
+  readonly publicRadio: Locator;
+  readonly privateRadio: Locator;
 
   // Subscription plans
   readonly subscriptionPlansHeading: Locator;
@@ -112,6 +114,9 @@ export class CreateChannelPage {
 
     this.freeToggleLabel = this.root.locator('label[for="free"]').first();
     this.paidToggleLabel = this.root.locator('label[for="paid"]').first();
+
+    this.publicRadio = this.root.locator('input[type="radio"][name="type"][value="1-1"]').first();
+    this.privateRadio = this.root.locator('input[type="radio"][name="type"][value="2-1"]').first();
 
     this.oneTimeRadio = this.root.getByRole('radio', { name: /^One-time payment$/i }).first();
     this.subscriptionRadio = this.root.getByRole('radio', { name: /^Subscription$/i }).first();
@@ -385,6 +390,22 @@ export class CreateChannelPage {
 
   async waitForLoaderToDisappear(timeoutMs = 15_000): Promise<void> {
     await this.loader.first().waitFor({ state: 'hidden', timeout: timeoutMs });
+  }
+
+  async choosePublicChannelType(): Promise<void> {
+    await expect(this.freeToggleLabel).toBeVisible();
+    await this.freeToggleLabel.click();
+    await expect(this.publicRadio).toBeVisible();
+    await this.publicRadio.check({ force: true });
+    await expect(this.publicRadio).toBeChecked();
+  }
+
+  async choosePrivateChannelType(): Promise<void> {
+    await expect(this.freeToggleLabel).toBeVisible();
+    await this.freeToggleLabel.click();
+    await expect(this.privateRadio).toBeVisible();
+    await this.privateRadio.check({ force: true });
+    await expect(this.privateRadio).toBeChecked();
   }
 }
 

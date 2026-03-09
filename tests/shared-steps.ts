@@ -27,15 +27,21 @@ export class SharedSteps {
     async createNewFreeChannel(page: Page, kind: 'public' | 'private') {
         const sideMenu = new SideMenu(page);
         const newChannelModal = new NewChannelModal(page);
-        const createChannelPage = new CreateChannelPage(page);
 
         await expect.soft(sideMenu.createButton).toBeVisible({ timeout: 10_000 });
         await sideMenu.openCreateNew('New channel');
-
         await expect.soft(newChannelModal.root).toBeVisible({ timeout: 10_000 });
         await newChannelModal.chooseFree(kind);
         await newChannelModal.setDontShowAgain(false);
         await newChannelModal.submitCreate();
+        await this.feelAndCreateNewFreeChannel(page, kind);
+    }
+
+     async feelAndCreateNewFreeChannel(page: Page, kind: 'public' | 'private') {
+        const newChannelModal = new NewChannelModal(page);
+        const createChannelPage = new CreateChannelPage(page);
+
+        await newChannelModal.chooseFree(kind);
 
         await createChannelPage.expectOpened(10_000);
         await createChannelPage.fillChannelName(`Free. ${kind}. Testing out a great channel name 😊🔥❤️ №${randomInt(1, 1000)}`);
@@ -46,12 +52,11 @@ export class SharedSteps {
         await createChannelPage.addCategories('Business', 'Beauty', 'Travel');
         await createChannelPage.submit();
     }
-
+    
     async createNewPaidChannel(page: Page, kind: 'One-time payment' | 'Subscription') {
 
         const sideMenu = new SideMenu(page);
         const newChannelModal = new NewChannelModal(page);
-        const createChannelPage = new CreateChannelPage(page);
 
         await sideMenu.openCreateNew('New channel');
 
@@ -59,6 +64,15 @@ export class SharedSteps {
         await newChannelModal.setDontShowAgain(false);
 
         await newChannelModal.submitCreate();
+
+        await this.feelAndCreateNewPaidChannel(page, kind);
+    }
+
+    async feelAndCreateNewPaidChannel(page: Page, kind: 'One-time payment' | 'Subscription') {
+        const createChannelPage = new CreateChannelPage(page);
+        const newChannelModal = new NewChannelModal(page);
+
+        await newChannelModal.choosePaid(kind);
 
         if (kind === 'One-time payment') {
             await createChannelPage.setOneTimePlan(0, { period: '4 months', price: 12.34 });

@@ -38,15 +38,15 @@ export class NewChannelModal {
     this.title = this.root.getByRole('heading', { name: /^New channel$/i }).first();
 
     // Toggle checkboxes по id + label(for=...)
-    this.freeToggle = this.root.locator('//input[@id="free"]/..');
-    this.paidToggle = this.root.locator('//input[@id="paid"]/..');
+    this.freeToggle = this.page.locator('//input[@id="free"]/..');
+    this.paidToggle = this.page.locator('//input[@id="paid"]/..');
 
     // Радио-кнопки берём по роли и отображаемому тексту (label даёт accessible name)
-    this.publicRadio = this.root.locator('//span[normalize-space(.)="Public"]');
-    this.privateRadio = this.root.locator('//span[normalize-space(.)="Private"]');
+    this.publicRadio = this.page.locator('//span[normalize-space(.)="Public"]');
+    this.privateRadio = this.page.locator('//span[normalize-space(.)="Private"]');
 
-    this.oneTimePaymentRadio = this.root.getByText(/^One-time payment$/i).first();
-    this.subscriptionRadio = this.root.getByText(/^Subscription$/i).first();
+    this.oneTimePaymentRadio = this.page.getByText(/^One-time payment$/i).first();
+    this.subscriptionRadio = this.page.getByText(/^Subscription$/i).first();
 
     this.dontShowAgainCheckbox = this.root.locator('#show_again');
 

@@ -7,6 +7,7 @@ import { MyChannelPage } from "../pages/MyChannelPage";
 import { ChannelDetailsPage } from "../pages/ChannelDetailsPage";
 import { ChannelsPage } from "../pages/ChannelsPage";
 import { CreateChannelPage } from "../pages/CreateChannelPage";
+import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsModal";
 
   test("Channels page basic checks: tabs visible, empty states, create form opens", async ({ browser }) => {
     const mu = new MultiUser(browser);
@@ -31,6 +32,8 @@ import { CreateChannelPage } from "../pages/CreateChannelPage";
     await mu.as("Creator", "Check empty states in all tabs", async (page) => {
       const sideMenu = new SideMenu(page);
       const channelsPage = new ChannelsPage(page);
+      const forYouChannelsModal = new ForYouChannelsModal(page);
+      const createChannelPage = new CreateChannelPage(page);
 
       await sideMenu.open();
       await sideMenu.goToChannels();
@@ -39,6 +42,9 @@ import { CreateChannelPage } from "../pages/CreateChannelPage";
       // Joined tab empty state
       await channelsPage.openJoinedChannels();
       await expect.soft(channelsPage.emptyStateTitle).toBeVisible();
+      await channelsPage.clickSeeAllChannels();
+      await forYouChannelsModal.waitForOpen();
+      await forYouChannelsModal.close();
 
       // Pending tab empty state 
       await channelsPage.switchToPendingTab();
@@ -47,6 +53,8 @@ import { CreateChannelPage } from "../pages/CreateChannelPage";
       // My Channels tab empty state 
       await channelsPage.openMyChannels();
       await expect.soft(channelsPage.emptyStateTitleMyChannels).toBeVisible();
+      await channelsPage.clickCreateChannelButtonEmptyStateMyChannels();
+      await expect.soft(createChannelPage.title).toBeVisible();
     });
 
     await mu.as("Creator", "Click Create button and verify create form opens", async (page) => {
@@ -141,6 +149,84 @@ import { CreateChannelPage } from "../pages/CreateChannelPage";
       await page.waitForLoadState();
 
       await expect.soft(channelsPage.pendingCounter).toHaveText('Pending 1');
+    });
+
+    await mu.close();
+  });
+
+  test("Create Public, Private, One-time payment, Subscription channels via + Channel button", async ({ browser }) => {
+    const mu = new MultiUser(browser);
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
+
+    let url = "";
+
+    await mu.as("Creator", "Create a new free public channel", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const sharedSteps = new SharedSteps();
+      const createChannelPage = new CreateChannelPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.clickCreateChannel();
+      await sharedSteps.feelAndCreateNewFreeChannel(page, 'public');
+
+      await expect(page).toHaveURL(/\/@|\/channel/i);
+
+    });
+
+    await mu.as("Creator", "Create a new free private channel", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const sharedSteps = new SharedSteps();
+      const createChannelPage = new CreateChannelPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.clickCreateChannel();
+      await sharedSteps.feelAndCreateNewFreeChannel(page, 'private');
+
+      await expect(page).toHaveURL(/\/@|\/channel/i);
+
+    });
+
+    await mu.as("Creator", "Create a new one-time payment channel", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const sharedSteps = new SharedSteps();
+      const createChannelPage = new CreateChannelPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.clickCreateChannel();
+      await sharedSteps.feelAndCreateNewPaidChannel(page, 'One-time payment');
+
+      await expect(page).toHaveURL(/\/@|\/channel/i);
+
+    });
+
+     await mu.as("Creator", "Create a new Subscription channel", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const sharedSteps = new SharedSteps();
+      const createChannelPage = new CreateChannelPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.clickCreateChannel();
+      await sharedSteps.feelAndCreateNewPaidChannel(page, 'Subscription');
+
+      await expect(page).toHaveURL(/\/@|\/channel/i);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.openMyChannels();
+
     });
 
     await mu.close();
