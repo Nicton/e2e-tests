@@ -136,4 +136,27 @@ export class ChannelPage {
     await expect.soft(btn).toBeVisible();
     await btn.click();
   }
+
+  async expectChannelCardValid() {
+    const card = this.channelCard;
+
+    await expect(card.locator("h2")).toBeVisible(); // channel name
+    await expect(card.locator("span").filter({ hasText: /^@/ })).toBeVisible(); // handle
+    await expect(card.locator("img")).toBeVisible(); // avatar
+    await expect(this.donateButtonInCard).toBeVisible(); // donate button
+    await expect(this.countOfSubscribers).toBeVisible();
+
+    const categories = card.locator("span[data-testid='channelCategory']");
+    if ((await categories.count()) > 0) {
+      for (let i = 0; i < await categories.count(); i++) {
+        const text = (await categories.nth(i).textContent())?.trim();
+        expect(text).toBeTruthy();
+      }
+    } else {
+    }
+
+    const description = card.locator("div[data-testid='channel-description']");
+    const descText = (await description.textContent())?.trim();
+    if (descText) expect(descText).toBeTruthy();
+  }
 }

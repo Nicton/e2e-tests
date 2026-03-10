@@ -16,6 +16,7 @@ export class ForYouChannelsModal {
   // Card internals
   readonly channelLinks: Locator;
   readonly followButtons: Locator;
+  readonly popupCards: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -29,11 +30,12 @@ export class ForYouChannelsModal {
     this.scrollWrapper = this.modal.locator(".scroll-wrapper");
     this.cardsGrid = this.modal.locator(".grid");
     this.cards = this.cardsGrid.locator("> div");
+    this.popupCards = this.modal
+      .locator('a[href^="/@"]')
+      .locator('xpath=ancestor::div[contains(@class,"border-borderGray")][1]');
 
-    // Канал в картці
     this.channelLinks = this.modal.locator('a[href^="/@"]');
 
-    // Якщо кнопки follow мають testid (як на сторінці) — використовуємо його
     this.followButtons = this.modal.getByTestId("declined-follow-status-button");
   }
 
@@ -126,5 +128,118 @@ async expectForYouSectionButtonApprovedAndCompare(
     await expect(card).toBeVisible({ timeout });
     await expect(approvedBtn).toBeVisible({ timeout });
     await expect(approvedBtn).toContainText("Following");
+  }
+
+  private channelPageCategories(): Locator {
+    return this.page.getByTestId("channelCategory");
+  }
+
+  private channelPageFollowersBlock(): Locator {
+    return this.page.getByTestId("followButtonAndSubscriberCount");
+  }
+
+  private channelPageBio(): Locator {
+    return this.channelPageFollowersBlock()
+      .locator("xpath=following-sibling::div[1]//p")
+     .first();
+  }
+
+  private recNameLink(card: Locator): Locator {
+    return card.locator("a.main-btn-text").first();
+  }
+  private recAvatar(card: Locator): Locator {
+    return card.locator('img[alt*="channel"]').first();
+  }
+  private recNickname(card: Locator): Locator {
+    return card.locator('span.font-bold', { hasText: /^@/ }).first();
+  }
+  private recCategories(card: Locator): Locator {
+    return card.locator("span.bg-grayTag");
+  }
+  private recFollowers(card: Locator): Locator {
+    return card.locator("span.micro-text", { hasText: /followers/i }).first();
+  }
+  private recBio(card: Locator): Locator {
+    return card.locator("p.line-clamp-2").first();
+  }
+  private recFollowButton(card: Locator): Locator {
+    return card.locator("button").first();
+  }
+
+  async expectPopupRecommendedCardAttributesByIndex(index = 0, timeout = 10_000): 
+  Promise<void> {
+    const card = this.popupCards.nth(index);
+    await expect(card).toBeVisible({ timeout });
+
+    // required
+    await expect(this.recAvatar(card)).toBeVisible({ timeout });
+    await expect(this.recNameLink(card)).toBeVisible({ timeout });
+    await expect(this.recNickname(card)).toBeVisible({ timeout });
+    await expect(this.recFollowers(card)).toBeVisible({ timeout });
+    await expect(this.recFollowButton(card)).toBeVisible({ timeout });
+
+    // optional
+    const hasCats = (await this.recCategories(card).count()) > 0;
+    const hasBio = (await this.recBio(card).count()) > 0;
+
+    if (hasCats) await expect(this.recCategories(card).first()).toBeVisible({ timeout });
+    if (hasBio) {
+      await expect(this.recBio(card)).toBeVisible({ timeout });
+      await expect(this.recBio(card)).not.toHaveText("", { timeout });
+    }
+
+    if (!hasCats || !hasBio) {
+      await this.recNameLink(card).click();
+
+      if (!hasCats) await expect(this.channelPageCategories()).toHaveCount(0);
+      if (!hasBio) await expect(this.channelPageBio()).toHaveCount(0);
+
+      await this.page.goBack();
+      await this.waitForOpen(); 
+    }
+  }
+  
+  private async expectNavigatedToChannelByHref(href: string | null, timeout = 15_000): Promise<void> {
+    if (!href) throw new Error("Channel link href is null");
+    const expectedPath = href.split("?")[0];
+    await expect(this.page).toHaveURL(new RegExp(`${expectedPath.replace("/", "\\/")}(\\?.*)?$`, "i"), { timeout });
+  }
+
+  private popupCardByIndex(index: number): Locator {
+    const link = this.modal.locator('a[href^="/@"]').nth(index);
+    return link.locator('xpath=ancestor::div[contains(@class,"border-borderGray")][1]');
+  }
+
+  private popupNameLink(card: Locator): Locator {
+    return card.locator("a.main-btn-text").first();
+  }
+
+  private popupAvatarLink(card: Locator): Locator {
+   return card.locator('a[href^="/@"]').first();
+  }
+
+  async openChannelFromPopupByName(index = 0): Promise<void> {
+    const card = this.popupCardByIndex(index);
+    const href = await this.popupNameLink(card).getAttribute("href");
+    await this.popupNameLink(card).click();
+    await this.expectNavigatedToChannelByHref(href);
+  }
+
+  async openChannelFromPopupByAvatar(index = 0): Promise<void> {
+    const card = this.popupCardByIndex(index);
+    const href = await this.popupAvatarLink(card).getAttribute("href");
+    await this.popupAvatarLink(card).click();
+    await this.expectNavigatedToChannelByHref(href);
+  }
+
+  async openChannelFromPopupByCardClick(index = 0): Promise<void> {
+    const card = this.popupCardByIndex(index);
+
+    const href = await card.locator('a[href^="/@"]').first().getAttribute("href");
+    if (!href) throw new Error("Popup card click: channel href is null");
+
+    await card.click({ position: { x: 10, y: 10 } });
+
+    await this.expectNavigatedToChannelByHref(href);
   }
 }

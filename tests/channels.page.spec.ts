@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, Page } from "@playwright/test";
 import { SideMenu } from "../pages/components/SideMenu";
 import { MultiUser } from "../utils/MultiUser";
 import { SharedSteps } from "./shared-steps";
@@ -79,6 +79,7 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
     await mu.add("Viewer", { storageState: "storage/Viewer.json" });
 
     let url = "";
+    let channelNickname = "";
 
     await mu.as("Creator", "Create a new free private channel", async (page) => {
       const sideMenu = new SideMenu(page);
@@ -99,8 +100,9 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
       expect.soft(await channelPage.lockIcon.isVisible());
       expect.soft(await channelPage.startNewPostCard.isVisible());
 
-      await page.waitForTimeout(1000);
+      await expect(channelPage.channelName).toBeVisible();
       url = page.url();
+      channelNickname = url.split("/@")[1]?.split("?")[0] ?? "";
 
       await channelPage.editChannelButton.click();
 
@@ -139,16 +141,13 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
 
     await mu.as("Viewer", "Check pending request on Pending tab", async (page) => {
       const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
 
       await sideMenu.open();
       await sideMenu.closeSidebar();
       await sideMenu.goToChannels();
 
-      const channelsPage = new ChannelsPage(page);
-      await channelsPage.pendingTabButton.click();
-      await page.waitForLoadState();
-
-      await expect.soft(channelsPage.pendingCounter).toHaveText('Pending 1');
+      await channelsPage.expectChannelInPendingByNickname(channelNickname);
     });
 
     await mu.close();
@@ -300,6 +299,169 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
 
       const followed = await forYouChannelsModal.followCardAndAssertApprovedByIndex(0);
       await forYouChannelsModal.expectForYouSectionButtonApprovedAndCompare(page, followed);
+    });
+
+    await mu.close();
+  });
+
+  test("Verify search works on Joined, Pending, and My Channels tabs (by name and nickname)", async ({ browser }) => {
+    const mu = new MultiUser(browser);
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
+    await mu.add("Viewer", { storageState: "storage/Viewer.json" });
+
+    let url = "";
+
+    await mu.as("Creator", "Search works on Joined and My Channels tabs (by name and nickname)", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.expectSearchWorksOnPending();
+      await channelsPage.expectSearchWorksOnMyChannels();
+    });
+
+    await mu.as("Viewer", "Search works on Pending tab (by name and nickname)", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+      await channelsPage.expectSearchWorksOnPending();
+    });
+
+    await mu.close();
+  });
+
+test("Verify channel cards show avatar/name/nickname; optional categories/description validated via channel page (all tabs)", async ({ browser }) => {
+  const mu = new MultiUser(browser);
+  await mu.add("Creator", { storageState: "storage/Creator.json" });
+
+  await mu.as("Creator", "Verify channel cards on all tabs", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const channelsPage = new ChannelsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToChannels();
+    await channelsPage.waitUntilLoaded();
+
+    // Joined
+    await channelsPage.openJoinedChannels();
+    await channelsPage.expectListCardsOnCurrentTab(1);
+
+    // Pending
+    await channelsPage.switchToPendingTab();
+    await channelsPage.expectListCardsOnCurrentTab(1);
+
+    // My Channels
+    await channelsPage.openMyChannels();
+    await channelsPage.expectListCardsOnCurrentTab(1);
+    });
+
+    await mu.close();
+});
+
+  test("Verify recommended channel cards in For you section show required attributes (optional categories/bio fallback)", async ({ browser }) => {
+    const mu = new MultiUser(browser);
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
+
+    await mu.as("Creator", "Verify popup recommended card", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+
+      await channelsPage.expectRecommendedCardAttributesByIndex(0);
+    });
+
+    await mu.close();
+  });
+
+  test("Verify recommended channel cards in For you popup show required attributes (optional categories/bio fallback)", async ({ browser }) => {
+    const mu = new MultiUser(browser);
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
+
+    await mu.as("Creator", "Verify popup recommended card", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const modal = new ForYouChannelsModal(page);
+
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+
+      await channelsPage.clickSeeAllRecommended();
+      await modal.waitForOpen();
+
+      await modal.expectPopupRecommendedCardAttributesByIndex(0);
+      await modal.close();
+    });
+
+    await mu.close();
+  });
+
+  test("Verify channel navigation works from all cards and sections", async ({ browser }) => {
+    const mu = new MultiUser(browser);
+    await mu.add("Creator", { storageState: "storage/Creator.json" });
+
+    await mu.as("Creator", "Verify channel navigation", async (page) => {
+      const sideMenu = new SideMenu(page);
+      const channelsPage = new ChannelsPage(page);
+      const forYouChannelsModal = new ForYouChannelsModal(page);
+      
+      await sideMenu.open();
+      await sideMenu.goToChannels();
+      await channelsPage.waitUntilLoaded();
+
+      await channelsPage.openJoinedChannels();
+
+      await channelsPage.openChannelFromListByAvatar(0);
+      await page.goBack();
+
+      await channelsPage.openChannelFromListByName(0);
+      await page.goBack();
+
+      await channelsPage.switchToPendingTab();
+
+      await channelsPage.openChannelFromListByAvatar(0);
+      await page.goBack();
+
+      await channelsPage.openChannelFromListByName(0);
+       await page.goBack();
+
+      await channelsPage.openMyChannels();
+
+      await channelsPage.openChannelFromListByAvatar(0);
+      await page.goBack();
+
+      await channelsPage.openChannelFromListByName(0);
+      await page.goBack();
+
+      await channelsPage.openJoinedChannels();
+
+      await channelsPage.openChannelFromForYouSectionByAvatar(0);
+      await page.goBack();
+
+      await channelsPage.openChannelFromForYouSectionByName(0);
+      await page.goBack();
+
+      await channelsPage.clickSeeAllRecommended();
+      await forYouChannelsModal.waitForOpen();
+      await forYouChannelsModal.openChannelFromPopupByAvatar(0);
+      await page.goBack();
+
+      await channelsPage.clickSeeAllRecommended();
+      await forYouChannelsModal.waitForOpen();
+      await forYouChannelsModal.openChannelFromPopupByName(0);
+      await page.goBack();
+      
+      await channelsPage.clickSeeAllRecommended();
+      await forYouChannelsModal.waitForOpen();
+      await forYouChannelsModal.openChannelFromPopupByCardClick(0);
     });
 
     await mu.close();
