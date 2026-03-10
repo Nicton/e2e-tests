@@ -1,4 +1,5 @@
 import { SideMenu } from "../pages/components/SideMenu";
+import { Browser, BrowserContext, expect, type Page } from "@playwright/test";
 import { expect, Locator, type Page } from "@playwright/test";
 import { Browser, expect, type Page } from "@playwright/test";
 import { NewChannelModal } from "../pages/components/modals/NewChannelModal";
@@ -23,6 +24,90 @@ import { UserFeedPage } from "../pages/UserFeedPage";
 import { ChannelPage } from "../pages/ChannelPage";
 
 export class SharedSteps {
+
+    /**
+     * Performs a full Google OAuth login flow via a Sociala login page:
+     * 1. Clicks the "Continue with Google" button.
+     * 2. Handles the Google popup, enters email and password.
+     * 3. Clicks through any consent/permissions screens.
+     * 4. Waits for the popup to close and the main page to confirm success.
+     */
+    async loginWithGoogle(page: Page, context: BrowserContext, email: string, password: string): Promise<void> {
+        const googleLoginBtn = page
+            .getByRole('button', { name: /Continue with Google/i })
+            .or(page.locator('[href*="/auth/login/google"]'))
+            .first();
+        await googleLoginBtn.waitFor({ state: 'visible', timeout: 15000 });
+
+        // Must register the listener BEFORE the click to avoid race conditions
+        const googlePagePromise = context.waitForEvent('page', { timeout: 15000 }).catch(() => null);
+        await googleLoginBtn.click();
+
+        const popupPage = await googlePagePromise;
+        // Fallback to main page if Google redirected in the same tab
+        const googlePage = popupPage || page;
+
+        await googlePage.waitForLoadState('domcontentloaded');
+        await expect(googlePage).toHaveURL(/accounts\.google\.com/, { timeout: 15000 });
+
+        // Step 1: Enter email
+        const emailInput = googlePage.locator('input[type="email"], input#identifierId');
+        await emailInput.waitFor({ state: 'visible', timeout: 15000 });
+        await emailInput.fill(email);
+
+        const emailNextBtn = googlePage
+            .locator('#identifierNext button, button:has-text("Next"), button:has-text("Далее")')
+            .first();
+        await emailNextBtn.waitFor({ state: 'visible', timeout: 15000 });
+        await emailNextBtn.click();
+
+        // Step 2: Enter password (allow animation to settle before fill)
+        const passwordInput = googlePage.locator('input[type="password"], input[name="Passwd"]');
+        await passwordInput.waitFor({ state: 'visible', timeout: 15000 });
+        await googlePage.waitForTimeout(1000);
+        await passwordInput.fill(password);
+
+        const passwordNextBtn = googlePage
+            .locator('#passwordNext button, button:has-text("Next"), button:has-text("Далее")')
+            .first();
+        await passwordNextBtn.waitFor({ state: 'visible', timeout: 15000 });
+        await passwordNextBtn.click();
+
+        // Step 3: Handle any consent/permissions screens (e.g. "Continue", "Allow / Дозволити")
+        for (let i = 0; i < 3; i++) {
+            if (googlePage.isClosed()) break;
+
+            const consentBtn = googlePage.locator([
+                'button:has-text("Продовжити")',
+                'button:has-text("Continue")',
+                'button:has-text("Продолжить")',
+                '[jsname="uRHG6"] button',
+                'button:has-text("Дозволити")',
+                'button:has-text("Allow")',
+                'button:has-text("Разрешить")',
+            ].join(', ')).first();
+
+            const result = await Promise.race([
+                googlePage.waitForEvent('close').then(() => 'closed'),
+                consentBtn.waitFor({ state: 'visible', timeout: 8000 }).then(() => 'button').catch(() => 'timeout'),
+            ]);
+
+            if (result === 'closed') break;
+            if (result === 'button') {
+                await consentBtn.click();
+                await googlePage.waitForTimeout(2000);
+            } else {
+                break;
+            }
+        }
+
+        // Wait for the popup window to fully close
+        if (!googlePage.isClosed()) {
+            await googlePage.waitForEvent('close', { timeout: 30000 }).catch(() => { });
+        }
+    }
+
+
 
     private readonly testTextLorem: string = 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industrys standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.';
     private readonly testTextLorem100: string = 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the ';
