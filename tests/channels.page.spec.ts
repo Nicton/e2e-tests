@@ -318,7 +318,7 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
       await sideMenu.open();
       await sideMenu.goToChannels();
       await channelsPage.waitUntilLoaded();
-      await channelsPage.expectSearchWorksOnPending();
+      await channelsPage.expectSearchWorksOnJoined();
       await channelsPage.expectSearchWorksOnMyChannels();
     });
 
@@ -338,6 +338,7 @@ import { ForYouChannelsModal } from "../pages/components/modals/ForYouChannelsMo
 test("Verify channel cards show avatar/name/nickname; optional categories/description validated via channel page (all tabs)", async ({ browser }) => {
   const mu = new MultiUser(browser);
   await mu.add("Creator", { storageState: "storage/Creator.json" });
+  await mu.add("Viewer", { storageState: "storage/Viewer.json" });
 
   await mu.as("Creator", "Verify channel cards on all tabs", async (page) => {
     const sideMenu = new SideMenu(page);
@@ -351,16 +352,25 @@ test("Verify channel cards show avatar/name/nickname; optional categories/descri
     await channelsPage.openJoinedChannels();
     await channelsPage.expectListCardsOnCurrentTab(1);
 
-    // Pending
-    await channelsPage.switchToPendingTab();
-    await channelsPage.expectListCardsOnCurrentTab(1);
-
     // My Channels
     await channelsPage.openMyChannels();
     await channelsPage.expectListCardsOnCurrentTab(1);
     });
 
-    await mu.close();
+  await mu.as("Viewer", "Verify channel cards on pending tab", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const channelsPage = new ChannelsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToChannels();
+    await channelsPage.waitUntilLoaded();
+    
+    await channelsPage.switchToPendingTab();
+    await channelsPage.expectListCardsOnCurrentTab(1);
+  });
+
+
+  await mu.close();
 });
 
   test("Verify recommended channel cards in For you section show required attributes (optional categories/bio fallback)", async ({ browser }) => {
