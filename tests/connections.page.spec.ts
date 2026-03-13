@@ -47,12 +47,140 @@ test("Connections: requests filter switches between Sent and Pending and shows l
     await sideMenu.goToConnections();
     await connectionsPage.waitUntilLoaded();
     await connectionsPage.openRequestsTab();
-    
+
     await connectionsPage.chooseRequestsFilterSent();
     await connectionsPage.expectSentRequestsEmptyStateIfVisible();
 
     await connectionsPage.chooseRequestsFilterPending();
     await connectionsPage.expectPendingRequestsEmptyStateIfVisible();
+  });
+
+  await mu.close();
+});
+
+test("Connections: Creator receives friend request from Viewer and accepts it, unfriend, check status", async ({ browser }) => {
+  const mu = new MultiUser(browser);
+  await mu.add("Viewer", { storageState: "storage/Viewer.json" });
+  await mu.add("Creator", { storageState: "storage/Creator.json" });
+
+  const viewerUsername = "@viewer"; // <-- підстав свій viewer @username
+
+  await mu.as("Viewer", "Open Creator profile and send friend request", async (page) => {
+    const connections = new ConnectionsPage(page);
+
+    await connections.gotoProfile("creator"); // creator
+    await connections.sendFriendRequestFromProfileExpectRequested();
+  });
+
+  await mu.as("Creator", "Verify pending request from Viewer exists and accept it", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const connections = new ConnectionsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToConnections();
+    await connections.waitUntilLoaded();
+
+    await connections.expectPendingRequestFromUserVisible(viewerUsername);
+    await connections.acceptPendingRequestFromUser(viewerUsername);
+  });
+
+  await mu.as("Creator", "Verify Viewer is in friends after reload", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const connections = new ConnectionsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToConnections();
+    await connections.waitUntilLoaded();
+
+    await connections.expectFriendVisibleInFriendsTabAfterReload(viewerUsername);
+  });
+
+  await mu.as("Creator", "Open Viewer profile and unfriend", async (page) => {
+    const connections = new ConnectionsPage(page);
+
+    await connections.gotoProfile("viewer"); // creator
+    await connections.unfriendFromProfileExpectAddFriend();
+  });
+
+  await mu.as("Creator", "Open friends and verify Viewer is not in list", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const connections = new ConnectionsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToConnections();
+    await connections.waitUntilLoaded();
+
+    await connections.openFriendsTop();
+    await connections.openFriendsTab();
+
+    await connections.expectUserNotInFriends(viewerUsername);
+  });
+
+  await mu.as("Creator", "Verify Viewer exists in the Folloews and Following lists", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const connections = new ConnectionsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToConnections();
+    await connections.waitUntilLoaded();
+
+    await connections.expectUserInFollowers(viewerUsername);
+    await connections.expectUserInFollowing(viewerUsername);
+
+  });
+
+  await mu.close();
+});
+
+test("Connections: Creator receives friend request from Viewer and rejects it, check status", async ({ browser }) => {
+  const mu = new MultiUser(browser);
+  await mu.add("Viewer", { storageState: "storage/Viewer.json" });
+  await mu.add("Creator", { storageState: "storage/Creator.json" });
+
+  const viewerUsername = "@viewer"; // <-- підстав свій viewer @username
+
+  await mu.as("Viewer", "Open Creator profile and send friend request", async (page) => {
+    const connections = new ConnectionsPage(page);
+
+    await connections.gotoProfile("creator"); // creator
+    await connections.sendFriendRequestFromProfileExpectRequested();
+  });
+
+  await mu.as("Creator", "Verify pending request from Viewer exists and reject it", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const connections = new ConnectionsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToConnections();
+    await connections.waitUntilLoaded();
+
+    await connections.expectPendingRequestFromUserVisible(viewerUsername);
+    await connections.rejectPendingRequestFromUser(viewerUsername);
+  });
+
+  await mu.as("Creator", "Open friends and verify Viewer is not in list", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const connections = new ConnectionsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToConnections();
+    await connections.waitUntilLoaded();
+
+    await connections.openFriendsTop();
+    await connections.openFriendsTab();
+
+    await connections.expectUserNotInFriends(viewerUsername);
+  });
+
+  await mu.as("Creator", "Verify Viewer exists in the Followers list", async (page) => {
+    const sideMenu = new SideMenu(page);
+    const connections = new ConnectionsPage(page);
+
+    await sideMenu.open();
+    await sideMenu.goToConnections();
+    await connections.waitUntilLoaded();
+
+    await connections.expectUserInFollowers(viewerUsername);
   });
 
   await mu.close();
@@ -70,7 +198,7 @@ test("Connections: People you may know section and popup work", async ({ browser
     await sideMenu.open();
     await sideMenu.goToConnections();
     await connectionsPage.waitUntilLoaded();
-    
+
     await connectionsPage.expectPeopleYouMayKnowSectionVisible();
     await connectionsPage.expectPeopleYouMayKnowCardVisible(0);
 
@@ -102,7 +230,7 @@ test("Connections: Based on your interests section and popup work", async ({ bro
     await sideMenu.open();
     await sideMenu.goToConnections();
     await connectionsPage.waitUntilLoaded();
-    
+
     await connectionsPage.expectBasedOnYourInterestsSectionVisible();
     await connectionsPage.expectBasedOnYourInterestsCardVisible(0);
     await connectionsPage.clickInterestsFollowExpectFollowing(0);

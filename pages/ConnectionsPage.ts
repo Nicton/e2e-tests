@@ -1,6 +1,7 @@
 import { expect, Locator, Page } from "@playwright/test";
 import { PeopleYouMayKnowModal } from "./components/modals/PeopleYouMayKnowModal";
 import { BasedOnYourInterestsModal } from "./components/modals/BasedOnYourInterestsModal";
+import { UnfriendConfirmModal } from "./components/modals/UnfriendConfirmModal";
 
 export class ConnectionsPage {
   readonly page: Page;
@@ -22,7 +23,7 @@ export class ConnectionsPage {
 
   // search
   readonly searchInput: Locator;
-  
+
   // Friends empty state
   readonly friendsEmptyTitle: Locator;
   readonly friendsEmptySubtitle: Locator;
@@ -35,11 +36,11 @@ export class ConnectionsPage {
   readonly followingEmptyTitle: Locator;
   readonly followingEmptySubtitle: Locator;
 
-   // Sent requests empty state
+  // Sent requests empty state
   readonly sentRequestsEmptyTitle: Locator;
   readonly sentRequestsEmptySubtitle: Locator;
 
-   // Pending requests empty state
+  // Pending requests empty state
   readonly pendingRequestsEmptyTitle: Locator;
   readonly pendingRequestsEmptySubtitle: Locator;
 
@@ -91,7 +92,7 @@ export class ConnectionsPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto("/connections?dk=yf"); 
+    await this.page.goto("/connections?dk=yf");
     await this.waitUntilLoaded();
   }
 
@@ -138,7 +139,7 @@ export class ConnectionsPage {
     const text = (await this.followingCountLabel.first().innerText()).trim();
     expect(this.parseCount(text)).toBe(expected);
   }
-  
+
   async expectPendingRequestsCountIs(expected: number): Promise<void> {
     const text = (await this.pendingRequestsCountLabel.first().innerText()).trim();
     expect(this.parseCount(text)).toBe(expected);
@@ -163,7 +164,7 @@ export class ConnectionsPage {
 
 
   async openFriendsTab(): Promise<void> {
-      const isActive = await this.friendsTab.evaluate(el =>
+    const isActive = await this.friendsTab.evaluate(el =>
       el.classList.contains('pointer-events-none')
     );
 
@@ -235,7 +236,7 @@ export class ConnectionsPage {
   }
 
   private requestsView(): Locator {
-  // Requests view exists only when header "sent/pending requests N" is visible
+    // Requests view exists only when header "sent/pending requests N" is visible
     return this.page.locator("div").filter({ has: this.requestsCountLabel }).first();
   }
 
@@ -277,7 +278,7 @@ export class ConnectionsPage {
   private peopleYouMayKnowSeeAllButton(): Locator {
     return this.peopleYouMayKnowRoot()
       .getByTestId("see-all-button")
-     .first();
+      .first();
   }
 
   async expectPeopleYouMayKnowSectionVisible(): Promise<void> {
@@ -322,7 +323,7 @@ export class ConnectionsPage {
     await expect(this.peopleCardAvatar(card)).toBeVisible();
     await expect(this.peopleCardNameLink(card)).toBeVisible();
     await expect(this.peopleCardAddFriendButton(card)).toBeVisible();
-    
+
     if (await this.peopleCardMutualFriends(card).count()) {
       await expect(this.peopleCardMutualFriends(card)).toBeVisible();
     }
@@ -352,10 +353,10 @@ export class ConnectionsPage {
   async openPeopleYouMayKnowModal(): Promise<PeopleYouMayKnowModal> {
     await this.expectPeopleYouMayKnowSectionVisible();
     await this.peopleYouMayKnowSeeAllButton().click();
-    
+
     const modal = new PeopleYouMayKnowModal(this.page);
-      await modal.expectVisible();
-      return modal;
+    await modal.expectVisible();
+    return modal;
   }
 
 
@@ -464,6 +465,191 @@ export class ConnectionsPage {
   async expectInterestsFollowButtonIsFollow(index = 0): Promise<void> {
     const card = this.interestsCardByIndex(index);
     await expect(this.interestsCardFollowButton(card)).toContainText(/^follow$/i);
+  }
+
+  // card in pending requests list 
+  private pendingRequestCards(): Locator {
+    return this.page
+      .locator('a[href^="/@"]')
+      .locator("xpath=ancestor::div[.//*[@data-testid='accept-button']][1]");
+  }
+
+  private usernameInPendingCard(card: Locator): Locator {
+    return card.locator("span").filter({ hasText: /^@/ }).first();
+  }
+
+  private acceptButtonInPendingCard(card: Locator): Locator {
+    return card.getByTestId("accept-button").first();
+  }
+
+  private rejectButtonInPendingCard(card: Locator): Locator {
+    return card.getByTestId("reject-button").first();
+  }
+
+  private profileLinkInPendingCard(card: Locator): Locator {
+    return card.locator('a[href^="/@"]').first();
+  }
+
+  private pendingCardByUsername(username: string): Locator {
+    const handle = username.startsWith("@") ? username : `@${username}`;
+    return this.pendingRequestCards().filter({ has: this.page.getByText(handle, { exact: true }) }).first();
+  }
+
+  async expectPendingRequestFromUserVisible(username: string): Promise<void> {
+    await this.openRequestsTab();
+    await this.chooseRequestsFilterPending();
+
+    const card = this.pendingCardByUsername(username);
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    await expect(this.usernameInPendingCard(card)).toHaveText(username.startsWith("@") ? username : `@${username}`);
+  }
+
+  async acceptPendingRequestFromUser(username: string): Promise<string> {
+    await this.openRequestsTab();
+    await this.chooseRequestsFilterPending();
+
+    const card = this.pendingCardByUsername(username);
+    await expect(card).toBeVisible({ timeout: 15_000 });
+
+    const href = await this.profileLinkInPendingCard(card).getAttribute("href");
+    if (!href) throw new Error("Pending request profile href is null");
+
+    await this.acceptButtonInPendingCard(card).click();
+    return href.split("?")[0];
+  }
+
+  async rejectPendingRequestFromUser(username: string): Promise<string> {
+    await this.openRequestsTab();
+    await this.chooseRequestsFilterPending();
+
+    const card = this.pendingCardByUsername(username);
+    await expect(card).toBeVisible({ timeout: 15_000 });
+
+    const href = await this.profileLinkInPendingCard(card).getAttribute("href");
+    if (!href) throw new Error("Pending request profile href is null");
+
+    await this.rejectButtonInPendingCard(card).click();
+    return href.split("?")[0];
+  }
+
+  private friendCardsInFriendsTab(): Locator {
+    return this.page
+      .locator('a[href^="/@"]')
+      .locator("xpath=ancestor::div[contains(@class,'flex')][1]");
+  }
+
+  private friendsCardByUsername(username: string): Locator {
+    const handle = username.startsWith("@") ? username : `@${username}`;
+    return this.friendCardsInFriendsTab().filter({ has: this.page.getByText(handle, { exact: true }) }).first();
+  }
+
+  async expectFriendVisibleInFriendsTabAfterReload(username: string): Promise<void> {
+    await this.openFriendsTop();
+    await this.openFriendsTab();
+
+    await this.page.reload();
+    await this.openFriendsTop();
+    await this.openFriendsTab();
+
+    await expect(this.friendsCardByUsername(username)).toBeVisible({ timeout: 15_000 });
+  }
+
+  async gotoProfile(username: string): Promise<void> {
+    const u = username.startsWith("@") ? username.slice(1) : username;
+    await this.page.goto(`/@${u}?dk=yf`);
+    await expect(this.page.getByText(`@${u}`, { exact: true })).toBeVisible({ timeout: 15_000 });
+  }
+
+  // --- Profile (friend button) helpers ---
+  private profileFriendButton(): Locator {
+    return this.page.getByTestId("friend-button").first();
+  }
+
+  async sendFriendRequestFromProfileExpectRequested(timeout = 15_000): Promise<void> {
+    const btn = this.profileFriendButton();
+    await expect(btn).toBeVisible({ timeout });
+
+    if (await btn.getByText(/requested/i).count()) return;
+
+    // guard: must be "Add friend"
+    await expect(btn).toContainText(/add friend/i, { timeout });
+
+    await btn.click();
+    await expect(btn).toContainText(/requested/i, { timeout });
+  }
+
+  async unfriendFromProfileExpectAddFriend(timeout = 15_000): Promise<void> {
+    const btn = this.profileFriendButton();
+    await expect(btn).toBeVisible({ timeout });
+
+    if (await btn.getByText(/add friend/i).count()) return;
+
+    // If Requested - cannot "unfriend" (not friends yet). Leave as is.
+    if (await btn.getByText(/requested/i).count()) return;
+
+    // Expect Unfriend (or similar) then click to open confirm modal
+    await btn.click();
+
+    const unfriendConfirmModal = new UnfriendConfirmModal(this.page);
+    await unfriendConfirmModal.expectVisible(undefined, timeout);
+    await unfriendConfirmModal.clickUnfriend();
+
+    await expect(btn).toContainText(/add friend/i, { timeout });
+  }
+
+  private handleSpanExact(handle: string): Locator {
+    const escaped = handle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return this.page.locator("span.bold-mini-text").filter({ hasText: new RegExp(`^${escaped}$`) });
+  }
+
+  async expectUserNotInCurrentListByUsername(username: string): Promise<void> {
+    const raw = username.startsWith("@") ? username.slice(1) : username;
+    const handle = `@${raw}`;
+
+    await expect(this.searchInput).toBeVisible({ timeout: 10_000 });
+    await this.searchInput.fill(raw);
+    await expect(this.searchInput).toHaveValue(raw);
+
+    await expect(this.handleSpanExact(handle)).toHaveCount(0);
+  }
+
+  async expectUserInCurrentListByUsername(username: string): Promise<void> {
+    // у search вводимо БЕЗ "@"
+    const raw = username.startsWith("@") ? username.slice(1) : username;
+
+    // у списку очікуємо handle з "@"
+    const handle = `@${raw}`;
+
+    await expect(this.searchInput).toBeVisible({ timeout: 10_000 });
+    await this.searchInput.fill(raw);
+    await expect(this.searchInput).toHaveValue(raw);
+
+    await expect(this.handleSpanExact(handle)).toHaveCount(1);
+  }
+
+
+  async expectUserNotInFriends(username: string): Promise<void> {
+    await this.openFriendsTop();
+    await this.openFriendsTab();
+    await this.expectUserNotInCurrentListByUsername(username);
+  }
+
+  async expectUserInFriends(username: string): Promise<void> {
+    await this.openFriendsTop();
+    await this.openFriendsTab();
+    await this.expectUserInCurrentListByUsername(username);
+  }
+
+  async expectUserInFollowers(username: string): Promise<void> {
+    await this.openFollowersTop();
+    await this.page.waitForTimeout(2000);
+    await this.expectUserInCurrentListByUsername(username);
+  }
+
+  async expectUserInFollowing(username: string): Promise<void> {
+    await this.openFollowingTop();
+    await this.page.waitForTimeout(2000);
+    await this.expectUserInCurrentListByUsername(username);
   }
 
 }
