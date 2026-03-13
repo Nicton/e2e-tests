@@ -88,6 +88,10 @@ export class PostCard {
         return this.root.locator('div.main-text.text-iconColor').first();
     }
 
+    get viewMoreCommentsButton(): Locator {
+        return this.root.getByTestId('view-more-button').first();
+    }
+
     get getTextArea(): Locator {
         return this.page.locator('[data-editor="editor"]').first();
     }

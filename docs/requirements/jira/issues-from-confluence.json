@@ -1,0 +1,732 @@
+[
+  {
+    "key": "SD-1101",
+    "summary": "If you refuse to renew your subscription, the system displays incorrect information.",
+    "status": "Done",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Bug*",
+    "updated": "2026-03-06T13:57:48.622+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1101"
+  },
+  {
+    "key": "SD-1117",
+    "summary": "Failed subscription renewal is displayed with “+$0” amount",
+    "status": "QA",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Bug*",
+    "updated": "2026-03-12T13:18:03.927+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1117"
+  },
+  {
+    "key": "SD-1161",
+    "summary": "CLIENTS: \"Create a Post\" form",
+    "status": "In Progress",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:18:09.168+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1161"
+  },
+  {
+    "key": "SD-121",
+    "summary": "Wallet Visibility & Notifications for Subscription Renewal",
+    "status": "In Development",
+    "assignee": "Alexey Shalik",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T15:19:25.916+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-121"
+  },
+  {
+    "key": "SD-124",
+    "summary": "Wallet (Clients)",
+    "status": "Done",
+    "assignee": "Aleh Asmalouski",
+    "priority": "High",
+    "type": "Epic",
+    "updated": "2026-03-10T17:31:00.500+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-124"
+  },
+  {
+    "key": "SD-130",
+    "summary": "Implement Withdrawal Flow and Handling of Successful/Unsuccessful Withdrawals",
+    "status": "Verification",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:17:44.746+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-130"
+  },
+  {
+    "key": "SD-1303",
+    "summary": "Implement Referral + Wallet Transaction Notifications (New Feature)",
+    "status": "On Hold",
+    "assignee": "Александр Зацарный",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:53.865+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1303"
+  },
+  {
+    "key": "SD-1304",
+    "summary": "Implement \"Secure my account\" functionality",
+    "status": "Development",
+    "assignee": "Serhii Khomenko",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T15:17:07.452+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1304"
+  },
+  {
+    "key": "SD-1338",
+    "summary": "Change loader across the website to the thin one",
+    "status": "Done",
+    "assignee": "Oleksandr Russkikh",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-05T19:43:24.023+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1338"
+  },
+  {
+    "key": "SD-136",
+    "summary": "Add Popups for Stripe Account Link Flow",
+    "status": "Done",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-09T14:04:49.513+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-136"
+  },
+  {
+    "key": "SD-1364",
+    "summary": "User is not logged out from other browsers when opening Create New Password link",
+    "status": "Done",
+    "assignee": "Oksana Tereshchuk",
+    "priority": "Medium",
+    "type": "Defect",
+    "updated": "2026-03-10T17:30:42.644+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1364"
+  },
+  {
+    "key": "SD-1395",
+    "summary": "Implement Search API",
+    "status": "QA",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-11T10:35:44.544+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1395"
+  },
+  {
+    "key": "SD-1429",
+    "summary": "Sociala for Creators channel changes (avatars, comments, views)",
+    "status": "To Do",
+    "assignee": "Serhii Khomenko",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:51.206+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1429"
+  },
+  {
+    "key": "SD-1461",
+    "summary": "Implement related transactions pop-up on FE",
+    "status": "On Hold",
+    "assignee": "Aleksei Kuznetsov",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:17:47.325+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1461"
+  },
+  {
+    "key": "SD-1466",
+    "summary": "Actors: Managed Users - Avatars + Activity Algorithm",
+    "status": "To Do",
+    "assignee": "Serhii Khomenko",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:55.773+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1466"
+  },
+  {
+    "key": "SD-1468",
+    "summary": "Implement Search on FE",
+    "status": "QA",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-11T11:24:38.436+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1468"
+  },
+  {
+    "key": "SD-1489",
+    "summary": "Adjust channel API to match requirements",
+    "status": "Dev Review",
+    "assignee": "Александр Зацарный",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T14:36:31.460+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1489"
+  },
+  {
+    "key": "SD-1497",
+    "summary": "Create backend specification",
+    "status": "In Development",
+    "assignee": "Александр Зацарный",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:37:41.465+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1497"
+  },
+  {
+    "key": "SD-1502",
+    "summary": "Test automation",
+    "status": "Backlog",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Assignment",
+    "updated": "2026-03-04T03:45:57.162+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1502"
+  },
+  {
+    "key": "SD-1523",
+    "summary": "Login Gate redirect fails when logging in from Single Post page via “Show More” button",
+    "status": "Release candidate",
+    "assignee": "Oksana Tereshchuk",
+    "priority": "Medium",
+    "type": "Bug*",
+    "updated": "2026-03-11T06:28:37.290+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1523"
+  },
+  {
+    "key": "SD-1540",
+    "summary": " Redesign Email Templates (Trigger + Daily Digest): Clickable Content + CTA Priority",
+    "status": "Design review",
+    "assignee": "Кирилл",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T10:56:53.840+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1540"
+  },
+  {
+    "key": "SD-1543",
+    "summary": "Make changes to the Post view counter on Post Card ",
+    "status": "Release candidate",
+    "assignee": "Serhii Khomenko",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:18:18.151+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1543"
+  },
+  {
+    "key": "SD-1562",
+    "summary": "The \"Login\" pop-up window appears for an unauthorized user when scrolling through the feed and tapping on an image",
+    "status": "Release candidate",
+    "assignee": "Serhii Khomenko",
+    "priority": "Low",
+    "type": "Defect",
+    "updated": "2026-03-11T06:45:04.908+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1562"
+  },
+  {
+    "key": "SD-1564",
+    "summary": "BE for Increase/decrease prices for subscriptions in channels",
+    "status": "Backlog",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T15:58:18.698+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1564"
+  },
+  {
+    "key": "SD-1565",
+    "summary": "Entry management - check adaptives and fix them if required",
+    "status": "Design review",
+    "assignee": "Ruslan Aliautdinov",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T11:55:00.369+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1565"
+  },
+  {
+    "key": "SD-1567",
+    "summary": "[Design] Display “Failed payment” subscription state in Subscribers list (Channel Owner view)",
+    "status": "Done",
+    "assignee": "Nataliya Gadetskaya",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:52.984+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1567"
+  },
+  {
+    "key": "SD-1598",
+    "summary": "Emails like \"Also, you may be interested to know\" are not added to the email, even if explicitly specified.",
+    "status": "Release candidate",
+    "assignee": "Aleh Asmalouski",
+    "priority": "High",
+    "type": "Bug*",
+    "updated": "2026-03-12T13:18:07.213+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1598"
+  },
+  {
+    "key": "SD-1615",
+    "summary": "PROD — Server-side GA events not sent for failed purchase (Purchase/Subscription missing)",
+    "status": "In Development",
+    "assignee": "Dmytro Rodnykh",
+    "priority": "Medium",
+    "type": "Bug*",
+    "updated": "2026-03-12T19:20:30.163+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1615"
+  },
+  {
+    "key": "SD-1640",
+    "summary": "In the referrals section, the Earnings $ field displays the total amount of money that has entered the account, not just that earned through the referral system.",
+    "status": "Release candidate",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Bug*",
+    "updated": "2026-03-12T08:42:10.206+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1640"
+  },
+  {
+    "key": "SD-1644",
+    "summary": "BE — Support Notifications filtering by Profile and My Channels tabs",
+    "status": "Backlog",
+    "assignee": "Александр Зацарный",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:53.443+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1644"
+  },
+  {
+    "key": "SD-1661",
+    "summary": "[Feed Service] The 500 error on the 'create-comment' request on the 'Delta' stage",
+    "status": "Release candidate",
+    "assignee": "Serhii Khomenko",
+    "priority": "High",
+    "type": "Defect",
+    "updated": "2026-03-12T13:17:45.828+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1661"
+  },
+  {
+    "key": "SD-1662",
+    "summary": "[Feed Service] The 500 error on the 'add-emotion' request on the 'Delta' stage",
+    "status": "Release candidate",
+    "assignee": "Serhii Khomenko",
+    "priority": "High",
+    "type": "Defect",
+    "updated": "2026-03-12T13:17:46.813+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1662"
+  },
+  {
+    "key": "SD-1663",
+    "summary": "[Feed Service] The 'Connections'/'Wallet' pages are not available to the user",
+    "status": "Release candidate",
+    "assignee": "Serhii Khomenko",
+    "priority": "High",
+    "type": "Defect",
+    "updated": "2026-03-12T13:18:17.580+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1663"
+  },
+  {
+    "key": "SD-173",
+    "summary": "Faster feed load on channel/profile pages",
+    "status": "Development",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:17:48.364+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-173"
+  },
+  {
+    "key": "SD-174",
+    "summary": "Server-Side Analytics",
+    "status": "In Progress",
+    "assignee": "Nataliya Gadetskaya",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:17:44.157+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-174"
+  },
+  {
+    "key": "SD-1794",
+    "summary": "Broadcasts aren't sending",
+    "status": "QA",
+    "assignee": "Aleh Asmalouski",
+    "priority": "High",
+    "type": "Bug*",
+    "updated": "2026-03-12T07:27:03.021+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-1794"
+  },
+  {
+    "key": "SD-199",
+    "summary": "Quick feeds and recomendation rework",
+    "status": "In Progress",
+    "assignee": "Serhii Khomenko",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-02T10:55:26.145+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-199"
+  },
+  {
+    "key": "SD-200",
+    "summary": "Create separate feeds service",
+    "status": "Release candidate",
+    "assignee": "Serhii Khomenko",
+    "priority": "High",
+    "type": "Task",
+    "updated": "2026-03-12T13:18:01.067+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-200"
+  },
+  {
+    "key": "SD-22",
+    "summary": "Daily Digest Email",
+    "status": "Backlog",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:18:02.337+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-22"
+  },
+  {
+    "key": "SD-250",
+    "summary": "Daily balance verification",
+    "status": "Done",
+    "assignee": "Oleksandr Yuzyuk",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-09T22:19:44.311+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-250"
+  },
+  {
+    "key": "SD-301",
+    "summary": "Notification System",
+    "status": "Done",
+    "assignee": "Oksana Tereshchuk",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-09T08:19:30.792+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-301"
+  },
+  {
+    "key": "SD-344",
+    "summary": "Setup content generation workflow",
+    "status": "Done",
+    "assignee": "Serhii Khomenko",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-01-19T17:13:46.334+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-344"
+  },
+  {
+    "key": "SD-345",
+    "summary": "Show related transactions in transaction details",
+    "status": "QA",
+    "assignee": "Aleksei Kuznetsov",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:18:21.284+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-345"
+  },
+  {
+    "key": "SD-415",
+    "summary": "Subscription Renewal Failure Flow",
+    "status": "In Progress",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:17:48.993+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-415"
+  },
+  {
+    "key": "SD-424",
+    "summary": "Progress Bar Improvements for Post Publishing & Editing",
+    "status": "In Progress",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:18:19.686+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-424"
+  },
+  {
+    "key": "SD-434",
+    "summary": "Notification Deletion Logic (outside grace period)",
+    "status": "Development",
+    "assignee": "Oleksii Titov",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-11T07:24:02.013+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-434"
+  },
+  {
+    "key": "SD-437",
+    "summary": "Implement Request Notifications for Free Private Channels",
+    "status": "On Hold",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:46.565+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-437"
+  },
+  {
+    "key": "SD-480",
+    "summary": "FE task (notifications, transactions)",
+    "status": "On Hold",
+    "assignee": "Artsiom Zmitrovich",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T14:08:58.704+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-480"
+  },
+  {
+    "key": "SD-482",
+    "summary": "BE task",
+    "status": "On Hold",
+    "assignee": "Дмитрий Дьяков",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:40:31.424+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-482"
+  },
+  {
+    "key": "SD-499",
+    "summary": "Increase/decrease prices for subscriptions in paid channels",
+    "status": "Backlog",
+    "assignee": "Daniil T",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T15:58:18.208+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-499"
+  },
+  {
+    "key": "SD-512",
+    "summary": "Trigger Emails Improvements",
+    "status": "In Progress",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:18:09.686+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-512"
+  },
+  {
+    "key": "SD-517",
+    "summary": "Audit and Update In-Product Notifications",
+    "status": "In Progress",
+    "assignee": "Nataliya Gadetskaya",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:17:51.223+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-517"
+  },
+  {
+    "key": "SD-527",
+    "summary": "Search",
+    "status": "In Progress",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:46:13.841+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-527"
+  },
+  {
+    "key": "SD-529",
+    "summary": "System Notifications for Failed Media Uploads",
+    "status": "Dev Review",
+    "assignee": "Maksym Mykulenko",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T15:01:33.228+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-529"
+  },
+  {
+    "key": "SD-540",
+    "summary": "Update progress bar logic in frontend",
+    "status": "Dev Review",
+    "assignee": "Alexey Shalik",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T03:46:02.108+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-540"
+  },
+  {
+    "key": "SD-548",
+    "summary": "Implement increase/decrease prices in channel settings",
+    "status": "Backlog",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T15:58:17.674+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-548"
+  },
+  {
+    "key": "SD-549",
+    "summary": "Notifications on increase/decrease prices",
+    "status": "Backlog",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T15:58:17.057+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-549"
+  },
+  {
+    "key": "SD-554",
+    "summary": "Update post progress API and communication",
+    "status": "QA",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T09:10:29.505+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-554"
+  },
+  {
+    "key": "SD-592",
+    "summary": "Prepare email template - FE",
+    "status": "On Hold",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:18:08.126+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-592"
+  },
+  {
+    "key": "SD-596",
+    "summary": "Wallet Balance Management & Withdrawals",
+    "status": "In Progress",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:18:11.441+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-596"
+  },
+  {
+    "key": "SD-613",
+    "summary": "Implement content processing for a pool",
+    "status": "Done",
+    "assignee": "Dmytro Rodnykh",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T10:04:00.539+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-613"
+  },
+  {
+    "key": "SD-618",
+    "summary": "Implement triggers on the backend",
+    "status": "On Hold",
+    "assignee": "Дмитрий Дьяков",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:51.625+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-618"
+  },
+  {
+    "key": "SD-625",
+    "summary": "Daily Digest Email template in frontend",
+    "status": "On Hold",
+    "assignee": "Daniil T",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:59.128+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-625"
+  },
+  {
+    "key": "SD-668",
+    "summary": "Login gate for gallery swipe/click on media for unlogged-in users",
+    "status": "QA",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:18:20.236+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-668"
+  },
+  {
+    "key": "SD-669",
+    "summary": "Channel Feed — UX & Behavior Improvements in Channels",
+    "status": "Done",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-05T06:33:07.349+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-669"
+  },
+  {
+    "key": "SD-673",
+    "summary": "Login Attempt Protection & Account Lockout",
+    "status": "Backlog",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:18:11.940+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-673"
+  },
+  {
+    "key": "SD-692",
+    "summary": "Implement new reCAPTCHA Behavior",
+    "status": "Backlog",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-10T17:30:44.025+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-692"
+  },
+  {
+    "key": "SD-694",
+    "summary": "Implement broadcast analytics API",
+    "status": "In QA",
+    "assignee": "Oleksandr Russkikh",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T03:46:02.704+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-694"
+  },
+  {
+    "key": "SD-723",
+    "summary": "Channel Entry Management",
+    "status": "Backlog",
+    "assignee": null,
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T14:01:30.092+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-723"
+  },
+  {
+    "key": "SD-98",
+    "summary": "Subscription & Freezing funds (24 h)",
+    "status": "In Progress",
+    "assignee": "Карина",
+    "priority": "Medium",
+    "type": "Epic",
+    "updated": "2026-03-12T13:17:50.648+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-98"
+  },
+  {
+    "key": "SD-99",
+    "summary": "Subscription: 24h Funds Check, Hold & Charge",
+    "status": "QA",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T13:17:50.115+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-99"
+  },
+  {
+    "key": "SD-992",
+    "summary": "Implement security interface messages on Frontend",
+    "status": "On Hold",
+    "assignee": "Daniil T",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T11:32:13.397+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-992"
+  },
+  {
+    "key": "SD-993",
+    "summary": "Implement email templates \"Suspicious activity\" and \"Account blocked\"",
+    "status": "QA",
+    "assignee": "Aleh Asmalouski",
+    "priority": "Medium",
+    "type": "Task",
+    "updated": "2026-03-12T16:48:24.548+0000",
+    "url": "https://sociala.atlassian.net/browse/SD-993"
+  }
+]
