@@ -33,7 +33,9 @@ export class SideMenu {
     this.supportLink = this.root.locator('[data-testid="support-link"], a[href^="https://support.sociala.com"]').first();
     this.logoLink = this.root.locator('[data-testid="sidebar-logo"], a[href="/"]').first();
 
-    this.createButton = this.page.getByTestId('create-button');
+    this.createButton = this.page.getByTestId('create-button')
+      .or(this.page.getByRole('button', { name: /^Create$/i }))
+      .first();
 
     // Links: prefer data-testid; keep href fallback.
     this.newsfeedLink = this.page.locator('[data-testid="menu-newsfeed"], a[href="/"]').first();
@@ -64,7 +66,7 @@ export class SideMenu {
 
   async open(): Promise<void> {
     await this.page.goto(`https://${process.env.ENVIRONMENT}.sociala.online/`, { waitUntil: 'domcontentloaded' });
-    this.closeSidebar();
+    await this.closeSidebar();
   }
 
   async closeSidebar(): Promise<void> {
@@ -75,9 +77,44 @@ export class SideMenu {
   }
 
   async openCreateNew(value: 'Paid post' | 'Free post' | 'New channel'): Promise<void> {
-    await expect.soft(this.createButton).toBeVisible();
-    await this.createButton.click();
-    await this.page.getByRole('dialog').getByText(value).click();
+    await expect(this.createButton).toBeVisible({ timeout: 15_000 });
+    await expect(this.createButton).toBeEnabled({ timeout: 15_000 });
+
+    const optionPattern = value === 'New channel'
+      ? /^New\s+channel$/i
+      : value === 'Free post'
+        ? /^Free\s+post$/i
+        : /^Paid\s+post$/i;
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      await this.createButton.click({ timeout: 15_000, force: true });
+
+      // Variant A: rendered inside a dialog
+      const dialog = this.page.getByRole('dialog');
+      const optionInDialog = dialog.getByText(optionPattern).first();
+
+      // Variant B: rendered as a popover/portal
+      const optionGlobal = this.page.getByText(optionPattern).first();
+
+      const which = await Promise.race([
+        optionInDialog.waitFor({ state: 'visible', timeout: 5_000 }).then(() => 'dialog').catch(() => 'none'),
+        optionGlobal.waitFor({ state: 'visible', timeout: 5_000 }).then(() => 'global').catch(() => 'none'),
+      ]);
+
+      if (which === 'dialog' && await optionInDialog.isVisible().catch(() => false)) {
+        await optionInDialog.click({ timeout: 15_000 });
+        return;
+      }
+      if (which === 'global' && await optionGlobal.isVisible().catch(() => false)) {
+        await optionGlobal.click({ timeout: 15_000 });
+        return;
+      }
+
+      await this.page.keyboard.press('Escape').catch(() => {});
+      await this.page.waitForTimeout(300);
+    }
+
+    throw new Error(`Create menu item not found: ${value}`);
   }
 
   async openCreateNewPaidPostInProfile(): Promise<void> {

@@ -60,25 +60,25 @@ export class NewChannelModal {
   }
 
   async setDontShowAgain(checked: boolean): Promise<void> {
-    await expect.soft(this.dontShowAgainCheckbox).toBeVisible();
-    if (checked) await this.dontShowAgainCheckbox.check();
-    else await this.dontShowAgainCheckbox.uncheck();
+    await expect(this.dontShowAgainCheckbox).toBeVisible({ timeout: 15_000 });
+    if (checked) await this.dontShowAgainCheckbox.check({ timeout: 15_000, force: true });
+    else await this.dontShowAgainCheckbox.uncheck({ timeout: 15_000, force: true });
   }
 
   /**
    * Включить "free" и выбрать Public/Private
    */
   async chooseFree(kind: 'public' | 'private'): Promise<void> {
-    await expect.soft(this.freeToggle).toBeVisible();
-    await this.freeToggle.click();
+    await expect(this.freeToggle).toBeVisible({ timeout: 15_000 });
+    await this.freeToggle.click({ timeout: 15_000, force: true });
 
     // В некоторых UI при переключении free/paid может быть анимация/перерисовка
     if (kind === 'public') {
-      await expect.soft(this.publicRadio).toBeVisible();
-      await this.publicRadio.click();
+      await expect(this.publicRadio).toBeVisible({ timeout: 15_000 });
+      await this.publicRadio.click({ timeout: 15_000, force: true });
     } else {
-      await expect.soft(this.privateRadio).toBeVisible();
-      await this.privateRadio.click();
+      await expect(this.privateRadio).toBeVisible({ timeout: 15_000 });
+      await this.privateRadio.click({ timeout: 15_000, force: true });
     }
   }
 
@@ -86,20 +86,21 @@ export class NewChannelModal {
    * Включить "paid" и выбрать One-time payment / Subscription
    */
   async choosePaid(kind: 'One-time payment' | 'Subscription'): Promise<void> {
-    await expect.soft(this.paidToggle).toBeVisible();
-    await this.paidToggle.click(); // включает paid
+    await expect(this.paidToggle).toBeVisible({ timeout: 15_000 });
+    await this.paidToggle.click({ timeout: 15_000, force: true }); // включает paid
 
     if (kind === 'One-time payment') {
-      await expect.soft(this.oneTimePaymentRadio).toBeVisible();
-      await this.oneTimePaymentRadio.click();
+      await expect(this.oneTimePaymentRadio).toBeVisible({ timeout: 15_000 });
+      await this.oneTimePaymentRadio.click({ timeout: 15_000, force: true });
     } else {
-      await expect.soft(this.subscriptionRadio).toBeVisible();
-      await this.subscriptionRadio.click();
+      await expect(this.subscriptionRadio).toBeVisible({ timeout: 15_000 });
+      await this.subscriptionRadio.click({ timeout: 15_000, force: true });
     }
   }
 
   async submitCreate(): Promise<void> {
-    await expect.soft(this.createButton).toBeEnabled();
-    await this.createButton.click();
+    await expect(this.createButton).toBeVisible({ timeout: 15_000 });
+    await expect(this.createButton).toBeEnabled({ timeout: 15_000 });
+    await this.createButton.click({ timeout: 15_000 });
   }
 }

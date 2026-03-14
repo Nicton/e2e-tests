@@ -117,10 +117,20 @@ export class SharedSteps {
         const newChannelModal = new NewChannelModal(page);
         const createChannelPage = new CreateChannelPage(page);
 
-        await expect.soft(sideMenu.createButton).toBeVisible({ timeout: 10_000 });
+        await expect(sideMenu.createButton).toBeVisible({ timeout: 15_000 });
         await sideMenu.openCreateNew('New channel');
 
-        await expect.soft(newChannelModal.root).toBeVisible({ timeout: 10_000 });
+        // Sometimes create-menu click fails to open the modal; retry 3 times.
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            await expect(newChannelModal.root).toBeVisible({ timeout: 15_000 }).catch(async () => {
+                if (attempt === 3) throw new Error('NewChannelModal did not appear');
+                await page.keyboard.press('Escape').catch(() => {});
+                await page.waitForTimeout(500);
+                await sideMenu.openCreateNew('New channel');
+            });
+            if (await newChannelModal.root.isVisible().catch(() => false)) break;
+        }
+
         await newChannelModal.chooseFree(kind);
         await newChannelModal.setDontShowAgain(false);
         await newChannelModal.submitCreate();
@@ -296,12 +306,12 @@ message: `Post "${createdPost.title}" with expected body was not found`,
         await this.createNewFreePost(page, "Intro post. " + `Test №${randomInt(1, 100000)}`);
     }
 
-    async createNewPaidPost(page: Page) {
+    async createNewPaidPost(page: Page, postTitle: string = "Test paid post #" + randomInt(1, 100000)) {
         const createPostPage = new CreatePostPage(page);
 
         await page.waitForLoadState('networkidle');
         await createPostPage.fillLastTextBlock("Free part: " + this.testTextLorem);
-        await createPostPage.postTitleTextarea.fill("Test paid post #" + randomInt(1, 100000));
+        await createPostPage.postTitleTextarea.fill(postTitle);
 
         await createPostPage.clickNext();
         await page.waitForLoadState('networkidle');

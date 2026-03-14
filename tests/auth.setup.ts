@@ -79,6 +79,19 @@ async function loginAndSaveState(browser: Browser, type: 'creator' | 'viewer' | 
         await loginPage.open();
         await loginPage.login(`${type}@sociala.com`, process.env.TEST_PASSWORD!);
 
+        // Hard auth check before saving storageState:
+        // open user menu in header and ensure we are NOT prompted with Login modal.
+        const header = new (await import('../pages/components/Header')).Header(page);
+        const loginTitle = page.getByRole('heading', { name: /log\s*in/i }).first();
+
+        await header.expectVisible();
+        await header.openUserMenu();
+
+        // If login modal appears, auth did not persist.
+        if (await loginTitle.isVisible({ timeout: 1500 }).catch(() => false)) {
+            throw new Error(`[auth.setup] Login did not persist for ${type}: Log In modal appeared after opening user menu`);
+        }
+
         if (await acceptTermsModal.acceptTermsAndPrivacyCheckbox.isVisible({ timeout: 3000 })) {
             await acceptTermsModal.acceptAndContinue();
             await feedCustomizeModal.chooseThreeAndSave(['Literature', 'Technology & Science', 'Music']);
