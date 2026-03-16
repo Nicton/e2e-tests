@@ -60,8 +60,8 @@ export class WalletPage {
 
     // Balance
     this.balanceCard = this.root.locator(".wallet-card.wallet-card__balance");
-    this.balanceAmount = this.balanceCard.locator(".wallet-card__balance-total").or(this.page.locator(".font-bold.text-base"));
-    this.depositButton = this.page.getByText('Deposit').or(this.page.locator(".wallet-card__deposit")).first();
+    this.balanceAmount = this.balanceCard.locator(".wallet-card__balance-total").or(this.balanceCard.locator(".font-bold.text-base")).first();
+    this.depositButton = this.balanceCard.getByText('Deposit', { exact: true }).or(this.balanceCard.locator(".wallet-card__deposit")).first();
     this.withdrawButton = this.balanceCard.locator("button.wallet-card__withdraw");
 
     // Socialas
@@ -129,7 +129,7 @@ export class WalletPage {
   }
 
   async waitForLoaded() {
-    await expect.soft(this.root, "Wallet root should be visible").toBeVisible({ timeout: 1000 });
+    await expect.soft(this.root, "Wallet root should be visible").toBeVisible({ timeout: 10_000 });
     await expect.soft(this.spinnerContainer, "Spinner should be hidden").toBeHidden({ timeout: 10_000 });
   }
 
@@ -143,10 +143,13 @@ export class WalletPage {
     await this.withdrawButton.click();
   }
 
-  async expectTransactionsVisible() {
-    await expect.soft(this.transactionsTitle).toBeVisible();
-    await expect.soft(this.transactionsItems.first()).toBeVisible();
-  }
+  async expectTransactionsSectionVisible() {
+  await expect.soft(this.transactionsTitle).toBeVisible({ timeout: 10_000 });
+}
+  async expectAtLeastOneTransaction() {
+  await this.expectTransactionsSectionVisible();
+  await expect.poll(async () => await this.transactionsItems.count(), { timeout: 10_000 }).toBeGreaterThan(0);
+}
 
   async getTransactionsCountFromHeader(): Promise<number> {
     await expect.soft(this.transactionsTotal).toBeVisible();

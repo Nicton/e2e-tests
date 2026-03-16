@@ -87,8 +87,8 @@ export function envBool(name: string, fallback?: boolean): boolean {
 /** Exported values */
 export const BROWSERS = env('BROWSERS', 'chromium');
 export const ENVIRONMENT = env('ENVIRONMENT');
-export const CREATOR_E2E_EMAIL = 'creator@sociala.com';
-export const VIEWER_E2E_EMAIL = 'viewer@sociala.com';
+export const CREATOR_E2E_EMAIL = env('CREATOR_E2E_EMAIL');
+export const VIEWER_E2E_EMAIL = env('VIEWER_E2E_EMAIL');
 export const TEST_PASSWORD = env('TEST_PASSWORD');
 export const SSH_USERNAME = env('SSH_USERNAME');
 export const SSH_HOST = env('SSH_HOST');
@@ -98,3 +98,5 @@ export const DB_MYSQL_PASSWORD = env('DB_MYSQL_PASSWORD');
 export const DB_CONTAINER_ID = env('DB_CONTAINER_ID');
 export const DB_MYSQL_USER = env('DB_MYSQL_USER');
 export var DB_NAME = '';
+export const CREATOR_SOURCE_EMAIL = env('CREATOR_SOURCE_EMAIL');
+export const VIEWER_SOURCE_EMAIL = env('VIEWER_SOURCE_EMAIL');

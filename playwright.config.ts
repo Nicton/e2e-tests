@@ -35,6 +35,7 @@ export default defineConfig({
         screenshot: "only-on-failure",
         video: "retain-on-failure",
         trace: "retain-on-failure",
+        testIdAttribute: 'data-testid'
     },
     timeout: 90000,
     projects: [
@@ -47,7 +48,8 @@ export default defineConfig({
             testMatch: /.*\.spec\.ts/,
             dependencies: ["setup"],
             use: {
-                baseURL: "https://delta.sociala.online",
+                baseURL: "https://alpha.sociala.online",
+                storageState: "storage/Creator.json",
             },
         },
     ],
