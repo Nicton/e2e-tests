@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { qase } from 'playwright-qase-reporter';
 import { MultiUser } from '../utils/MultiUser';
 import { SideMenu } from '../pages/components/SideMenu';
 import { SharedSteps } from './shared-steps';
@@ -77,7 +76,7 @@ async function createFreePostInProfile(page: any, title: string, shared: SharedS
 test.describe('Newsfeed / visibility rules', () => {
   test.setTimeout(5 * 60_000);
 
-  test(qase(100010, 'Newsfeed: visibility rules (creator + viewer) for allowed post origins and channel types'), async ({ browser }) => {
+    test("Newsfeed: visibility rules (creator + viewer) for allowed post origins and channel types", async ({ browser }) => {
     const mu = new MultiUser(browser);
     await mu.add('Creator', { storageState: 'storage/Creator.json' });
     await mu.add('Viewer', { storageState: 'storage/Viewer.json' });

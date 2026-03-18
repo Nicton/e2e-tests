@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { qase } from 'playwright-qase-reporter';
 import { NewsFeedPage } from '../pages/NewsFeedPage';
 
 // NOTE: We keep these tests short and non-hanging.
@@ -8,7 +7,7 @@ import { NewsFeedPage } from '../pages/NewsFeedPage';
 test.describe('Newsfeed / Actions smoke', () => {
   test.setTimeout(45_000);
 
-  test(qase(100001, 'Newsfeed: post actions (like/dislike/copy) + navigation (post/channel)'), async ({ page }) => {
+    test("Newsfeed: post actions (like/dislike/copy) + navigation (post/channel)", async ({ page }) => {
     const feed = new NewsFeedPage(page);
     await feed.goto();
 
@@ -49,7 +48,7 @@ test.describe('Newsfeed / Actions smoke', () => {
     await expect(page).toHaveURL(/\/\@/);
   });
 
-  test(qase(100002, 'Newsfeed: comment flow (view more + like/dislike + reply to existing comment)'), async ({ page }) => {
+    test("Newsfeed: comment flow (view more + like/dislike + reply to existing comment)", async ({ page }) => {
     const feed = new NewsFeedPage(page);
     await feed.goto();
 
